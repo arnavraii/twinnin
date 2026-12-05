@@ -22,10 +22,12 @@
 /// marked so, and nothing can be sparked.
 library;
 
-import 'package:flutter/material.dart' show Icons, Material, MaterialType;
+import 'package:flutter/material.dart'
+    show Icons, Material, MaterialType, showModalBottomSheet;
 import 'package:flutter/widgets.dart';
 
 import '../../design/components/brand_gold.dart';
+import '../../design/components/theatre.dart';
 import '../../design/components/media.dart';
 import '../../design/components/pill.dart';
 import '../../design/components/text.dart';
@@ -51,6 +53,7 @@ class DiscoverScreen extends StatefulWidget {
     this.busy = false,
     this.preview = false,
     this.pendingPhotos = const {},
+    this.embedded = false,
     super.key,
   });
 
@@ -77,6 +80,9 @@ class DiscoverScreen extends StatefulWidget {
   /// PREVIEW ONLY: indexes (into [photos]) of photos still waiting for review — visible to their owner, nobody else.
   final Set<int> pendingPhotos;
 
+  /// Inside the Edit Your Story PREVIEW tab (2026-12-05): the editor's own header and tabs replace the top bar.
+  final bool embedded;
+
   @override
   State<DiscoverScreen> createState() => _DiscoverScreenState();
 }
@@ -84,6 +90,10 @@ class DiscoverScreen extends StatefulWidget {
 class _DiscoverScreenState extends State<DiscoverScreen> {
   String? _warmed;
   final _progress = ValueNotifier<double>(0);
+
+  /// CHEMISTRY THEATRE (2026-12-05): a person's story opens from its COVER (page 11). The owner's preview opens
+  /// straight into the story.
+  late bool _opened = widget.preview;
 
   @override
   void dispose() {
@@ -100,7 +110,10 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
   @override
   void didUpdateWidget(DiscoverScreen old) {
     super.didUpdateWidget(old);
-    if (old.candidate.id != widget.candidate.id) _progress.value = 0;
+    if (old.candidate.id != widget.candidate.id) {
+      _progress.value = 0;
+      _opened = widget.preview;
+    }
     _warm();
   }
 
@@ -126,10 +139,33 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
     return false;
   }
 
+  /// SEND A SPARK? (page 13): a Spark is confirmed on an opaque sheet that says what it does — and what it does not
+  /// (it never unlocks chat). Only "Send Spark" sends the existing profile-level like.
+  Future<void> _confirmSpark(SparkPreview preview) async {
+    final decide = widget.onDecide;
+    final send = await showModalBottomSheet<bool>(
+      context: context,
+      backgroundColor: const Color(0x00000000),
+      barrierColor: BrandGold.veil,
+      isScrollControlled: true,
+      builder: (sheet) => SparkSheet(
+        name: widget.candidate.displayName,
+        preview: preview,
+        onSend: () => Navigator.of(sheet).pop(true),
+        onCancel: () => Navigator.of(sheet).pop(false),
+      ),
+    );
+    if (send == true && mounted) decide(DiscoveryDecision.like);
+  }
+
   @override
   Widget build(BuildContext context) {
     final motion = MotionPolicy.of(context);
     final decide = widget.busy || widget.preview ? null : widget.onDecide;
+    final sparkWith = decide == null ? null : _confirmSpark;
+    final hero = widget.photos?.isNotEmpty == true
+        ? widget.photos!.first
+        : null;
 
     return SurfaceScope(
       surface: Surface.resolve(
@@ -145,45 +181,69 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _TopBar(
-                  onBack: widget.onBack,
-                  onFilters: widget.preview ? null : widget.onFilters,
-                  title: widget.preview
-                      ? L10n.of(context).storyPreviewTitle
-                      : null,
-                ),
-                _ProgressLine(progress: _progress),
-                Expanded(
-                  child: NotificationListener<ScrollMetricsNotification>(
-                    onNotification: (n) => _track(n.metrics),
-                    child: NotificationListener<ScrollUpdateNotification>(
+                if (!widget.embedded)
+                  _TopBar(
+                    onBack: widget.onBack,
+                    onFilters: widget.preview ? null : widget.onFilters,
+                    title: widget.preview
+                        ? L10n.of(context).storyPreviewTitle
+                        : null,
+                  ),
+                if (_opened) _ProgressLine(progress: _progress),
+                if (!_opened)
+                  Expanded(
+                    child: _Cover(
+                      key: ValueKey('cover-${widget.candidate.id}'),
+                      candidate: widget.candidate,
+                      photo: hero,
+                      loading: widget.photos == null,
+                      onOpen: () => setState(() => _opened = true),
+                      onPass: decide == null
+                          ? null
+                          : () => decide(DiscoveryDecision.pass),
+                      onSpark: sparkWith == null
+                          ? null
+                          : () => sparkWith(SparkPreview(photoUrl: hero)),
+                    ),
+                  )
+                else
+                  Expanded(
+                    child: NotificationListener<ScrollMetricsNotification>(
                       onNotification: (n) => _track(n.metrics),
-                      // THE NEXT PROFILE: a short cross-fade, keyed by person, so each story starts at its top.
-                      child: AnimatedSwitcher(
-                        duration: motion.duration(
-                          MotionDuration.transition,
-                          isMovement: false,
-                        ),
-                        switchInCurve: motion.curve(Easings.standard),
-                        child: _Story(
-                          key: ValueKey(widget.candidate.id),
-                          candidate: widget.candidate,
-                          photos: widget.photos,
-                          onDecide: decide,
-                          pendingPhotos: widget.pendingPhotos,
+                      child: NotificationListener<ScrollUpdateNotification>(
+                        onNotification: (n) => _track(n.metrics),
+                        // THE NEXT PROFILE: a short cross-fade, keyed by person, so each story starts at its top.
+                        child: AnimatedSwitcher(
+                          duration: motion.duration(
+                            MotionDuration.transition,
+                            isMovement: false,
+                          ),
+                          switchInCurve: motion.curve(Easings.standard),
+                          child: _Story(
+                            key: ValueKey(widget.candidate.id),
+                            candidate: widget.candidate,
+                            photos: widget.photos,
+                            onDecide: decide,
+                            onSparkWith: sparkWith,
+                            pendingPhotos: widget.pendingPhotos,
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
                 // ONE compact, always-reachable bar BELOW the story (never over it): Pass and Spark. The game
                 // invitation lives once, at the end of the story.
-                if (!widget.preview)
+                // The cover carries its own Pass and Spark; inside the story, the compact bar.
+                if (!widget.preview && _opened)
                   PillAccentScope(
                     screenName: 'DS-01 Discover',
                     child: DiscoverActions(
                       name: widget.candidate.displayName,
-                      onDecide: decide,
+                      onDecide: decide == null
+                          ? null
+                          : (d) => d == DiscoveryDecision.like
+                                ? _confirmSpark(SparkPreview(photoUrl: hero))
+                                : decide(d),
                     ),
                   ),
               ],
@@ -278,17 +338,38 @@ class _ProgressLine extends StatelessWidget {
     label: L10n.of(context).storyProgress,
     excludeSemantics: true,
     child: SizedBox(
-      height: 2,
+      height: 8,
       child: ValueListenableBuilder<double>(
         valueListenable: progress,
-        builder: (context, v, _) => Align(
-          alignment: Alignment.centerLeft,
-          child: FractionallySizedBox(
-            widthFactor: v.clamp(0.02, 1.0),
-            child: const DecoratedBox(
-              decoration: BoxDecoration(gradient: BrandGold.sheen),
-            ),
-          ),
+        builder: (context, v, _) => LayoutBuilder(
+          builder: (context, box) {
+            final x = box.maxWidth * v.clamp(0.02, 1.0);
+            return Stack(
+              clipBehavior: Clip.none,
+              children: [
+                SizedBox(
+                  width: x,
+                  height: 2,
+                  child: const DecoratedBox(
+                    decoration: BoxDecoration(gradient: BrandGold.sheen),
+                  ),
+                ),
+                // The small crystal that travels through the chapters (page 12): a gold diamond at the line's end.
+                Positioned(
+                  left: (x - 4).clamp(0, box.maxWidth - 8),
+                  top: -3,
+                  child: Transform.rotate(
+                    angle: 0.785398,
+                    child: Container(
+                      width: 8,
+                      height: 8,
+                      color: BrandGold.brightGold,
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
         ),
       ),
     ),
@@ -302,6 +383,7 @@ class _Story extends StatelessWidget {
     required this.photos,
     required this.onDecide,
     required this.pendingPhotos,
+    this.onSparkWith,
     super.key,
   });
 
@@ -310,15 +392,17 @@ class _Story extends StatelessWidget {
   final void Function(DiscoveryDecision decision)? onDecide;
   final Set<int> pendingPhotos;
 
+  /// A Spark on one moment, confirmed on the sheet with that moment as its preview.
+  final void Function(SparkPreview preview)? onSparkWith;
+
   @override
   Widget build(BuildContext context) {
     final l10n = L10n.of(context);
     final c = candidate;
     final shots = photos ?? const <String>[];
     final bio = c.bio?.trim() ?? '';
-    final spark = onDecide == null
-        ? null
-        : () => onDecide!(DiscoveryDecision.like);
+    VoidCallback? sparkOn(SparkPreview p) =>
+        onSparkWith == null ? null : () => onSparkWith!(p);
     final sparkLabel = l10n.sparkSendTo(c.displayName);
 
     final order = storyOrder<String, CandidatePrompt>(shots, c.prompts);
@@ -341,16 +425,26 @@ class _Story extends StatelessWidget {
         position: index + 1,
         total: shots.length,
         pending: pendingPhotos.contains(index),
-        onSpark: spark,
+        onSpark: sparkOn(SparkPreview(photoUrl: photo)),
         sparkLabel: sparkLabel,
       ),
       StoryAnswer(:final answer, :final index) => _AnswerCard(
         prompt: answer,
         variant: index,
-        onSpark: spark,
+        onSpark: sparkOn(
+          SparkPreview(question: answer.question, answer: answer.answer),
+        ),
         sparkLabel: sparkLabel,
       ),
     };
+
+    // Scenes 3-4 and 5-6 sit side by side as a two-frame composition (page 12), each still sparkable.
+    bool pairs(int k) =>
+        k + 1 < order.length &&
+        order[k] is StoryPhoto<String, CandidatePrompt> &&
+        order[k + 1] is StoryPhoto<String, CandidatePrompt> &&
+        (order[k] as StoryPhoto<String, CandidatePrompt>).index >= 2 &&
+        (order[k] as StoryPhoto<String, CandidatePrompt>).index.isEven;
 
     final identity = <Widget>[
       _Identity(candidate: c),
@@ -360,18 +454,28 @@ class _Story extends StatelessWidget {
     final heroFirst = order.isNotEmpty && order.first is StoryPhoto;
 
     final passages = <Widget>[
-      _Chapter(l10n.storyChapterFirst),
+      _Chapter(1, l10n.storyChapterFirst),
       // While the photos are still LOADING a quiet frame holds the hero's place; once loaded, nothing stands in for a
       // photo that does not exist.
       if (photos == null) const _Hero(url: null, total: 0, pending: false),
       if (!heroFirst) ...identity,
-      for (var k = 0; k < order.length; k++) ...[
-        if (k == beyondAt) _Chapter(l10n.storyChapterBeyond),
-        item(order[k]),
-        // The identity sits UNDER the hero, never over it.
-        if (k == 0 && heroFirst) ...identity,
-      ],
-      _Chapter(l10n.storyChapterConnect),
+      for (var k = 0; k < order.length; k++)
+        if (!(k > 0 && pairs(k - 1))) ...[
+          if (k == beyondAt) _Chapter(2, l10n.storyChapterBeyond),
+          if (pairs(k))
+            _PhotoPair(
+              left: order[k] as StoryPhoto<String, CandidatePrompt>,
+              right: order[k + 1] as StoryPhoto<String, CandidatePrompt>,
+              total: shots.length,
+              onSpark: (p) => sparkOn(SparkPreview(photoUrl: p)),
+              sparkLabel: sparkLabel,
+            )
+          else
+            item(order[k]),
+          // The identity sits UNDER the hero, never over it.
+          if (k == 0 && heroFirst) ...identity,
+        ],
+      _Chapter(3, l10n.storyChapterConnect),
       if (c.secretSpark) _SecretTeaser(name: c.displayName),
       _Invitation(
         name: c.displayName,
@@ -397,10 +501,11 @@ class _Story extends StatelessWidget {
   }
 }
 
-/// A subtle chapter marker: a short gold rule and the chapter's name, read as a heading.
+/// A chapter marker: a short gold rule and "01 / 03 — FIRST IMPRESSION", read as a heading.
 class _Chapter extends StatelessWidget {
-  const _Chapter(this.name);
+  const _Chapter(this.index, this.name);
 
+  final int index;
   final String name;
 
   @override
@@ -417,14 +522,7 @@ class _Chapter extends StatelessWidget {
           ),
           const SizedBox(width: Space.s2),
           Flexible(
-            child: BrandText(
-              name.toUpperCase(),
-              TypeScale.label.copyWith(
-                letterSpacing: 1.6,
-                fontWeight: FontWeight.w600,
-              ),
-              BrandGold.light,
-            ),
+            child: TheatreChapterMarker(index: index, total: 3, label: name),
           ),
         ],
       ),
@@ -874,6 +972,13 @@ class _SecretTeaser extends StatelessWidget {
                     header: true,
                   ),
                   const SizedBox(height: Space.s1),
+                  // CHEMISTRY THEATRE (page 20): a private sealed invitation, not a public tease — no image at all.
+                  BrandText(
+                    l10n.secretTeaserHeadline,
+                    TypeScale.title,
+                    BrandGold.textPrimary,
+                  ),
+                  const SizedBox(height: Space.s1),
                   BrandText(
                     l10n.secretTeaserBody(name),
                     TypeScale.body,
@@ -1184,6 +1289,364 @@ class DiscoverEmpty extends StatelessWidget {
                 label: l10n.discoverAdjustPreferences,
                 onPressed: onAdjustPreferences,
                 emphasis: PillEmphasis.filled,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ================================================================ CHEMISTRY THEATRE (owner's design spec, 2026-12-05)
+
+/// What a Spark was sent ON: a photo, or a question and its answer. Only for the confirmation's preview; the server
+/// still receives the existing profile-level like and nothing about the moment.
+class SparkPreview {
+  const SparkPreview({this.photoUrl, this.question, this.answer});
+
+  final String? photoUrl;
+  final String? question;
+  final String? answer;
+}
+
+/// DISCOVER COVER (page 11): open someone's story. The full-bleed hero, a scrim beneath the words (rule 26), a faint
+/// rose and teal frame of light, the chapter marker, name and age, the distance BAND, at most three interests (more on
+/// request), and ONE filled action — Open Story. Pass and Spark are secondary. No stacked cards, no swipe.
+class _Cover extends StatefulWidget {
+  const _Cover({
+    required this.candidate,
+    required this.photo,
+    required this.loading,
+    required this.onOpen,
+    required this.onPass,
+    required this.onSpark,
+    super.key,
+  });
+
+  final Candidate candidate;
+  final String? photo;
+  final bool loading;
+  final VoidCallback onOpen;
+  final VoidCallback? onPass;
+  final VoidCallback? onSpark;
+
+  @override
+  State<_Cover> createState() => _CoverState();
+}
+
+class _CoverState extends State<_Cover> {
+  bool _allInterests = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = L10n.of(context);
+    final c = widget.candidate;
+    final shown = _allInterests ? c.interests : c.interests.take(3).toList();
+    final more = c.interests.length - shown.length;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        if (widget.photo != null)
+          Semantics(
+            image: true,
+            label: l10n.discoverPhotoPosition(1, 1),
+            child: PersonPhoto(url: widget.photo!),
+          )
+        else
+          PlaceholderMedia(label: !widget.loading),
+        // Faint rose and teal framing light along the two edges: two people, never a state colour.
+        const IgnorePointer(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  Color(0x33B42A68),
+                  Color(0x00000000),
+                  Color(0x00000000),
+                  Color(0x3318A0A3),
+                ],
+                stops: [0, 0.12, 0.88, 1],
+              ),
+            ),
+          ),
+        ),
+        // The scrim the words sit on, darkest at the bottom.
+        const IgnorePointer(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                stops: [0, 0.45, 0.75, 1],
+                colors: [
+                  Color(0x00070708),
+                  Color(0x33070708),
+                  Color(0xCC070708),
+                  Color(0xF5070708),
+                ],
+              ),
+            ),
+          ),
+        ),
+        // Anchored to the bottom, and scrollable when large text needs more room than the cover has.
+        Positioned.fill(
+          child: SingleChildScrollView(
+            reverse: true,
+            padding: const EdgeInsets.fromLTRB(
+              Layout.gutter,
+              Space.s4,
+              Layout.gutter,
+              Space.s4,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TheatreChapterMarker(
+                  index: 1,
+                  total: 3,
+                  label: l10n.storyChapterFirst,
+                ),
+                const SizedBox(height: Space.s2),
+                _Identity(candidate: c),
+                if (shown.isNotEmpty) ...[
+                  const SizedBox(height: Space.s3),
+                  _Interests(interests: shown),
+                  if (more > 0) ...[
+                    const SizedBox(height: Space.s2),
+                    Semantics(
+                      button: true,
+                      child: BrandTap(
+                        radius: BorderRadius.circular(16),
+                        onTap: () => setState(() => _allInterests = true),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            vertical: Space.s2,
+                          ),
+                          child: BrandText(
+                            l10n.coverMoreInterests(more),
+                            TypeScale.label,
+                            BrandGold.champagneSolid,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+                const SizedBox(height: Space.s5),
+                SizedBox(
+                  width: double.infinity,
+                  child: BrandButton(
+                    key: const ValueKey('discover-open-story'),
+                    label: l10n.coverOpenStory,
+                    trailing: const Icon(
+                      Icons.arrow_forward,
+                      size: 22,
+                      color: BrandGold.onGold,
+                    ),
+                    onPressed: widget.onOpen,
+                  ),
+                ),
+                const SizedBox(height: Space.s3),
+                Row(
+                  children: [
+                    Expanded(
+                      child: BrandButton(
+                        label: l10n.sparkPass,
+                        kind: BrandButtonKind.outline,
+                        onPressed: widget.onPass,
+                      ),
+                    ),
+                    const SizedBox(width: Space.s3),
+                    Expanded(
+                      child: BrandButton(
+                        label: l10n.sparkSend,
+                        kind: BrandButtonKind.outline,
+                        leading: const Icon(
+                          Icons.auto_awesome,
+                          size: 18,
+                          color: BrandGold.light,
+                        ),
+                        onPressed: widget.onSpark,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Scenes 3-4 (and 5-6): a two-frame cinematic composition, each frame keeping its own Spark.
+class _PhotoPair extends StatelessWidget {
+  const _PhotoPair({
+    required this.left,
+    required this.right,
+    required this.total,
+    required this.onSpark,
+    required this.sparkLabel,
+  });
+
+  final StoryPhoto<String, CandidatePrompt> left;
+  final StoryPhoto<String, CandidatePrompt> right;
+  final int total;
+  final VoidCallback? Function(String url) onSpark;
+  final String sparkLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = L10n.of(context);
+    Widget frame(StoryPhoto<String, CandidatePrompt> p) => Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          LayoutBuilder(
+            builder: (context, box) => _Framed(
+              height: box.maxWidth * 3 / 2,
+              child: Semantics(
+                image: true,
+                label: l10n.discoverPhotoPosition(p.index + 1, total),
+                child: PersonPhoto(url: p.photo),
+              ),
+            ),
+          ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: _SparkMoment(onSpark: onSpark(p.photo), label: sparkLabel),
+          ),
+        ],
+      ),
+    );
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        frame(left),
+        const SizedBox(width: Space.s3),
+        frame(right),
+      ],
+    );
+  }
+}
+
+/// SEND A SPARK? (page 13). OPAQUE charcoal with a thin gold edge — never translucent behind body text (rule 27). A
+/// small preview of the moment, what a Spark means and does NOT do, "Send Spark" and Cancel. No heart.
+class SparkSheet extends StatelessWidget {
+  const SparkSheet({
+    required this.name,
+    required this.preview,
+    required this.onSend,
+    required this.onCancel,
+    super.key,
+  });
+
+  final String name;
+  final SparkPreview preview;
+  final VoidCallback onSend;
+  final VoidCallback onCancel;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = L10n.of(context);
+    final p = preview;
+    return Container(
+      decoration: const BoxDecoration(
+        color: BrandGold.charcoal,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        border: Border(top: BorderSide(color: BrandGold.ring)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            Layout.gutter,
+            Space.s5,
+            Layout.gutter,
+            Space.s4,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (p.photoUrl != null)
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: SizedBox(
+                        width: 64,
+                        height: 80,
+                        child: PersonPhoto(url: p.photoUrl!),
+                      ),
+                    )
+                  else
+                    const Icon(
+                      Icons.format_quote,
+                      size: 32,
+                      color: BrandGold.mid,
+                    ),
+                  const SizedBox(width: Space.s3),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (p.question != null)
+                          BrandText(
+                            p.question!,
+                            TypeScale.label,
+                            BrandGold.light,
+                          ),
+                        if (p.answer != null)
+                          BrandText(
+                            p.answer!,
+                            TypeScale.body,
+                            BrandGold.textPrimary,
+                          ),
+                        if (p.question == null && p.answer == null)
+                          BrandText(
+                            name,
+                            TypeScale.title,
+                            BrandGold.textPrimary,
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: Space.s5),
+              BrandText(
+                l10n.sparkSheetTitle,
+                TypeScale.displayM,
+                BrandGold.headlineIvory,
+                isDisplay: true,
+                header: true,
+              ),
+              const SizedBox(height: Space.s2),
+              BrandText(
+                l10n.sparkSheetBody(name),
+                TypeScale.body,
+                BrandGold.textSecondary,
+              ),
+              const SizedBox(height: Space.s5),
+              BrandButton(
+                label: l10n.sparkSheetSend,
+                leading: const Icon(
+                  Icons.auto_awesome,
+                  size: 20,
+                  color: BrandGold.onGold,
+                ),
+                onPressed: onSend,
+              ),
+              const SizedBox(height: Space.s2),
+              BrandButton(
+                label: l10n.sparkSheetCancel,
+                kind: BrandButtonKind.outline,
+                onPressed: onCancel,
               ),
             ],
           ),

@@ -124,11 +124,8 @@ VerificationStatusScreen _you({bool eligible = true}) {
   void noop() {}
   return VerificationStatusScreen(
     status: eligible ? _eligible : const EligibilityStatus.unknown(),
-    onEditProfile: eligible ? noop : null,
-    onInterests: eligible ? noop : null,
-    onPhotos: eligible ? noop : null,
-    onPreferences: eligible ? noop : null,
-    onComfort: noop,
+    onEditStory: eligible ? noop : null,
+    onMembership: noop,
     onLanguage: noop,
     languageLabel: 'English (Canada)',
     onRegion: noop,
@@ -151,7 +148,7 @@ Future<void> _scrollTo(WidgetTester t, String text) async {
         scrollables.evaluate().isNotEmpty;
     i++
   ) {
-    await t.drag(scrollables.first, const Offset(0, -200));
+    await t.drag(scrollables.last, const Offset(0, -200));
     await t.pumpAndSettle();
   }
   if (find.text(text).evaluate().isNotEmpty)
@@ -160,63 +157,61 @@ Future<void> _scrollTo(WidgetTester t, String text) async {
 }
 
 void main() {
-  // RULE 58: until CR-063 (approved 2026-11-27) every account row sat directly on the You tab; CR-063 put the rows
-  // behind six cards. The TWINNIN UI redesign (§3.4, 2026-12-01) brought them back onto the tab as GROUPED SECTIONS
-  // (Your profile, Settings, Safety and privacy, then Help & support) and moved the five separate statuses one tap
-  // down, behind the status banner. These tests now find every row in its section on the tab and open the banner for
-  // the statuses — the SAME rows, the SAME eligibility gating, the SAME status copy — so nothing they proved is weaker.
-  group('You tab (AC-01, CR-063, UI redesign §3.4)', () {
-    Future<void> top(WidgetTester t) async {
-      // _scrollTo only scrolls DOWN; a row above the viewport is not built, so start from the top.
-      await t.drag(find.byType(Scrollable).first, const Offset(0, 5000));
-      await t.pumpAndSettle();
-    }
-
+  // RULE 58 (2026-12-05, the owner's unified profile redesign): the You tab is now THREE DESTINATIONS — Edit your story
+  // (profile editing: photos, questions, about you, Secret Spark), Safety & privacy (the status banner and the five
+  // separate statuses, safety, blocked accounts, privacy requests and the account settings) and Membership — with Help
+  // & support still on the tab. These tests follow the same rows to their new place: the SAME eligibility gating, the
+  // SAME status copy, the SAME no-password correction, the SAME fr-CA 200 % check, so nothing they proved is weaker.
+  // Profile rows (Photos, Interests, Dating preferences, Comfort level) are now inside the editor and are tested there.
+  group('You tab (AC-01, CR-063, unified profile redesign)', () {
     Future<void> back(WidgetTester t) async {
-      // The sub-page's own Back control pops the route; the test pops the same navigator.
       t.state<NavigatorState>(find.byType(Navigator).last).pop();
       await t.pumpAndSettle();
     }
 
+    Future<void> openSafety(WidgetTester t) async {
+      await t.tap(find.text('Safety & privacy').first);
+      await t.pumpAndSettle();
+    }
+
     Future<void> openStatus(WidgetTester t) async {
-      await top(t);
+      await openSafety(t);
       await t.tap(find.text('Partially verified').first);
       await t.pumpAndSettle();
     }
 
+    testWidgets('POSITIVE CONTROL: the three destinations and Help', (t) async {
+      await _pump(t, _you());
+      for (final row in [
+        'Edit your story',
+        'Safety & privacy',
+        'Membership & Connect Minutes',
+        'Help & support',
+      ]) {
+        await _scrollTo(t, row);
+        expect(find.text(row), findsOneWidget, reason: row);
+      }
+    });
+
     testWidgets(
-      'POSITIVE CONTROL: an eligible account reaches every account row in its section',
+      'Safety & privacy holds every safety and account row, in its group',
       (t) async {
         await _pump(t, _you());
-        final bySection = {
-          'YOUR PROFILE': [
-            'Edit profile',
-            'Photos',
-            'Interests',
-            'Dating preferences',
-            'Comfort level',
-          ],
-          'SETTINGS': ['Language', 'Region', 'Sign-in'],
-          'SAFETY AND PRIVACY': [
-            'Safety resources',
-            'Blocked accounts',
-            'Privacy and your data',
-          ],
-        };
-        for (final e in bySection.entries) {
-          await top(t);
-          await _scrollTo(t, e.key);
-          expect(find.text(e.key), findsOneWidget, reason: e.key);
-          for (final row in e.value) {
-            await _scrollTo(t, row);
-            expect(find.text(row), findsWidgets, reason: '${e.key} > $row');
-          }
+        await openSafety(t);
+        for (final row in [
+          'SAFETY',
+          'Safety resources',
+          'Blocked accounts',
+          'Privacy and your data',
+          'ACCOUNT',
+          'Language',
+          'Region',
+          'Sign-in',
+        ]) {
+          await _scrollTo(t, row);
+          expect(find.text(row), findsWidgets, reason: row);
         }
-        await _scrollTo(t, 'Help & support');
-        expect(find.text('Help & support'), findsOneWidget);
         // Sign out sits behind Sign-in, with the no-password explanation.
-        await top(t);
-        await _scrollTo(t, 'Sign-in');
         await t.tap(find.text('Sign-in'));
         await t.pumpAndSettle();
         expect(find.text('Sign out'), findsOneWidget);
@@ -224,30 +219,20 @@ void main() {
     );
 
     testWidgets(
-      'before eligibility, rows that act on a profile or another person are ABSENT',
+      'before eligibility, the editor and Blocked accounts are ABSENT; safety, privacy and sign-in stay reachable',
       (t) async {
         await _pump(t, _you(eligible: false));
+        expect(find.text('Edit your story'), findsNothing);
+        expect(find.text('Help & support'), findsOneWidget);
+        await openSafety(t);
+        await _scrollTo(t, 'Blocked accounts');
+        expect(find.text('Blocked accounts'), findsNothing);
         for (final row in [
-          'Edit profile',
-          'Interests',
-          'Photos',
-          'Dating preferences',
-          'Blocked accounts',
-        ]) {
-          await top(t);
-          await _scrollTo(t, row);
-          expect(find.text(row), findsNothing, reason: row);
-        }
-        // ...while the person's own settings, privacy requests, safety and sign-in stay reachable.
-        for (final row in [
-          'Comfort level',
-          'Language',
-          'Sign-in',
           'Safety resources',
           'Privacy and your data',
-          'Help & support',
+          'Language',
+          'Sign-in',
         ]) {
-          await top(t);
           await _scrollTo(t, row);
           expect(find.text(row), findsOneWidget, reason: row);
         }
@@ -277,6 +262,7 @@ void main() {
       'the banner is derived: both established reads Partially verified',
       (t) async {
         await _pump(t, _you());
+        await openSafety(t);
         expect(find.text('Partially verified'), findsOneWidget);
         expect(find.text('Not finished yet'), findsNothing);
       },
@@ -286,6 +272,7 @@ void main() {
       t,
     ) async {
       await _pump(t, _you(eligible: false));
+      await openSafety(t);
       expect(find.text('Not finished yet'), findsOneWidget);
       expect(find.text('Partially verified'), findsNothing);
     });
@@ -294,9 +281,7 @@ void main() {
       t,
     ) async {
       await _pump(t, _you());
-      await t.tap(find.text('Partially verified').first);
-      await t.pumpAndSettle();
-      // Both capability cards sit below the fold of the status page; bring the second one into the build.
+      await openStatus(t);
       await t.drag(find.byType(Scrollable).last, const Offset(0, -600));
       await t.pumpAndSettle();
       expect(find.text('Not offered yet'), findsNWidgets(2));
@@ -308,6 +293,8 @@ void main() {
       (t) async {
         await _pump(t, _you());
         expect(find.textContaining('assword'), findsNothing);
+        await openSafety(t);
+        expect(find.textContaining('assword'), findsNothing);
         await _scrollTo(t, 'Sign-in');
         await t.tap(find.text('Sign-in'));
         await t.pumpAndSettle();
@@ -316,17 +303,21 @@ void main() {
     );
 
     testWidgets(
-      'fr-CA at 200%: every section and row renders without overflow',
+      'fr-CA at 200%: every destination and row renders without overflow',
       (t) async {
         await _pump(t, _you(), locale: const Locale('fr', 'CA'), textScale: 2);
         for (final row in [
-          'Modifier le profil',
-          'Niveau de confort',
+          'Modifier votre histoire',
+          'Sécurité et confidentialité',
           'Aide et soutien',
         ]) {
           await _scrollTo(t, row);
           expect(find.text(row), findsWidgets, reason: row);
         }
+        expect(t.takeException(), isNull);
+        await t.tap(find.text('Sécurité et confidentialité').first);
+        await t.pumpAndSettle();
+        await _scrollTo(t, 'Langue');
         expect(t.takeException(), isNull);
       },
     );

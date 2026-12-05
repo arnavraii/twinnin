@@ -17,6 +17,11 @@ Every refusal is paired with a positive control (rule 74). It cleans up its own 
     python -I tests/hosted/photo_replace_e2e.py
 """
 
+# Rule 58 (2026-12-05, CR-070): DEV now publishes a synthetic account's CLEAR upload on confirmation. This suite tests
+# the HUMAN-REVIEW path, so its uploads ask for review (`hold_for_review`), exactly as a PhotoGuard-flagged photo does.
+# What it asserts is unchanged. Publication itself is covered by photo_publication_e2e.py.
+
+
 import json
 import os
 import time
@@ -158,7 +163,7 @@ def main():
         if status != 200:
             return status, slot, None
         put(slot, shade)
-        status, out = alice("media-confirm", {"media_id": slot["media_id"]})
+        status, out = alice("media-confirm", {"media_id": slot["media_id"], "hold_for_review": True})
         return status, out, slot["media_id"]
 
     def mine():
@@ -205,14 +210,14 @@ def main():
     status, r2 = claim(80, replaces=p1)
     check("a repeated tap claims again", status == 200, str(r2)[:160])
     check("...and ABANDONS the earlier claim", state(r1["media_id"])["s"] == "removed")
-    status, _ = alice("media-confirm", {"media_id": r1["media_id"]})
+    status, _ = alice("media-confirm", {"media_id": r1["media_id"], "hold_for_review": True})
     check("the abandoned claim cannot be confirmed", status == 404, str(status))
     check("the original is untouched", state(p1)["s"] == "pending_review" and not state(p1)["r"])
 
     print("\n=== pending -> replace -> new pending")
     check("the replacement's bytes are accepted", put(r2, 80) in (200, 201))
     p1_path = state(p1)["p"]
-    status, out = alice("media-confirm", {"media_id": r2["media_id"]})
+    status, out = alice("media-confirm", {"media_id": r2["media_id"], "hold_for_review": True})
     p2 = r2["media_id"]
     check("confirming SWAPS it in", status == 200 and out.get("replaced") == p1, str(out)[:160])
     check("the new photo is pending review with NO review inherited",
@@ -232,7 +237,7 @@ def main():
     print("\n=== the old photo cannot reappear")
     status, out = claim(90, replaces=p1)
     check("a retired photo cannot be replaced again", status == 409, f"{status} {str(out)[:120]}")
-    status, _ = alice("media-confirm", {"media_id": p2})
+    status, _ = alice("media-confirm", {"media_id": p2, "hold_for_review": True})
     check("confirming the swap twice does nothing", status == 404, str(status))
     check("the retired photo is listed to nobody",
           p1 not in [p["id"] for p in mine().get("photos", [])] and p1 not in bob_sees())
@@ -279,7 +284,7 @@ def main():
     put(r5, 120)
     alice("media-remove", {"media_id": p4})
     r5_path = state(r5["media_id"])["p"]
-    status, out = alice("media-confirm", {"media_id": r5["media_id"]})
+    status, out = alice("media-confirm", {"media_id": r5["media_id"], "hold_for_review": True})
     check("nothing is swapped into a removed photo's place (409 replacement_stale)",
           status == 409 and "replacement_stale" in json.dumps(out), f"{status} {str(out)[:120]}")
     check("...the stale upload is served to nobody",

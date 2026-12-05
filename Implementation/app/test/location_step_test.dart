@@ -53,6 +53,11 @@ ProfileReadiness _readiness({
   int pending = 0,
   bool located = true,
   bool complete = true,
+  // CR-075 (rule 58: the fakes now carry the server's minimums, as the real endpoint does; without them the
+  // controller fails closed and nothing counts as met).
+  int photos = 6,
+  int answers = 3,
+  bool finished = false,
 }) => ProfileReadiness(
   hasProfile: hasProfile,
   interestCount: interests,
@@ -60,6 +65,16 @@ ProfileReadiness _readiness({
   pendingMedia: pending,
   hasLocation: located,
   isComplete: complete,
+  requirements: ProfileRequirements(
+    photosCounted: photos,
+    photosApproved: approved,
+    answers: answers,
+    minPhotos: 6,
+    minAnswers: 3,
+    onboardingMet: photos >= 6 && answers >= 3,
+    discoverMet: approved >= 6 && answers >= 3,
+    onboardingCompleted: finished,
+  ),
 );
 
 void main() {
@@ -175,37 +190,94 @@ void main() {
 
     test('a profile with a cell is NOT asked again', () async {
       final c = ProfileController(
-        client: _Answering(_readiness(located: true)),
+        client: _Answering(_readiness(located: true, finished: true)),
       );
       await c.refresh();
       expect(c.step, ProfileStep.done);
     });
 
     test('leaving the photo step lands on location, not on done', () async {
-      final c = ProfileController(
-        client: _Answering(
-          // No photo at all. A PENDING photo already counts as that step
-          // done — the review wait is ours, not theirs — so it would not put
-          // the controller on the photo step.
-          _readiness(approved: 0, pending: 0, located: false, complete: false),
+      final server = _Answering(
+        _readiness(
+          approved: 0,
+          located: false,
+          complete: false,
+          photos: 0,
+          answers: 0,
         ),
       );
+      final c = ProfileController(client: server);
       await c.refresh();
       expect(c.step, ProfileStep.photos);
-      // Rule 58 (2026-12-04): Build Your Story (README §4) is now the optional step AFTER photos, so leaving photos
-      // lands there; the location step follows it. What this test protects — never jumping to done — is unchanged.
+      // Rule 58 (2026-12-04): Build Your Story (README §4) is the step AFTER photos; location follows it. CR-075
+      // (2026-12-05): each step now HOLDS until the server's minimums are in — six photos, then three answers.
+      c.finishPhotos();
+      expect(c.step, ProfileStep.photos, reason: 'no photos: the step holds');
+      server.readinessNow = _readiness(
+        approved: 0,
+        located: false,
+        complete: false,
+        photos: 6,
+        answers: 0,
+      );
+      await c.refresh();
       c.finishPhotos();
       expect(c.step, ProfileStep.story);
-      c.finishStory();
+      await c.finishStory();
+      expect(c.step, ProfileStep.story, reason: 'no answers: the story holds');
+      server.readinessNow = _readiness(
+        approved: 0,
+        located: false,
+        complete: false,
+        photos: 6,
+        answers: 3,
+      );
+      await c.refresh();
+      await c.finishStory();
       expect(c.step, ProfileStep.location);
     });
+
+    test(
+      'an existing profile below the minimums is NOT sent back through onboarding (CR-075)',
+      () async {
+        final c = ProfileController(
+          client: _Answering(
+            _readiness(
+              located: true,
+              finished: true,
+              photos: 2,
+              answers: 0,
+              approved: 2,
+            ),
+          ),
+        );
+        await c.refresh();
+        expect(
+          c.step,
+          ProfileStep.done,
+          reason: 'directed to Edit Your Story from the app, not gated',
+        );
+        expect(c.requirements!.discoverMet, isFalse);
+      },
+    );
+
+    test(
+      'POSITIVE CONTROL: a NEW profile below the minimums finishes them in the story editor',
+      () async {
+        final c = ProfileController(
+          client: _Answering(_readiness(located: false, photos: 6, answers: 1)),
+        );
+        await c.refresh();
+        expect(c.step, ProfileStep.story);
+      },
+    );
 
     test('declining carries on', () async {
       final c = ProfileController(
         client: _Answering(_readiness(located: false)),
       );
       await c.refresh();
-      c.skipLocation();
+      await c.skipLocation();
       expect(c.step, ProfileStep.done);
     });
   });
@@ -217,12 +289,16 @@ void main() {
 /// test is how it reads the server's answer — a test-only setter would be
 /// exercising a seam the product does not have.
 class _Answering implements ProfileClient {
-  _Answering(this._readiness);
+  _Answering(this.readinessNow);
 
-  final ProfileReadiness _readiness;
+  ProfileReadiness readinessNow;
 
   @override
-  Future<Result<ProfileReadiness>> readiness() async => Result.ok(_readiness);
+  Future<Result<ProfileReadiness>> readiness() async => Result.ok(readinessNow);
+
+  // CR-075: the server records the finish; this fake accepts it.
+  @override
+  Future<Result<void>> completeOnboarding() async => const Result.ok(null);
 
   // Rule 58 (2026-12-04): moving on from photos now loads the story (photos and answers).
   @override

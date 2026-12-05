@@ -10,7 +10,6 @@ library;
 import 'package:flutter/foundation.dart';
 
 import '../../domain/location_channel.dart';
-import '../../domain/photo_screening.dart';
 import '../../domain/profile.dart';
 import '../../domain/result.dart';
 import '../../domain/secret_spark.dart';
@@ -34,8 +33,9 @@ enum ProfileStep {
   /// Photos, and the review wait.
   photos,
 
-  /// BUILD YOUR STORY (README §4): answers, story order, preview, the optional Secret Spark. OPTIONAL — never a gate;
-  /// the server's readiness never points here, so it is reached only by moving on from Photos.
+  /// BUILD YOUR STORY (README §4): photos, answers, preview, the optional Secret Spark. CR-075: REQUIRED — Continue
+  /// waits until the server says six photos and three answers are in. Also where a profile that predates CR-075
+  /// finishes (it is the same Edit Your Story editor).
   story,
 
   /// Roughly where they are, so anybody can reach them (CR-040).
@@ -48,30 +48,19 @@ enum ProfileStep {
 class ProfileController extends ChangeNotifier {
   ProfileController({
     required ProfileClient client,
-    PhotoScreening screening = const NoPhotoScreening(),
     SecretSparkClient? secretSpark,
   }) : _client = client,
-       _screening = screening,
        secret = secretSpark == null
            ? null
            : SecretSparkController(
                client: secretSpark,
                pick: client.choosePhoto,
-               screening: screening,
              );
 
   /// The one optional private photo (0127). Null where there is no server.
   final SecretSparkController? secret;
 
   final ProfileClient _client;
-
-  /// CR-068: PhotoGuard on the device. ADVISORY ONLY — see `photo_screening.dart`.
-  final PhotoScreening _screening;
-
-  /// A chosen photo the on-device check advised about, held BEFORE upload until the person decides. Never uploaded,
-  /// stored or logged while held; dropped on [chooseAnotherPhoto].
-  PickedPhoto? _heldPhoto;
-  PickedPhoto? get heldPhoto => _heldPhoto;
 
   /// The person's OWN photos as the server serves them (pending and approved), for the You-tab header. A read only;
   /// it does not change what this controller holds.
@@ -110,9 +99,6 @@ class ProfileController extends ChangeNotifier {
     _featuredId = id;
     notifyListeners();
   }
-
-  /// The photo a held (screened) pick is meant to REPLACE, or null when the pick is a new photo.
-  String? _heldReplaces;
 
   /// True when the last replacement did not happen. The original is untouched; the screen says so.
   bool _replaceFailed = false;
@@ -162,8 +148,6 @@ class ProfileController extends ChangeNotifier {
     if (i <= 0 || _busy) return;
     final previous = sequence[i - 1];
     _failure = null;
-    _heldPhoto = null;
-    _heldReplaces = null;
     _replaceFailed = false;
     if (previous == ProfileStep.interests) await loadInterests();
     if (previous == ProfileStep.photos) await loadPhotos();
@@ -186,16 +170,48 @@ class ProfileController extends ChangeNotifier {
   ProfileStep get _serverStep {
     final r = _readiness;
     if (r == null) return ProfileStep.loading;
+    final req = r.requirements;
+    // FINISHED, as the SERVER recorded it (CR-075). Dropping below the minimums afterwards never sends anybody back
+    // through onboarding: the profile leaves Discover and the app directs them to Edit Your Story.
+    if (req != null && req.onboardingCompleted) {
+      return r.hasLocation ? ProfileStep.done : ProfileStep.location;
+    }
     if (!r.hasProfile) return ProfileStep.about;
     if (r.interestCount < 3) return ProfileStep.interests;
-    // A photo that has been uploaded counts as "this step has been done",
-    // even while it waits. The warning on the screen carries the rest.
-    if (r.approvedMedia == 0 && r.pendingMedia == 0) return ProfileStep.photos;
+    // Six photos (waiting ones count here) before the story. Without the server's minimums nothing is met (fail
+    // closed). Once the person has started answering, they finish in the story editor, which holds the photos too.
+    if (!(req?.photosMet ?? false) && (req?.answers ?? 0) == 0) {
+      return ProfileStep.photos;
+    }
+    if (!(req?.onboardingMet ?? false)) return ProfileStep.story;
     // LAST, and after the photos. The permission prompt is asked once the
     // person has something invested and the benefit is visible, rather than
-    // being the first thing a stranger's app demands.
-    if (!r.hasLocation) return ProfileStep.location;
-    return ProfileStep.done;
+    // being the first thing a stranger's app demands. Somebody who already
+    // shared a location but whose finish was never recorded (the call failed)
+    // finishes from the story editor, whose Continue asks the server again.
+    return r.hasLocation ? ProfileStep.story : ProfileStep.location;
+  }
+
+  /// CR-075: the server's minimums and this person's progress. Null until read (and then nothing counts as met).
+  ProfileRequirements? get requirements => _readiness?.requirements;
+
+  /// Photos may move on only with the minimum in (waiting photos count). The server decides; this only reads it.
+  bool get canFinishPhotos => requirements?.photosMet ?? false;
+
+  /// The story may move on only when the server says the minimums are met.
+  bool get canFinishStory => requirements?.onboardingMet ?? false;
+
+  /// True when the server refused to record onboarding as finished (the minimums were not met after all).
+  bool _completeRefused = false;
+  bool get completeRefused => _completeRefused;
+
+  /// Asks the server to record onboarding as finished, then re-reads readiness. Never decided here.
+  Future<void> _complete() async {
+    if (requirements?.onboardingCompleted ?? false) return;
+    _completeRefused = false;
+    await _guard(_client.completeOnboarding);
+    if (_failure != null) _completeRefused = true;
+    await refresh();
   }
 
   Future<void> refresh() async {
@@ -275,68 +291,42 @@ class ProfileController extends ChangeNotifier {
     await loadPhotos();
   }
 
-  /// Chooses a photo and uploads it. **The result is a photo waiting for
-  /// review**, which is what the screen then says.
-  ///
-  /// CR-068: the photo is screened ON THE DEVICE first. If the advisory check says it may not meet the photo rules it
-  /// is HELD and the screen says so; the person then chooses another or uploads it anyway ([useHeldPhoto]). Either
-  /// way a human reviews every upload — the check never decides.
-  Future<void> addPhoto() => _pickScreenUpload(replaces: null);
+  /// Chooses a photo and uploads it — no on-device screening (CR-073: PhotoGuard removed from the app). Whether it is
+  /// visible to others at once is the SERVER's decision (photo publication policy, reports, admin review); the board is
+  /// re-read afterwards, so the screen shows whatever the server decided.
+  Future<void> addPhoto() => _pickUpload(replaces: null);
 
-  /// REPLACE one of the person's own photos that is waiting for review or not approved (owner, 2026-12-04): the same
-  /// picker and the same on-device check as adding. Cancelling keeps the original; a failed upload keeps the original
-  /// and says so; only a confirmed upload replaces it — on the server, in one transaction, inheriting nothing.
-  Future<void> replacePhoto(String mediaId) =>
-      _pickScreenUpload(replaces: mediaId);
+  /// REPLACE one of the person's own photos (owner, 2026-12-04): the same picker as adding. Cancelling keeps the
+  /// original; a failed upload keeps the original and says so; only a confirmed upload replaces it — on the server, in
+  /// one transaction, inheriting nothing.
+  Future<void> replacePhoto(String mediaId) => _pickUpload(replaces: mediaId);
 
-  /// While a pick, a check or an upload is in progress, another tap does nothing — one operation at a time, so a
-  /// repeated tap can never start a second upload.
-  Future<void> _pickScreenUpload({required String? replaces}) async {
+  /// While a pick or an upload is in progress, another tap does nothing — one operation at a time, so a repeated tap
+  /// can never start a second upload.
+  Future<void> _pickUpload({required String? replaces}) async {
     if (_busy) return;
     _busy = true;
-    _heldPhoto = null;
-    _heldReplaces = null;
     _replaceFailed = false;
     _failure = null;
     notifyListeners();
     final picked = await _client.choosePhoto();
+    _busy = false;
     // Cancelling is an ordinary outcome and is not reported as a failure. Nothing changed.
     if (picked == null) {
-      _busy = false;
-      notifyListeners();
-      return;
-    }
-    final outcome = await _screening.screen(picked.bytes);
-    _busy = false;
-    if (outcome == PhotoScreenOutcome.mayNotMeetRules) {
-      _heldPhoto = picked;
-      _heldReplaces = replaces;
       notifyListeners();
       return;
     }
     await _upload(picked, replaces: replaces);
   }
 
-  /// Uploads the held photo anyway. It goes to human review like every other photo; the advisory result is not sent.
-  Future<void> useHeldPhoto() async {
-    final held = _heldPhoto;
-    if (held == null || _busy) return;
-    final replaces = _heldReplaces;
-    _heldPhoto = null;
-    _heldReplaces = null;
-    await _upload(held, replaces: replaces);
-  }
-
-  /// Drops the held photo (nothing was uploaded) and opens the picker again — for the same purpose.
-  Future<void> chooseAnotherPhoto() async {
-    final replaces = _heldReplaces;
-    _heldPhoto = null;
-    _heldReplaces = null;
-    notifyListeners();
-    await _pickScreenUpload(replaces: replaces);
+  /// While the person edits photos or answers on a step, they STAY on it: reaching six photos or three answers never
+  /// jumps the screen ahead — Continue moves on (CR-075).
+  void _stayOn(ProfileStep here) {
+    if (here == ProfileStep.photos || here == ProfileStep.story) _advanced = here;
   }
 
   Future<void> _upload(PickedPhoto picked, {String? replaces}) async {
+    _stayOn(step);
     String? uploaded;
     await _guard(() async {
       final result = await _client.uploadPhoto(picked, replaces: replaces);
@@ -371,12 +361,16 @@ class ProfileController extends ChangeNotifier {
 
   /// Saves the answers; true when the server accepted them. The board is re-read so the screen shows what is stored.
   Future<bool> savePrompts(List<PromptAnswer> answers) async {
+    _stayOn(step);
     // With the revision this editor loaded: a newer save from another device is never silently overwritten.
     await _guard(
       () => _client.setPrompts(answers, revision: _prompts?.revision),
     );
     final saved = _failure == null;
-    if (saved) await loadPrompts();
+    if (saved) {
+      await loadPrompts();
+      await refresh(); // the server's count of answers (CR-075)
+    }
     return saved;
   }
 
@@ -433,13 +427,24 @@ class ProfileController extends ChangeNotifier {
   }
 
   Future<void> removePhoto(String mediaId) async {
+    _stayOn(step);
     await _guard(() => _client.removePhoto(mediaId));
     await loadPhotos();
     await refresh();
   }
 
-  /// Moves on from the photo step while a review is outstanding — to Build Your Story.
+  /// CHEMISTRY THEATRE: whether "Build your story." was seen this session (memory only). Shown once, before any photo.
+  bool _overviewSeen = false;
+  bool get overviewSeen => _overviewSeen;
+
+  void startBuilding() {
+    _overviewSeen = true;
+    notifyListeners();
+  }
+
+  /// Moves on from the photo step — to Build Your Story — once six photos are in (waiting for review counts).
   void finishPhotos() {
+    if (!canFinishPhotos) return;
     _advanced = ProfileStep.story;
     notifyListeners();
     loadStory();
@@ -452,10 +457,16 @@ class ProfileController extends ChangeNotifier {
     await secret?.load();
   }
 
-  /// Moves on from Build Your Story (optional — nothing is required here).
-  void finishStory() {
-    _moveOnFrom(ProfileStep.story);
-    _advanced ??= _serverStep == ProfileStep.done ? null : ProfileStep.location;
+  /// Moves on from Build Your Story — only once the server says six photos and three answers are in (CR-075). Someone
+  /// who already shared a location finishes here; everybody else goes on to the location step.
+  Future<void> finishStory() async {
+    if (!canFinishStory) return;
+    if (_readiness?.hasLocation ?? false) {
+      _advanced = null;
+      await _complete();
+      return;
+    }
+    _advanced = ProfileStep.location;
     notifyListeners();
   }
 
@@ -480,12 +491,15 @@ class ProfileController extends ChangeNotifier {
     if (_locationOutcome == LocationOutcome.ok) {
       _advanced = null;
       await refresh();
+      await _complete();
     }
   }
 
   /// Carries on without a location. An account with no cell is usable; it is
   /// simply not reachable by distance, which the screen said.
-  void skipLocation() {
+  Future<void> skipLocation() async {
+    await _complete();
+    if (_completeRefused) return; // the server said the minimums are not met: its step says where to go
     _advanced = ProfileStep.done;
     notifyListeners();
   }

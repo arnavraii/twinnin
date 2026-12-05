@@ -7,13 +7,6 @@ plugins {
 }
 
 android {
-    // CR-068: on-device PhotoGuard runs on the CPU interpreter only. LiteRT's GPU delegate (≈2.5 MB per ABI) is never
-    // loaded by tflite_photo_screening.dart, so it is not shipped.
-    packaging {
-        jniLibs {
-            excludes += "**/libtensorflowlite_gpu_jni.so"
-        }
-    }
     namespace = "ca.twinnin.twinnin"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion

@@ -68,19 +68,11 @@ dependencies:
   # IMPORTED BY EXACTLY ONE FILE, lib/domain/resource_store.dart. It holds policy data
   # only — names and numbers of public services — never anything about the person.
   shared_preferences: ^2.5.6
-  # CR-068 (product owner, 2026-12-01): PhotoGuard's moderation model ON THE DEVICE — no server, no external AI API.
-  # tflite_flutter: TensorFlow's own plugin (Apache-2.0); Android pulls Google's LiteRT runtime from Maven, iOS the
-  # TensorFlowLiteSwift pod. `image` (MIT): decode/resize/JPEG round trip for PhotoGuard's preprocessing.
-  # IMPORTED BY EXACTLY ONE FILE, lib/domain/tflite_photo_screening.dart. ADVISORY ONLY: the result is never sent,
-  # stored or logged, and every photo still waits for human review (rule 6).
-  tflite_flutter: 0.12.1
-  image: 4.5.4
+  # CR-073 (product owner, 2026-12-05): PhotoGuard is REMOVED from the app — tflite_flutter and image are no longer
+  # dependencies and no model ships. Moderation is server-side only (publication policy, reports, admin review).
 
 dev_dependencies:
   flutter_test:
-    sdk: flutter
-  # CR-068: the on-device PhotoGuard measurement (parity, timing, memory) runs on the emulator. SDK package.
-  integration_test:
     sdk: flutter
   flutter_lints: ^6.0.0
 
@@ -101,9 +93,6 @@ flutter:
     - assets/images/logo/
     # Google's official "G" (sign-in branding assets) — see assets/images/icons/google/README.md.
     - assets/images/icons/google/
-    # CR-068: PhotoGuard's moderation model, converted unchanged to TFLite (float16) by
-    # tools/photoguard/export_tflite.py. Advisory, on-device only — lib/domain/photo_screening.dart.
-    - assets/models/photoguard_nsfw_f16.tflite
 
   # M2-Design-Tokens §3.1. Both variable, both SIL OFL 1.1; the licences ship beside
   # them in assets/fonts/. Inter, Roboto and Arial are excluded by the same section.

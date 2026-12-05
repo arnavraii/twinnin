@@ -4,7 +4,7 @@
 /// (rule 71: reuse the composition, never flatten it into a generic form).
 library;
 
-import 'story_editor_screen.dart';
+import 'edit_story_screen.dart';
 import '../discovery/discover_screen.dart';
 import '../../domain/secret_spark.dart';
 import '../../domain/discovery.dart';
@@ -23,7 +23,7 @@ import '../onboarding/interests_screen.dart';
 import 'my_photos_screen.dart';
 import 'profile_prompts_screen.dart';
 import '../onboarding/profile_controller.dart';
-import '../onboarding/profile_screen.dart';
+import '../onboarding/profile_screen.dart' show ProfileScreen, identityLabel;
 import 'account_screens.dart';
 import 'help_screen.dart';
 
@@ -83,8 +83,6 @@ Future<void> openEditProfile(
             initialBio: p?.bio,
             initialIdentity: p?.genderIdentity,
             onBack: () => _back(routeContext),
-            // README §4.7: You → Edit Profile → Edit Story.
-            onEditStory: () => openStory(routeContext, account, profile),
             onSave:
                 ({
                   required displayName,
@@ -171,6 +169,8 @@ Future<void> openPrompts(
             board: board,
             busy: profile.busy,
             onSave: profile.savePrompts,
+            // CR-075: fewer than this many answers is explained, never silently accepted as complete.
+            minimum: profile.requirements?.minAnswers,
             stale: profile.failure == 'stale_edit',
             onBack: () => _back(routeContext),
           ),
@@ -200,9 +200,6 @@ Future<void> openPhotos(BuildContext context, ProfileController profile) async {
                 ? null
                 : L10n.of(context).profileFlowFailed,
             onAdd: profile.addPhoto,
-            heldPhoto: profile.heldPhoto?.bytes,
-            onChooseAnother: profile.chooseAnotherPhoto,
-            onUseHeld: profile.useHeldPhoto,
             onRemove: profile.removePhoto,
             onReplace: profile.replacePhoto,
             onReorder: profile.reorderPhotos,
@@ -317,17 +314,25 @@ void openHelpRequest(
   );
 }
 
-/// BUILD YOUR STORY / EDIT STORY (README §4) — You → Edit Profile → Edit Story, and the onboarding step's own screen.
-/// Photos and answers open their own editors (which save server-side); the preview shows the story as others will see
-/// it once approved; the Secret Spark is managed here, separately from the public photos.
+/// EDIT YOUR STORY (owner's unified profile redesign, 2026-12-05) — the ONE editor, from You and (in step mode) from
+/// onboarding. It drives the existing controllers and endpoints only: photos through [ProfileController] (the server
+/// swaps, orders and decides visibility), answers through the existing question editor, About-you rows through their
+/// existing screens, and the Secret Spark through its own controller. The Preview tab is the real Discover story.
 Widget storyEditorFor(
   BuildContext context,
   ProfileController profile, {
   required String name,
   String? bio,
+  StoryAbout? about,
+  VoidCallback? onEditAbout,
+  VoidCallback? onInterests,
+  VoidCallback? onPreferences,
+  VoidCallback? onComfort,
   VoidCallback? onBack,
+  VoidCallback? onDone,
   VoidCallback? onContinue,
   (int, int)? step,
+  int initialTab = 0,
 }) {
   final secret = profile.secret;
   return ListenableBuilder(
@@ -338,76 +343,110 @@ Widget storyEditorFor(
         for (final q in board?.questions ?? const <PromptQuestion>[])
           q.code: q.text,
       };
-      return StoryEditorScreen(
+      return EditStoryScreen(
         photos: profile.photos,
+        notApproved: profile.notApproved,
         answers: board?.answers ?? const [],
         questionText: (code) => questions[code] ?? code,
-        onEditPhotos: () => openPhotos(context, profile),
+        busy: profile.busy,
+        failure: profile.failure == null || profile.failure == 'stale_edit'
+            ? null
+            : L10n.of(context).profileFlowFailed,
+        replaceFailed: profile.replaceFailed,
+        orderFailed: profile.orderFailed,
+        onAddPhoto: profile.addPhoto,
+        onReplacePhoto: profile.replacePhoto,
+        onRemovePhoto: profile.removePhoto,
+        onReorderPhotos: profile.reorderPhotos,
         onEditAnswers: () => openPrompts(context, profile),
-        onPreview: () =>
-            openStoryPreview(context, profile, name: name, bio: bio),
+        about: about,
+        onEditAbout: onEditAbout,
+        onInterests: onInterests,
+        onPreferences: onPreferences,
+        onComfort: onComfort,
         secret: secret?.status,
-        secretHeld: secret?.held?.bytes,
         secretBusy: secret?.busy ?? false,
         secretFailed: secret?.failure != null,
         onSecretAdd: secret?.addOrReplace,
         onSecretRemove: secret?.remove,
-        onSecretUseHeld: secret?.useHeld,
-        onSecretChooseAnother: secret?.chooseAnother,
         onSecretWithdraw: secret?.withdraw,
+        preview: (context) => storyPreview(profile, name: name, bio: bio),
         onBack: onBack,
+        onDone: onDone,
         onContinue: onContinue,
+        // CR-075: the server's minimums and counts; Continue waits for its answer.
+        requirements: profile.requirements,
+        canContinue: profile.canFinishStory,
         step: step,
+        initialTab: initialTab,
       );
     },
   );
 }
 
-/// You → Edit Story.
+/// You → Edit your story. Loads the person's own story and About-you facts first, so both tabs open complete.
 Future<void> openStory(
   BuildContext context,
   AccountClient account,
-  ProfileController profile,
-) async {
+  ProfileController profile, {
+  VoidCallback? onPreferences,
+  VoidCallback? onComfort,
+  int initialTab = 0,
+}) async {
   final navigator = Navigator.of(context);
   final r = await account.settings();
   await profile.loadStory();
+  await profile.loadInterests();
+  await profile.refresh(); // the server's current counts toward the minimums (CR-075)
   if (!context.mounted) return;
   final own = r is Ok<AccountSettings> ? r.value.profile : null;
+  final l10n = L10n.of(context);
   unawaited(
     navigator.push(
       _route(
-        (routeContext) => storyEditorFor(
-          routeContext,
-          profile,
-          name: own?.displayName ?? '',
-          bio: own?.bio,
-          onBack: () => _back(routeContext),
+        (routeContext) => ListenableBuilder(
+          listenable: profile,
+          builder: (context, _) => storyEditorFor(
+            routeContext,
+            profile,
+            name: own?.displayName ?? '',
+            bio: own?.bio,
+            about: StoryAbout(
+              name: own?.displayName,
+              bio: own?.bio,
+              gender: own?.genderIdentity == null
+                  ? null
+                  : identityLabel(l10n, own!.genderIdentity!),
+              interestCount: profile.catalogue?.selected.length,
+            ),
+            onEditAbout: () => openEditProfile(routeContext, account, profile),
+            onInterests: () => openInterests(routeContext, profile),
+            onPreferences: onPreferences,
+            onComfort: onComfort,
+            onBack: () => _back(routeContext),
+            onDone: () => _back(routeContext),
+            initialTab: initialTab,
+          ),
         ),
       ),
     ),
   );
 }
 
-/// The person's OWN story as others will see it once approved: the same Discover story, nothing can be sparked, and
-/// photos still waiting are marked "only you can see this". Built from their own data only.
-Future<void> openStoryPreview(
-  BuildContext context,
+/// The person's OWN story as another eligible person would see it: the real Discover story, nothing can be sparked,
+/// and ONLY photos others can actually be shown (approved). Waiting and not-approved photos never appear here as if
+/// they were public; the editor says how many are waiting. Built from the person's own data only.
+Widget storyPreview(
   ProfileController profile, {
   required String name,
   String? bio,
-}) async {
-  final navigator = Navigator.of(context);
-  await profile.loadPhotos();
-  await profile.loadInterests();
-  await profile.loadPrompts();
+}) {
   final board = profile.prompts;
   final catalogue = profile.catalogue;
   final questions = {
     for (final q in board?.questions ?? const <PromptQuestion>[])
       q.code: q.text,
   };
-  final photos = profile.photos;
   final me = Candidate(
     id: 'preview',
     displayName: name,
@@ -431,23 +470,17 @@ Future<void> openStoryPreview(
           answer: a.answer,
         ),
     ],
+    // A teaser only ever says that an APPROVED one exists — never an image.
     secretSpark: profile.secret?.status?.state == SecretSparkState.approved,
   );
-  unawaited(
-    navigator.push(
-      _route(
-        (routeContext) => DiscoverScreen(
-          candidate: me,
-          photos: [for (final p in photos) p.url],
-          pendingPhotos: {
-            for (var i = 0; i < photos.length; i++)
-              if (photos[i].state != MediaState.approved) i,
-          },
-          preview: true,
-          onDecide: (_) {},
-          onBack: () => _back(routeContext),
-        ),
-      ),
-    ),
+  return DiscoverScreen(
+    candidate: me,
+    photos: [
+      for (final p in profile.photos)
+        if (p.state == MediaState.approved) p.url,
+    ],
+    preview: true,
+    embedded: true,
+    onDecide: (_) {},
   );
 }

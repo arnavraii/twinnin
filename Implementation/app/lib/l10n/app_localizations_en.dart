@@ -370,7 +370,7 @@ class L10nEn extends L10n {
 
   @override
   String get photosWhy =>
-      'Someone checks every photo before anyone else sees it. Usually quick.';
+      'Keep it you: no nudity and no one else\'s photos. Photos that break the rules are taken down.';
 
   @override
   String get photosEmpty => 'No photos yet.';
@@ -427,7 +427,7 @@ class L10nEn extends L10n {
   String get photosAdded => 'Photo added';
 
   @override
-  String get myPhotosTitle => 'My photos';
+  String get myPhotosTitle => 'Your Scenes';
 
   @override
   String myPhotosCount(int count, int max) {
@@ -435,7 +435,7 @@ class L10nEn extends L10n {
   }
 
   @override
-  String get myPhotosMain => 'Main photo';
+  String get myPhotosMain => 'Opening scene';
 
   @override
   String get myPhotosChipPending => 'Pending review';
@@ -445,10 +445,10 @@ class L10nEn extends L10n {
 
   @override
   String get myPhotosHint =>
-      'Hold and drag to reorder. Your main photo is the first one people see.';
+      'Hold and drag to reorder. Your opening scene is the first one people see.';
 
   @override
-  String get myPhotosMakeMain => 'Make main photo';
+  String get myPhotosMakeMain => 'Set as opening scene';
 
   @override
   String get myPhotosMoveEarlier => 'Move earlier';
@@ -476,7 +476,7 @@ class L10nEn extends L10n {
   String get youPromptsDetail => 'Answer up to three questions';
 
   @override
-  String get promptsTitle => 'Your prompts';
+  String get promptsTitle => 'Choose your moments.';
 
   @override
   String get promptsIntro =>
@@ -495,7 +495,7 @@ class L10nEn extends L10n {
   String get promptsRemove => 'Remove';
 
   @override
-  String get promptsSave => 'Save';
+  String get promptsSave => 'Add to my story';
 
   @override
   String get promptsSaved => 'Saved. Your answers are on your profile.';
@@ -606,7 +606,7 @@ class L10nEn extends L10n {
 
   @override
   String get secretRules =>
-      'The usual photo rules apply: no nudity or sexual content. A person reviews it before it can be shared.';
+      'The usual photo rules apply: no nudity or sexual content. A photo that breaks them is taken down.';
 
   @override
   String get secretAdd => 'Add a Secret Spark';
@@ -3104,7 +3104,7 @@ class L10nEn extends L10n {
   String get welcomePrivacy => 'Privacy Policy';
 
   @override
-  String get countryEyebrow => 'YOUR LOCATION';
+  String get countryEyebrow => 'BEFORE WE BEGIN';
 
   @override
   String get countryTitle => 'Where do you live?';
@@ -3148,23 +3148,6 @@ class L10nEn extends L10n {
 
   @override
   String get profileIdentityChoose => 'Choose one';
-
-  @override
-  String get photoCheckTitle =>
-      'This photo might not meet our photo guidelines';
-
-  @override
-  String get photoCheckBody =>
-      'Photos can\'t show nudity or sexual content. If this photo is fine, you can still use it: a person reviews every photo before anyone else sees it.';
-
-  @override
-  String get photoCheckChooseAnother => 'Choose another photo';
-
-  @override
-  String get photoCheckUseAnyway => 'Use this photo';
-
-  @override
-  String get photoCheckPreview => 'The photo you chose';
 
   @override
   String get discoverViewProfile => 'View profile';
@@ -3327,6 +3310,398 @@ class L10nEn extends L10n {
     );
     return '$_temp0';
   }
+
+  @override
+  String get youEditStoryCard => 'Edit your story';
+
+  @override
+  String get youEditStoryCardDetail =>
+      'Photos, questions, about you and your Secret Spark';
+
+  @override
+  String get youSafetyPrivacyCard => 'Safety & privacy';
+
+  @override
+  String get youSafetyPrivacyCardDetail =>
+      'Verification, blocked accounts, safety and your account';
+
+  @override
+  String get youMembershipCard => 'Membership & Connect Minutes';
+
+  @override
+  String get youMembershipCardDetail => 'Your plan and what\'s included';
+
+  @override
+  String get editStoryTitle => 'Edit your story';
+
+  @override
+  String get editStoryDone => 'Done';
+
+  @override
+  String get editStoryTabEdit => 'Build';
+
+  @override
+  String get editStoryTabPreview => 'Preview';
+
+  @override
+  String get editStoryPhotosTitle => 'Your Scenes';
+
+  @override
+  String get editStoryPhotosHint =>
+      'Your first photo is your main photo. Your profile needs six.';
+
+  @override
+  String get editStoryQuestionsTitle => 'Your Moments';
+
+  @override
+  String get editStoryQuestionsHint =>
+      'Answer in your own words. Your profile needs three answers.';
+
+  @override
+  String get editStoryAddAnswer => 'Add an answer';
+
+  @override
+  String get editStoryEditAnswers => 'Edit, reorder or remove answers';
+
+  @override
+  String get editStoryAboutTitle => 'About you';
+
+  @override
+  String get editStoryGroupIdentity => 'Identity & preferences';
+
+  @override
+  String get editStoryGroupLifestyle => 'Lifestyle & background';
+
+  @override
+  String get editStoryGroupDetails => 'Personal details';
+
+  @override
+  String get editStoryRowName => 'Name';
+
+  @override
+  String get editStoryRowAge => 'Age';
+
+  @override
+  String get editStoryAgeValue => 'From your date of birth';
+
+  @override
+  String get editStoryRowBio => 'About me';
+
+  @override
+  String get editStoryRowGender => 'Gender';
+
+  @override
+  String get editStoryRowPreferences => 'Dating preferences';
+
+  @override
+  String get editStoryRowComfort => 'Comfort level';
+
+  @override
+  String get editStoryRowInterests => 'Interests';
+
+  @override
+  String get editStoryRowDistance => 'Approximate distance';
+
+  @override
+  String get editStoryNotSet => 'Not set';
+
+  @override
+  String editStoryInterestsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count chosen',
+      one: '1 chosen',
+      zero: 'None chosen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get editStoryShown => 'Shown on your story';
+
+  @override
+  String get editStoryPrivate => 'Private — used for matching';
+
+  @override
+  String get editStoryDistanceVisibility =>
+      'Shown as a distance range, never a location. You can hide it.';
+
+  @override
+  String editStoryPreviewWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count photos waiting for review aren\'t shown here.',
+      one: 'One photo waiting for review isn\'t shown here.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get photoActionView => 'View photo';
+
+  @override
+  String get photoUpdateTitle => 'Update your photo?';
+
+  @override
+  String get photoUpdateBody =>
+      'Choose how you\'d like to update your Chemistry Story.';
+
+  @override
+  String get photoUpdateCancel => 'Cancel';
+
+  @override
+  String get photoUpdateLastApproved =>
+      'This is your only approved photo. Until another one is approved, your profile won\'t be shown in Discover.';
+
+  @override
+  String get safetyPrivacyTitle => 'Safety & privacy';
+
+  @override
+  String get safetyPrivacyVerification => 'Verification';
+
+  @override
+  String get safetyPrivacySafety => 'Safety';
+
+  @override
+  String get safetyPrivacyAccount => 'Account';
+
+  @override
+  String get membershipTitle => 'Membership & Connect Minutes';
+
+  @override
+  String get membershipPlanLabel => 'Your plan';
+
+  @override
+  String get membershipFree => 'Free';
+
+  @override
+  String get membershipActive => 'Membership active';
+
+  @override
+  String get membershipLoadFailed =>
+      'We couldn\'t load your plan. Try again later.';
+
+  @override
+  String get membershipIncluded => 'Included for everyone';
+
+  @override
+  String get membershipGames => 'Compatibility games';
+
+  @override
+  String get membershipChat => 'Text chat after you both choose Keep Talking';
+
+  @override
+  String get membershipCalls => 'Voice and video calls with your connections';
+
+  @override
+  String get membershipPremium => 'Premium';
+
+  @override
+  String get membershipPremiumNote =>
+      'One optional subscription. It isn\'t offered yet.';
+
+  @override
+  String get membershipMinutes => 'Connect Minutes';
+
+  @override
+  String get membershipMinutesNote =>
+      'Your balance will appear here once they\'re available.';
+
+  @override
+  String get membershipNotYet => 'Not available yet';
+
+  @override
+  String requirementsPhotos(int count, int total) {
+    return 'Photos: $count/$total';
+  }
+
+  @override
+  String requirementsQuestions(int count, int total) {
+    return 'Questions: $count/$total';
+  }
+
+  @override
+  String get requirementsChecking => 'Checking your profile…';
+
+  @override
+  String get requirementsComplete => 'Your profile is complete.';
+
+  @override
+  String requirementsNeeded(int photos, int questions) {
+    return 'Add $photos photos and answer $questions questions to finish your profile.';
+  }
+
+  @override
+  String requirementsWaiting(int photos) {
+    return 'Your photos count now. You\'ll appear in Discover once all $photos are approved.';
+  }
+
+  @override
+  String requirementsHidden(int photos, int questions) {
+    return 'Your profile is hidden from Discover until it has $photos approved photos and $questions answers.';
+  }
+
+  @override
+  String requirementsPhotosStep(int count) {
+    return 'Add $count photos to continue. You can change them any time.';
+  }
+
+  @override
+  String photoUpdateRequired(int count) {
+    return 'Your profile needs $count photos. Add a replacement to stay in Discover.';
+  }
+
+  @override
+  String promptsRequired(int count) {
+    return 'Your profile needs $count answers. Choose a replacement to stay in Discover.';
+  }
+
+  @override
+  String get finishProfileTitle => 'Finish your profile';
+
+  @override
+  String get finishProfileAction => 'Finish your story';
+
+  @override
+  String get welcomeSupporting =>
+      'Meet through games, discover your chemistry, and connect when it feels right.';
+
+  @override
+  String get authStartTitle => 'Start your story.';
+
+  @override
+  String get authStartSubtitle => 'Choose a secure way to continue.';
+
+  @override
+  String get authPhonePrivate =>
+      'We text a code to verify it. Your number is never shown to other members.';
+
+  @override
+  String get authCodeTitle => 'Check your phone.';
+
+  @override
+  String get authCodePrivate =>
+      'The code only confirms this number is yours. It is never shared.';
+
+  @override
+  String get authDobTitle => 'When’s your birthday?';
+
+  @override
+  String get storyOverviewTitle => 'Build your story.';
+
+  @override
+  String get storyOverviewBody =>
+      'People discover you as a story: your photos, with your answers in between. Three parts, a few minutes.';
+
+  @override
+  String get storyOverviewScenes => 'Your Scenes';
+
+  @override
+  String get storyOverviewScenesBody =>
+      'Six photos. The first is your opening scene.';
+
+  @override
+  String get storyOverviewMoments => 'Your Moments';
+
+  @override
+  String get storyOverviewMomentsBody =>
+      'Three answers that give people something worth asking about.';
+
+  @override
+  String get storyOverviewPreview => 'Your Preview';
+
+  @override
+  String get storyOverviewPreviewBody =>
+      'See your story exactly as others will.';
+
+  @override
+  String get storyOverviewStart => 'Start building';
+
+  @override
+  String get scenesTitle => 'Your Scenes';
+
+  @override
+  String get scenesIntro =>
+      'Arrange the moments people discover. Your first photo is your opening scene.';
+
+  @override
+  String get scenesAdd => 'Add scene';
+
+  @override
+  String get scenesContinue => 'Continue building';
+
+  @override
+  String get editStoryLookingTitle => 'What You’re Looking For';
+
+  @override
+  String get editStoryLookingSummary =>
+      'Who, how far, and your comfort level — private';
+
+  @override
+  String get editStoryOrderTitle => 'Story Order';
+
+  @override
+  String get editStoryOrderSummary => 'How people discover you, scene by scene';
+
+  @override
+  String get editStoryOrderBody =>
+      'Your opening scene comes first, then your first answer, your second scene, your other two answers, and the rest of your scenes. Reorder your scenes and answers above to change it.';
+
+  @override
+  String get coverOpenStory => 'Open Story';
+
+  @override
+  String coverMoreInterests(int count) {
+    return '+$count more';
+  }
+
+  @override
+  String get sparkSheetTitle => 'Send a Spark?';
+
+  @override
+  String sparkSheetBody(String name) {
+    return 'A Spark tells $name this caught your attention. It doesn’t open a chat — if you both spark, you’ll play together first.';
+  }
+
+  @override
+  String get sparkSheetSend => 'Send Spark';
+
+  @override
+  String get sparkSheetCancel => 'Cancel';
+
+  @override
+  String get matchSparkedTitle => 'You both sparked.';
+
+  @override
+  String get matchSparkedBody => 'Now discover how you connect.';
+
+  @override
+  String get matchFirstGame => 'Choose your first game';
+
+  @override
+  String get matchNotNow => 'Not now';
+
+  @override
+  String get matchYourPhoto => 'Your photo';
+
+  @override
+  String matchTheirPhoto(String name) {
+    return '$name’s photo';
+  }
+
+  @override
+  String get playSectionChoose => 'Choose a game';
+
+  @override
+  String get duoYou => 'You';
+
+  @override
+  String get secretTeaserHeadline => 'A little more, shared by choice.';
+
+  @override
+  String get youPreviewStory => 'Preview story';
 }
 
 /// The translations for English, as used in Canada (`en_CA`).

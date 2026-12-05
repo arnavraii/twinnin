@@ -99,15 +99,8 @@ begin
   -- discoverable has to be one. The interests and the review go through the
   -- same domain functions a person's would; nothing here writes a media state
   -- directly.
-  perform app.set_profile_interests(v_id, array['hiking', 'cooking', 'wine']);
-  declare
-    v_media uuid;
-  begin
-    select id into v_media from app.claim_media_slot(
-      v_id, v_id::text || '/fixture.jpg', 'image/jpeg', 1000);
-    perform app.confirm_media_upload(v_id, v_media);
-    perform app.review_media(v_media, true, 'fixtures');
-  end;
+  -- CR-075: six approved photos, three answers and three interests (rule 58: fixture meets the product).
+  perform fixtures.finish_profile(v_id);
 
   return v_id;
 end $$;

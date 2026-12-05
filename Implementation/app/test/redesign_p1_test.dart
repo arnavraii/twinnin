@@ -34,6 +34,13 @@ Future<void> _pump(WidgetTester t, Widget child) async {
     ),
   );
   await t.pumpAndSettle();
+  // Rule 58, CR-076 (Chemistry Theatre, owner 2026-12-05): Discover now opens on a person's COVER; "Open Story"
+  // shows the story these tests read. The story itself is unchanged, so every assertion below stands as written.
+  final open = find.byKey(const ValueKey('discover-open-story'));
+  if (open.evaluate().isNotEmpty) {
+    await t.tap(open.first);
+    await t.pumpAndSettle();
+  }
 }
 
 class _Observer extends NavigatorObserver {
@@ -84,7 +91,11 @@ void main() {
           ),
         );
         await t.pumpAndSettle();
+        // Rule 58, CR-076: the person's COVER comes first; "Open Story" opens the story IN PLACE — still no route.
         final before = observer.pushes;
+        await t.tap(find.byKey(const ValueKey('discover-open-story')));
+        await t.pumpAndSettle();
+        expect(observer.pushes, before, reason: 'opening the story pushes no route');
         final scrollable = t.state<ScrollableState>(
           find.byType(Scrollable).first,
         );
@@ -97,7 +108,11 @@ void main() {
           findsNothing,
           reason: 'no back button appears',
         );
-        expect(scrollable.position.pixels, greaterThan(0), reason: 'it scrolls');
+        expect(
+          scrollable.position.pixels,
+          greaterThan(0),
+          reason: 'it scrolls',
+        );
         expect(find.text(candidate.bio!), findsOneWidget);
       },
     );
@@ -113,6 +128,10 @@ void main() {
       // Rule 58 (2026-12-04): Chemistry Stories keeps ONE compact bar (Pass, Spark) and moves the game invitation to
       // the end of the story (README §3.2). The bar's Spark — the existing Like — is still reachable after scrolling.
       await t.tap(find.bySemanticsLabel('Send Rae a Spark').last);
+      // Rule 58, CR-076: a Spark is confirmed on the "Send a Spark?" sheet; only "Send Spark" sends the same Like.
+      await t.pumpAndSettle();
+      await t.tap(find.text('Send Spark'));
+      await t.pumpAndSettle();
       expect(chose, DiscoveryDecision.like);
     });
   });

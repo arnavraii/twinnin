@@ -39,6 +39,11 @@ them in place: accumulated DEV accounts and audit rows are not deleted.
     python -I tests/hosted/new_user_match_e2e.py
 """
 
+# Rule 58 (2026-12-05, CR-070): DEV now publishes a synthetic account's CLEAR upload on confirmation. This suite tests
+# the HUMAN-REVIEW path, so its uploads ask for review (`hold_for_review`), exactly as a PhotoGuard-flagged photo does.
+# What it asserts is unchanged. Publication itself is covered by photo_publication_e2e.py.
+
+
 import json
 import os
 import sys
@@ -229,12 +234,30 @@ def build_profile(label, jurisdiction, coords, name):
                      raw=tiny_png())
     check("%s: the bytes land in the private bucket" % label, status in (200, 201),
           str(status))
-    status, out = call("media-confirm", {"media_id": slot["media_id"]})
+    status, out = call("media-confirm", {"media_id": slot["media_id"], "hold_for_review": True})
     check("%s: the upload is confirmed as PENDING review" % label,
           status == 200 and out.get("state") == "pending_review",
           "%s %s" % (status, str(out)[:160]))
     sql("select app.review_media('%s'::uuid, true, 'new-user-e2e')"
         % slot["media_id"])
+
+    # 6b. CR-075 (product owner, 2026-12-05; rule 58): a profile now needs SIX approved photos and THREE answers to
+    #     be discoverable. The fixture meets the product, through the same endpoints; nothing is asserted away.
+    for _ in range(5):
+        _, more = call("media-slot", {"content_type": "image/png", "byte_size": 70})
+        http("PUT", more["upload_url"],
+             {"content-type": "image/png", "authorization": "Bearer " + tok, "x-upsert": "true"},
+             raw=tiny_png())
+        call("media-confirm", {"media_id": more["media_id"], "hold_for_review": True})
+        sql("select app.review_media('%s'::uuid, true, 'new-user-e2e')" % more["media_id"])
+    status, out = call("profile-prompts-set", {"answers": [
+        {"question": "ideal_sunday", "answer": "A long walk."},
+        {"question": "ask_me_about", "answer": "Sourdough."},
+        {"question": "small_joy", "answer": "Fresh snow."}]})
+    check("%s: three answers save" % label, status == 200, "%s %s" % (status, str(out)[:160]))
+    status, out = call("profile-onboarding-complete", {})
+    check("%s: the server records onboarding as finished" % label, status == 200,
+          "%s %s" % (status, str(out)[:160]))
 
     # 7. Location — the step that did not exist before CR-040.
     status, out = call("location-update",

@@ -8,6 +8,8 @@
 ///     back if the server refuses.
 library;
 
+// Rule 58, CR-076 (Chemistry Theatre, owner 2026-12-05): copy renamed — the main photo is the "Opening scene"
+// ("Set as opening scene"), and the country step's kicker is "Before we begin". The behaviour asserted is unchanged.
 import 'package:flutter/material.dart' show MaterialApp;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -75,6 +77,8 @@ void main() {
   ];
 
   group('the screen', () {
+    // Rule 58 (2026-12-05, CR-073): the PhotoGuard held-photo regression test was removed with PhotoGuard. The
+    // SurfaceScope it exposed stays declared on the screen; every test below renders it.
     testWidgets(
       'a grid: Main photo on the first, small chips, and NO review sentence on the page',
       (t) async {
@@ -90,7 +94,7 @@ void main() {
             onBack: () {},
           ),
         );
-        expect(find.text('Main photo'), findsOneWidget);
+        expect(find.text('Opening scene'), findsOneWidget);
         expect(find.text('Pending review'), findsOneWidget);
         expect(find.text('Not approved'), findsOneWidget);
         expect(find.textContaining('Someone checks every photo'), findsNothing);
@@ -125,7 +129,7 @@ void main() {
         expect(find.text('Replace Photo'), findsOneWidget);
         expect(find.text('Move earlier'), findsOneWidget);
         expect(find.text('Move later'), findsOneWidget);
-        await t.tap(find.text('Make main photo'));
+        await t.tap(find.text('Set as opening scene'));
         await t.pumpAndSettle();
         expect(order, ['b', 'a', 'c']);
         expect(replaced, isNull);
@@ -150,13 +154,79 @@ void main() {
         await t.tap(find.bySemanticsLabel(RegExp(r'^Photo 1\.')));
         await t.pumpAndSettle();
         expect(find.text('Replace Photo'), findsNothing);
-        expect(find.text('Make main photo'), findsNothing);
+        expect(find.text('Set as opening scene'), findsNothing);
         expect(find.text('Move earlier'), findsNothing);
+        // Rule 58 (2026-12-05, unified profile redesign): Remove now asks "Update your photo?" first (owner copy).
+        // The removal itself is unchanged; it happens on the dialog's Remove. An approved photo gets no Replace there
+        // either, and with another approved photo left there is no "only approved photo" warning.
         await t.tap(find.text('Remove'));
+        await t.pumpAndSettle();
+        expect(removed, isNull, reason: 'nothing is removed before the choice');
+        expect(find.text('Update your photo?'), findsOneWidget);
+        expect(find.text('Replace Photo'), findsNothing);
+        expect(find.textContaining('only approved photo'), findsNothing);
+        await t.tap(find.text('Remove').last);
         await t.pumpAndSettle();
         expect(removed, 'a');
       },
     );
+
+    testWidgets(
+      'the update dialog: Cancel changes nothing; a waiting photo can be replaced from it',
+      (t) async {
+        String? removed, replaced;
+        await _pump(
+          t,
+          MyPhotosScreen(
+            photos: three,
+            onAdd: () {},
+            onRemove: (id) => removed = id,
+            onReplace: (id) => replaced = id,
+            onReorder: (_) {},
+            onBack: () {},
+          ),
+        );
+        await t.tap(find.bySemanticsLabel(RegExp(r'^Photo 2\.')));
+        await t.pumpAndSettle();
+        expect(find.text('View photo'), findsOneWidget);
+        await t.tap(find.text('Remove'));
+        await t.pumpAndSettle();
+        await t.tap(find.text('Cancel'));
+        await t.pumpAndSettle();
+        expect((removed, replaced), (null, null));
+        await t.tap(find.bySemanticsLabel(RegExp(r'^Photo 2\.')));
+        await t.pumpAndSettle();
+        await t.tap(find.text('Remove'));
+        await t.pumpAndSettle();
+        await t.tap(find.text('Replace Photo').last);
+        await t.pumpAndSettle();
+        expect((removed, replaced), (null, 'b'));
+      },
+    );
+
+    testWidgets('removing the ONLY approved photo says what it means', (
+      t,
+    ) async {
+      await _pump(
+        t,
+        MyPhotosScreen(
+          photos: [
+            _p('a', MediaState.approved, 0),
+            _p('b', MediaState.pendingReview, 1),
+          ],
+          onAdd: () {},
+          onRemove: (_) {},
+          onReplace: (_) {},
+          onReorder: (_) {},
+          onBack: () {},
+        ),
+      );
+      await t.tap(find.bySemanticsLabel(RegExp(r'^Photo 1\.')));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Remove'));
+      await t.pumpAndSettle();
+      expect(find.textContaining('only approved photo'), findsOneWidget);
+    });
 
     testWidgets('a NOT-APPROVED photo explains itself and offers Replace', (
       t,
@@ -177,7 +247,7 @@ void main() {
       await t.tap(find.bySemanticsLabel(RegExp(r'^Photo 1\.')));
       await t.pumpAndSettle();
       expect(find.textContaining("wasn't approved"), findsOneWidget);
-      expect(find.text('Make main photo'), findsNothing);
+      expect(find.text('Set as opening scene'), findsNothing);
       await t.tap(find.text('Replace Photo'));
       await t.pumpAndSettle();
       expect(replaced, 'r');

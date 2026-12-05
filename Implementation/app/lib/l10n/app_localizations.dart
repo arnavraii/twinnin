@@ -760,10 +760,10 @@ abstract class L10n {
   /// **'Your photos'**
   String get photosTitle;
 
-  /// The review gate, said before a photo is uploaded rather than discovered afterwards. Deliberately NOT called verification: there is no Photo Verified in MVP (CR-027 decision C, rule 64), and the word would imply a concept that does not exist.
+  /// Photo rules, said before upload (CR-071, 2026-12-05). TRUE IN EVERY ENVIRONMENT: it never says whether a person checks before a photo is visible (DEV publishes on upload; elsewhere a person still checks). Deliberately NOT called verification (rule 64).
   ///
   /// In en, this message translates to:
-  /// **'Someone checks every photo before anyone else sees it. Usually quick.'**
+  /// **'Keep it you: no nudity and no one else\'s photos. Photos that break the rules are taken down.'**
   String get photosWhy;
 
   /// Empty state. A statement, not an instruction — the add control below says what to do.
@@ -853,7 +853,7 @@ abstract class L10n {
   /// AC-03 My Photos title (owner, 2026-12-04). Two-tone: the last word is gold.
   ///
   /// In en, this message translates to:
-  /// **'My photos'**
+  /// **'Your Scenes'**
   String get myPhotosTitle;
 
   /// How many of the allowed photos are used. Both numbers come from the screen; the maximum is the server's limit, never a claim about the catalogue.
@@ -865,7 +865,7 @@ abstract class L10n {
   /// The label on the first photo: the one people see first once it is approved.
   ///
   /// In en, this message translates to:
-  /// **'Main photo'**
+  /// **'Opening scene'**
   String get myPhotosMain;
 
   /// Small indicator on a photo waiting for review (owner, 2026-12-04: small indicators, no large message). Never red.
@@ -883,13 +883,13 @@ abstract class L10n {
   /// Under the grid. The drag has a non-gesture equivalent in each photo's sheet (Move earlier / later, Make main photo).
   ///
   /// In en, this message translates to:
-  /// **'Hold and drag to reorder. Your main photo is the first one people see.'**
+  /// **'Hold and drag to reorder. Your opening scene is the first one people see.'**
   String get myPhotosHint;
 
   /// Photo sheet action. Order is never approval: a waiting photo becomes the main photo for others only once approved.
   ///
   /// In en, this message translates to:
-  /// **'Make main photo'**
+  /// **'Set as opening scene'**
   String get myPhotosMakeMain;
 
   /// Photo sheet action: one place earlier (the non-gesture equivalent of dragging).
@@ -937,7 +937,7 @@ abstract class L10n {
   /// Profile prompts editor title. Two-tone: the last word is gold.
   ///
   /// In en, this message translates to:
-  /// **'Your prompts'**
+  /// **'Choose your moments.'**
   String get promptsTitle;
 
   /// Profile prompts editor intro. True: answers are shown in the Discover profile story.
@@ -973,7 +973,7 @@ abstract class L10n {
   /// Saves the prompts.
   ///
   /// In en, this message translates to:
-  /// **'Save'**
+  /// **'Add to my story'**
   String get promptsSave;
 
   /// After a successful save.
@@ -1162,10 +1162,10 @@ abstract class L10n {
   /// **'One optional private photo — flirty, never explicit. Nobody sees it unless you share it with a connection after you\'re both talking. You can stop sharing any time.'**
   String get secretIntro;
 
-  /// Owner: the non-explicit policy and human review.
+  /// Owner: the non-explicit policy (CR-071, 2026-12-05). True in every environment: it does not say whether a person checks before it can be shared.
   ///
   /// In en, this message translates to:
-  /// **'The usual photo rules apply: no nudity or sexual content. A person reviews it before it can be shared.'**
+  /// **'The usual photo rules apply: no nudity or sexual content. A photo that breaks them is taken down.'**
   String get secretRules;
 
   /// Owner action.
@@ -5333,7 +5333,7 @@ abstract class L10n {
   /// CR-065 Screen 2, country selection (black-and-gold identity).
   ///
   /// In en, this message translates to:
-  /// **'YOUR LOCATION'**
+  /// **'BEFORE WE BEGIN'**
   String get countryEyebrow;
 
   /// CR-065 Screen 2, country selection (black-and-gold identity).
@@ -5419,36 +5419,6 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Choose one'**
   String get profileIdentityChoose;
-
-  /// CR-068: the neutral, advisory note shown when the on-device photo check (PhotoGuard) suggests a chosen photo may not meet the photo rules. The person can still use it; a human reviews every photo.
-  ///
-  /// In en, this message translates to:
-  /// **'This photo might not meet our photo guidelines'**
-  String get photoCheckTitle;
-
-  /// CR-068: the neutral, advisory note shown when the on-device photo check (PhotoGuard) suggests a chosen photo may not meet the photo rules. The person can still use it; a human reviews every photo.
-  ///
-  /// In en, this message translates to:
-  /// **'Photos can\'t show nudity or sexual content. If this photo is fine, you can still use it: a person reviews every photo before anyone else sees it.'**
-  String get photoCheckBody;
-
-  /// CR-068: the neutral, advisory note shown when the on-device photo check (PhotoGuard) suggests a chosen photo may not meet the photo rules. The person can still use it; a human reviews every photo.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose another photo'**
-  String get photoCheckChooseAnother;
-
-  /// CR-068: the neutral, advisory note shown when the on-device photo check (PhotoGuard) suggests a chosen photo may not meet the photo rules. The person can still use it; a human reviews every photo.
-  ///
-  /// In en, this message translates to:
-  /// **'Use this photo'**
-  String get photoCheckUseAnyway;
-
-  /// CR-068: the neutral, advisory note shown when the on-device photo check (PhotoGuard) suggests a chosen photo may not meet the photo rules. The person can still use it; a human reviews every photo.
-  ///
-  /// In en, this message translates to:
-  /// **'The photo you chose'**
-  String get photoCheckPreview;
 
   /// TWINNIN UI redesign §3.1 (Discover): the full-profile control and the photo-position label read by screen readers.
   ///
@@ -5701,6 +5671,672 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'{count, plural, =0{No interests selected} =1{1 interest selected} other{{count} interests selected}}'**
   String interestsSelected(int count);
+
+  /// Unified profile redesign (owner, 2026-12-05). You tab: the primary destination.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit your story'**
+  String get youEditStoryCard;
+
+  /// Unified profile redesign (owner, 2026-12-05). You tab card detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos, questions, about you and your Secret Spark'**
+  String get youEditStoryCardDetail;
+
+  /// Unified profile redesign (owner, 2026-12-05). You tab destination.
+  ///
+  /// In en, this message translates to:
+  /// **'Safety & privacy'**
+  String get youSafetyPrivacyCard;
+
+  /// Unified profile redesign (owner, 2026-12-05). You tab card detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification, blocked accounts, safety and your account'**
+  String get youSafetyPrivacyCardDetail;
+
+  /// Unified profile redesign (owner, 2026-12-05). You tab destination. 'Connect Minutes' is a product name.
+  ///
+  /// In en, this message translates to:
+  /// **'Membership & Connect Minutes'**
+  String get youMembershipCard;
+
+  /// Unified profile redesign (owner, 2026-12-05). You tab card detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Your plan and what\'s included'**
+  String get youMembershipCardDetail;
+
+  /// Unified profile redesign (owner, 2026-12-05). The unified editor's title.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit your story'**
+  String get editStoryTitle;
+
+  /// Unified profile redesign (owner, 2026-12-05). Leaves the editor; every change is already saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get editStoryDone;
+
+  /// Unified profile redesign (owner, 2026-12-05). Tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Build'**
+  String get editStoryTabEdit;
+
+  /// Unified profile redesign (owner, 2026-12-05). Tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get editStoryTabPreview;
+
+  /// Unified profile redesign (owner, 2026-12-05). Section.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Scenes'**
+  String get editStoryPhotosTitle;
+
+  /// Unified profile redesign (owner, 2026-12-05). Section hint; a suggestion only.
+  ///
+  /// In en, this message translates to:
+  /// **'Your first photo is your main photo. Your profile needs six.'**
+  String get editStoryPhotosHint;
+
+  /// Unified profile redesign (owner, 2026-12-05). Section.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Moments'**
+  String get editStoryQuestionsTitle;
+
+  /// Unified profile redesign (owner, 2026-12-05). Section hint; a suggestion only.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer in your own words. Your profile needs three answers.'**
+  String get editStoryQuestionsHint;
+
+  /// Unified profile redesign (owner, 2026-12-05). Opens the question editor.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an answer'**
+  String get editStoryAddAnswer;
+
+  /// Unified profile redesign (owner, 2026-12-05). Opens the question editor.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit, reorder or remove answers'**
+  String get editStoryEditAnswers;
+
+  /// Unified profile redesign (owner, 2026-12-05). Section.
+  ///
+  /// In en, this message translates to:
+  /// **'About you'**
+  String get editStoryAboutTitle;
+
+  /// Unified profile redesign (owner, 2026-12-05). Group.
+  ///
+  /// In en, this message translates to:
+  /// **'Identity & preferences'**
+  String get editStoryGroupIdentity;
+
+  /// Unified profile redesign (owner, 2026-12-05). Group.
+  ///
+  /// In en, this message translates to:
+  /// **'Lifestyle & background'**
+  String get editStoryGroupLifestyle;
+
+  /// Unified profile redesign (owner, 2026-12-05). Group.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal details'**
+  String get editStoryGroupDetails;
+
+  /// Unified profile redesign (owner, 2026-12-05). Row.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get editStoryRowName;
+
+  /// Unified profile redesign (owner, 2026-12-05). Row (read-only: the server computes it).
+  ///
+  /// In en, this message translates to:
+  /// **'Age'**
+  String get editStoryRowAge;
+
+  /// Unified profile redesign (owner, 2026-12-05). Age row value: it cannot be edited here.
+  ///
+  /// In en, this message translates to:
+  /// **'From your date of birth'**
+  String get editStoryAgeValue;
+
+  /// Unified profile redesign (owner, 2026-12-05). Row.
+  ///
+  /// In en, this message translates to:
+  /// **'About me'**
+  String get editStoryRowBio;
+
+  /// Unified profile redesign (owner, 2026-12-05). Row.
+  ///
+  /// In en, this message translates to:
+  /// **'Gender'**
+  String get editStoryRowGender;
+
+  /// Unified profile redesign (owner, 2026-12-05). Row: who you'd like to meet, ages and distance.
+  ///
+  /// In en, this message translates to:
+  /// **'Dating preferences'**
+  String get editStoryRowPreferences;
+
+  /// Unified profile redesign (owner, 2026-12-05). Row: the game intensity ceiling.
+  ///
+  /// In en, this message translates to:
+  /// **'Comfort level'**
+  String get editStoryRowComfort;
+
+  /// Unified profile redesign (owner, 2026-12-05). Row.
+  ///
+  /// In en, this message translates to:
+  /// **'Interests'**
+  String get editStoryRowInterests;
+
+  /// Unified profile redesign (owner, 2026-12-05). Row: shown as a band, or hidden in preferences.
+  ///
+  /// In en, this message translates to:
+  /// **'Approximate distance'**
+  String get editStoryRowDistance;
+
+  /// Unified profile redesign (owner, 2026-12-05). Row value.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get editStoryNotSet;
+
+  /// Unified profile redesign (owner, 2026-12-05). Row value.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{None chosen} =1{1 chosen} other{{count} chosen}}'**
+  String editStoryInterestsCount(int count);
+
+  /// Unified profile redesign (owner, 2026-12-05). Visibility: the server serves this to people you're shown to.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown on your story'**
+  String get editStoryShown;
+
+  /// Unified profile redesign (owner, 2026-12-05). Visibility: never shown to anyone.
+  ///
+  /// In en, this message translates to:
+  /// **'Private — used for matching'**
+  String get editStoryPrivate;
+
+  /// Unified profile redesign (owner, 2026-12-05). Visibility for distance (rule 43).
+  ///
+  /// In en, this message translates to:
+  /// **'Shown as a distance range, never a location. You can hide it.'**
+  String get editStoryDistanceVisibility;
+
+  /// Unified profile redesign (owner, 2026-12-05). Preview: only photos others can actually be shown appear.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{One photo waiting for review isn\'t shown here.} other{{count} photos waiting for review aren\'t shown here.}}'**
+  String editStoryPreviewWaiting(int count);
+
+  /// Unified profile redesign (owner, 2026-12-05). Photo action.
+  ///
+  /// In en, this message translates to:
+  /// **'View photo'**
+  String get photoActionView;
+
+  /// Unified profile redesign (owner, 2026-12-05). Owner copy: the replace/remove dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Update your photo?'**
+  String get photoUpdateTitle;
+
+  /// Unified profile redesign (owner, 2026-12-05). Owner copy. 'Chemistry Story' is a feature name.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose how you\'d like to update your Chemistry Story.'**
+  String get photoUpdateBody;
+
+  /// Unified profile redesign (owner, 2026-12-05). Dialog action.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get photoUpdateCancel;
+
+  /// Unified profile redesign (owner, 2026-12-05). The consequence of removing the last approved photo (readiness needs one approved photo).
+  ///
+  /// In en, this message translates to:
+  /// **'This is your only approved photo. Until another one is approved, your profile won\'t be shown in Discover.'**
+  String get photoUpdateLastApproved;
+
+  /// Unified profile redesign (owner, 2026-12-05). Screen title.
+  ///
+  /// In en, this message translates to:
+  /// **'Safety & privacy'**
+  String get safetyPrivacyTitle;
+
+  /// Unified profile redesign (owner, 2026-12-05). Group.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification'**
+  String get safetyPrivacyVerification;
+
+  /// Unified profile redesign (owner, 2026-12-05). Group.
+  ///
+  /// In en, this message translates to:
+  /// **'Safety'**
+  String get safetyPrivacySafety;
+
+  /// Unified profile redesign (owner, 2026-12-05). Group.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get safetyPrivacyAccount;
+
+  /// Unified profile redesign (owner, 2026-12-05). Screen title.
+  ///
+  /// In en, this message translates to:
+  /// **'Membership & Connect Minutes'**
+  String get membershipTitle;
+
+  /// Unified profile redesign (owner, 2026-12-05). Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Your plan'**
+  String get membershipPlanLabel;
+
+  /// Unified profile redesign (owner, 2026-12-05). The plan when the server reports no entitlement.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get membershipFree;
+
+  /// Unified profile redesign (owner, 2026-12-05). The plan when the server reports an entitlement (keys are opaque).
+  ///
+  /// In en, this message translates to:
+  /// **'Membership active'**
+  String get membershipActive;
+
+  /// Unified profile redesign (owner, 2026-12-05). Never a guessed plan.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t load your plan. Try again later.'**
+  String get membershipLoadFailed;
+
+  /// Unified profile redesign (owner, 2026-12-05). Heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Included for everyone'**
+  String get membershipIncluded;
+
+  /// Unified profile redesign (owner, 2026-12-05). Included item.
+  ///
+  /// In en, this message translates to:
+  /// **'Compatibility games'**
+  String get membershipGames;
+
+  /// Unified profile redesign (owner, 2026-12-05). Included item. 'Keep Talking' is the game's mutual decision.
+  ///
+  /// In en, this message translates to:
+  /// **'Text chat after you both choose Keep Talking'**
+  String get membershipChat;
+
+  /// Unified profile redesign (owner, 2026-12-05). Included item — true today; calls are not charged.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice and video calls with your connections'**
+  String get membershipCalls;
+
+  /// Unified profile redesign (owner, 2026-12-05). The one optional subscription (not offered yet).
+  ///
+  /// In en, this message translates to:
+  /// **'Premium'**
+  String get membershipPremium;
+
+  /// Unified profile redesign (owner, 2026-12-05). Never a price, never a countdown.
+  ///
+  /// In en, this message translates to:
+  /// **'One optional subscription. It isn\'t offered yet.'**
+  String get membershipPremiumNote;
+
+  /// Unified profile redesign (owner, 2026-12-05). Product name.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect Minutes'**
+  String get membershipMinutes;
+
+  /// Unified profile redesign (owner, 2026-12-05). Never a fabricated balance.
+  ///
+  /// In en, this message translates to:
+  /// **'Your balance will appear here once they\'re available.'**
+  String get membershipMinutesNote;
+
+  /// Unified profile redesign (owner, 2026-12-05). Status pill.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available yet'**
+  String get membershipNotYet;
+
+  /// CR-075: profile minimums (six public photos, three answers).
+  ///
+  /// In en, this message translates to:
+  /// **'Photos: {count}/{total}'**
+  String requirementsPhotos(int count, int total);
+
+  /// CR-075: profile minimums (six public photos, three answers).
+  ///
+  /// In en, this message translates to:
+  /// **'Questions: {count}/{total}'**
+  String requirementsQuestions(int count, int total);
+
+  /// CR-075: profile minimums (six public photos, three answers).
+  ///
+  /// In en, this message translates to:
+  /// **'Checking your profile…'**
+  String get requirementsChecking;
+
+  /// CR-075: profile minimums (six public photos, three answers).
+  ///
+  /// In en, this message translates to:
+  /// **'Your profile is complete.'**
+  String get requirementsComplete;
+
+  /// CR-075: profile minimums (six public photos, three answers).
+  ///
+  /// In en, this message translates to:
+  /// **'Add {photos} photos and answer {questions} questions to finish your profile.'**
+  String requirementsNeeded(int photos, int questions);
+
+  /// CR-075: profile minimums (six public photos, three answers).
+  ///
+  /// In en, this message translates to:
+  /// **'Your photos count now. You\'ll appear in Discover once all {photos} are approved.'**
+  String requirementsWaiting(int photos);
+
+  /// CR-075: profile minimums (six public photos, three answers).
+  ///
+  /// In en, this message translates to:
+  /// **'Your profile is hidden from Discover until it has {photos} approved photos and {questions} answers.'**
+  String requirementsHidden(int photos, int questions);
+
+  /// CR-075: profile minimums (six public photos, three answers).
+  ///
+  /// In en, this message translates to:
+  /// **'Add {count} photos to continue. You can change them any time.'**
+  String requirementsPhotosStep(int count);
+
+  /// CR-075: profile minimums (six public photos, three answers).
+  ///
+  /// In en, this message translates to:
+  /// **'Your profile needs {count} photos. Add a replacement to stay in Discover.'**
+  String photoUpdateRequired(int count);
+
+  /// CR-075: profile minimums (six public photos, three answers).
+  ///
+  /// In en, this message translates to:
+  /// **'Your profile needs {count} answers. Choose a replacement to stay in Discover.'**
+  String promptsRequired(int count);
+
+  /// CR-075: profile minimums (six public photos, three answers).
+  ///
+  /// In en, this message translates to:
+  /// **'Finish your profile'**
+  String get finishProfileTitle;
+
+  /// CR-075: profile minimums (six public photos, three answers).
+  ///
+  /// In en, this message translates to:
+  /// **'Finish your story'**
+  String get finishProfileAction;
+
+  /// CR-076 Chemistry Theatre (owner, 2026-12-05).
+  ///
+  /// In en, this message translates to:
+  /// **'Meet through games, discover your chemistry, and connect when it feels right.'**
+  String get welcomeSupporting;
+
+  /// CR-076 Chemistry Theatre (owner, 2026-12-05).
+  ///
+  /// In en, this message translates to:
+  /// **'Start your story.'**
+  String get authStartTitle;
+
+  /// CR-076 Chemistry Theatre (owner, 2026-12-05).
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a secure way to continue.'**
+  String get authStartSubtitle;
+
+  /// CR-076 Chemistry Theatre (owner, 2026-12-05).
+  ///
+  /// In en, this message translates to:
+  /// **'We text a code to verify it. Your number is never shown to other members.'**
+  String get authPhonePrivate;
+
+  /// CR-076 Chemistry Theatre (owner, 2026-12-05).
+  ///
+  /// In en, this message translates to:
+  /// **'Check your phone.'**
+  String get authCodeTitle;
+
+  /// CR-076 Chemistry Theatre (owner, 2026-12-05).
+  ///
+  /// In en, this message translates to:
+  /// **'The code only confirms this number is yours. It is never shared.'**
+  String get authCodePrivate;
+
+  /// CR-076 Chemistry Theatre (owner, 2026-12-05).
+  ///
+  /// In en, this message translates to:
+  /// **'When’s your birthday?'**
+  String get authDobTitle;
+
+  /// CR-076 Chemistry Theatre (owner, 2026-12-05).
+  ///
+  /// In en, this message translates to:
+  /// **'Build your story.'**
+  String get storyOverviewTitle;
+
+  /// CR-076 Chemistry Theatre (owner, 2026-12-05).
+  ///
+  /// In en, this message translates to:
+  /// **'People discover you as a story: your photos, with your answers in between. Three parts, a few minutes.'**
+  String get storyOverviewBody;
+
+  /// CR-076 Chemistry Theatre (owner, 2026-12-05).
+  ///
+  /// In en, this message translates to:
+  /// **'Your Scenes'**
+  String get storyOverviewScenes;
+
+  /// CR-076 Chemistry Theatre (owner, 2026-12-05).
+  ///
+  /// In en, this message translates to:
+  /// **'Six photos. The first is your opening scene.'**
+  String get storyOverviewScenesBody;
+
+  /// CR-076 Chemistry Theatre (owner, 2026-12-05).
+  ///
+  /// In en, this message translates to:
+  /// **'Your Moments'**
+  String get storyOverviewMoments;
+
+  /// CR-076 Chemistry Theatre (owner, 2026-12-05).
+  ///
+  /// In en, this message translates to:
+  /// **'Three answers that give people something worth asking about.'**
+  String get storyOverviewMomentsBody;
+
+  /// CR-076 Chemistry Theatre (owner, 2026-12-05).
+  ///
+  /// In en, this message translates to:
+  /// **'Your Preview'**
+  String get storyOverviewPreview;
+
+  /// CR-076 Chemistry Theatre (owner, 2026-12-05).
+  ///
+  /// In en, this message translates to:
+  /// **'See your story exactly as others will.'**
+  String get storyOverviewPreviewBody;
+
+  /// CR-076 Chemistry Theatre (owner, 2026-12-05).
+  ///
+  /// In en, this message translates to:
+  /// **'Start building'**
+  String get storyOverviewStart;
+
+  /// CR-076 Chemistry Theatre (owner, 2026-12-05).
+  ///
+  /// In en, this message translates to:
+  /// **'Your Scenes'**
+  String get scenesTitle;
+
+  /// CR-076 Chemistry Theatre (owner, 2026-12-05).
+  ///
+  /// In en, this message translates to:
+  /// **'Arrange the moments people discover. Your first photo is your opening scene.'**
+  String get scenesIntro;
+
+  /// CR-076 Chemistry Theatre (owner, 2026-12-05).
+  ///
+  /// In en, this message translates to:
+  /// **'Add scene'**
+  String get scenesAdd;
+
+  /// CR-076 Chemistry Theatre (owner, 2026-12-05).
+  ///
+  /// In en, this message translates to:
+  /// **'Continue building'**
+  String get scenesContinue;
+
+  /// CR-076 Chemistry Theatre (owner, 2026-12-05).
+  ///
+  /// In en, this message translates to:
+  /// **'What You’re Looking For'**
+  String get editStoryLookingTitle;
+
+  /// CR-076 Chemistry Theatre (owner, 2026-12-05).
+  ///
+  /// In en, this message translates to:
+  /// **'Who, how far, and your comfort level — private'**
+  String get editStoryLookingSummary;
+
+  /// CR-076 Chemistry Theatre (owner, 2026-12-05).
+  ///
+  /// In en, this message translates to:
+  /// **'Story Order'**
+  String get editStoryOrderTitle;
+
+  /// CR-076 Chemistry Theatre (owner, 2026-12-05).
+  ///
+  /// In en, this message translates to:
+  /// **'How people discover you, scene by scene'**
+  String get editStoryOrderSummary;
+
+  /// CR-076 Chemistry Theatre (owner, 2026-12-05).
+  ///
+  /// In en, this message translates to:
+  /// **'Your opening scene comes first, then your first answer, your second scene, your other two answers, and the rest of your scenes. Reorder your scenes and answers above to change it.'**
+  String get editStoryOrderBody;
+
+  /// CR-076 Chemistry Theatre (owner, 2026-12-05).
+  ///
+  /// In en, this message translates to:
+  /// **'Open Story'**
+  String get coverOpenStory;
+
+  /// CR-076 Chemistry Theatre (owner, 2026-12-05).
+  ///
+  /// In en, this message translates to:
+  /// **'+{count} more'**
+  String coverMoreInterests(int count);
+
+  /// CR-076 Chemistry Theatre (owner, 2026-12-05).
+  ///
+  /// In en, this message translates to:
+  /// **'Send a Spark?'**
+  String get sparkSheetTitle;
+
+  /// CR-076 Chemistry Theatre (owner, 2026-12-05).
+  ///
+  /// In en, this message translates to:
+  /// **'A Spark tells {name} this caught your attention. It doesn’t open a chat — if you both spark, you’ll play together first.'**
+  String sparkSheetBody(String name);
+
+  /// CR-076 Chemistry Theatre (owner, 2026-12-05).
+  ///
+  /// In en, this message translates to:
+  /// **'Send Spark'**
+  String get sparkSheetSend;
+
+  /// CR-076 Chemistry Theatre (owner, 2026-12-05).
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get sparkSheetCancel;
+
+  /// CR-076 Chemistry Theatre (owner, 2026-12-05).
+  ///
+  /// In en, this message translates to:
+  /// **'You both sparked.'**
+  String get matchSparkedTitle;
+
+  /// CR-076 Chemistry Theatre (owner, 2026-12-05).
+  ///
+  /// In en, this message translates to:
+  /// **'Now discover how you connect.'**
+  String get matchSparkedBody;
+
+  /// CR-076 Chemistry Theatre (owner, 2026-12-05).
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your first game'**
+  String get matchFirstGame;
+
+  /// CR-076 Chemistry Theatre (owner, 2026-12-05).
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get matchNotNow;
+
+  /// CR-076 Chemistry Theatre (owner, 2026-12-05).
+  ///
+  /// In en, this message translates to:
+  /// **'Your photo'**
+  String get matchYourPhoto;
+
+  /// CR-076 Chemistry Theatre (owner, 2026-12-05).
+  ///
+  /// In en, this message translates to:
+  /// **'{name}’s photo'**
+  String matchTheirPhoto(String name);
+
+  /// CR-076 Chemistry Theatre (owner, 2026-12-05).
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a game'**
+  String get playSectionChoose;
+
+  /// CR-076 Chemistry Theatre (owner, 2026-12-05).
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get duoYou;
+
+  /// CR-076 Chemistry Theatre (owner, 2026-12-05).
+  ///
+  /// In en, this message translates to:
+  /// **'A little more, shared by choice.'**
+  String get secretTeaserHeadline;
+
+  /// CR-076 Chemistry Theatre (owner, 2026-12-05).
+  ///
+  /// In en, this message translates to:
+  /// **'Preview story'**
+  String get youPreviewStory;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

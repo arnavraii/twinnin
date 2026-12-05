@@ -4842,3 +4842,346 @@ with rule-58 notes (5-step flow, Spark labels, invitation at the end); goldens f
 refused view, small phone at 200 % text. 66 new strings (fr-CA drafts, pending). **Not done by Claude:** emulator runs
 (the owner runs the emulator), physical-device and iOS testing (deferred), independent pen test. **Open:** the
 reviewer-secret path for Secret Spark review is not built (review is through the admin portal queue only).
+
+### CR-070 — Photo publication policy: seamless upload on DEV for synthetic accounts; human review kept for real people, flagged, uncertain and reported photos (APPROVED by the product owner, 2026-12-05; BUILT on DEV)
+
+**Problem.** Rule 82's CR-066 and CR-068 text made human approval mandatory for every photo ("every photo still waits
+for a named human"; "Approval remains the ONLY route to another user seeing a photo"), borrowing rule 55's principle
+that nothing unattended grants access. The owner's product direction is a seamless upload like other dating apps, and
+on DEV the owner had to open the admin portal for every synthetic test photo.
+
+**Decision (owner, 2026-12-05).** (1) On DEV, synthetic test fixtures become visible automatically. (2) PhotoGuard keeps
+running on the device before upload. (3) Its result is never server authorisation. (4) Ordinary uploads feel immediate.
+(5) Manual review stays for flagged, reported and uncertain photos. (6) Replace/remove at any time. (7) Server-side
+privacy, access control, reporting and removal preserved. (8) **No unrestricted automatic publication for real users
+until a trustworthy moderation mechanism exists.** (9) No separate PhotoGuard server. (10) My Photos design and Chemistry
+Stories unchanged.
+
+**What changed (0129).**
+- `policy.photo_publication`: versioned, append-only policy data (rule 7), changed only through
+  `policy.set_photo_publication` (approver + reason, audited). Two modes, **no third**: `human_review` (the seeded
+  default — every environment starts here) and `synthetic_auto` (publishes a photo only when the account is
+  **synthetic** by `app.is_synthetic_account`: every login identifier reserved for fiction, `.invalid` or 555-01xx).
+  A real person's account is never synthetic, so **no mode publishes a real person's photo**; adding one needs a new CR
+  naming the server-side moderation mechanism it relies on. DEV is at version 2 = `synthetic_auto` (approver: product
+  owner, 2026-12-05).
+- `app.publish_on_upload`, called by `media-confirm` after the upload is confirmed: publishes only when the mode is
+  `synthetic_auto` **and** the account is synthetic **and** nobody has an open report about the person **and** the client
+  did not hold it. The row records `published_by_policy` (the version), `reviewed_by = policy:photo_publication:vN`, and
+  the publication is audited with its policy version in the same transaction (rules 44, 45). A failure leaves the photo
+  waiting.
+- **PhotoGuard's hold** (CR-068 amended): the client sends `hold_for_review` — one bit, true when PhotoGuard flagged the
+  photo and the person uploaded it anyway, or when the check could not run (uncertain). It can only **add** review; it
+  never publishes. The score is still never sent, stored or logged. A modified app that omits the bit changes nothing
+  for a real person.
+- **Reports**: a new report about a person sends their policy-published photos back to the admin review queue
+  (`rereview_requested_at`); they stay visible until a human decides; Keep clears it, Reject takes the photo down and
+  its object is deleted. A person with an open report is never auto-published. Human-approved photos are unaffected.
+- `app.publish_waiting_synthetic()` published the synthetic photos already waiting when DEV switched (6 published).
+- **Unchanged:** Secret Spark keeps mandatory human review; only `approved` photos are served to another person
+  (`app.servable_media`); replace/remove (0124/0125); the admin portal review (CR-066) for everything still waiting;
+  PhotoGuard model, threshold and licensing (CR-068); My Photos and Chemistry Stories UI. App copy ("Someone checks
+  every photo…") is unchanged — it remains true for real people; changing it would need new fr-CA approval.
+
+**Rules amended.** Rule 55 is about **verification** state and is unchanged; its "nothing unattended grants access"
+principle no longer extends to photo publication **for synthetic DEV accounts only**. Rule 82's CR-066 sentence
+"Approval remains the only route…" now reads: approval (by a human, or by `synthetic_auto` policy for a synthetic
+account) is the only route. CR-068's "every photo still waits for a named human" now reads: every **real person's**
+photo still waits for a named human.
+
+**Tests.** SQL 640 (44 checks: default human_review; synthetic clear upload published, audited, recorded; real person,
+held, null hold, stranger, unconfirmed and reported never published; report re-queue with keep/reject; backfill;
+append-only policy; not client surface). Hosted `photo_publication_e2e.py` 18/18 on DEV. The existing hosted photo suites
+(replace, order, media, review, security probe, new-user match/journey) test the human-review path and now send
+`hold_for_review: true` (rule-58 notes). Flutter `photo_screening_test` asserts the hold bit (clear → no hold; flagged
+used anyway, unavailable → hold).
+
+**Remaining blockers to safe automatic publishing for real people** (none built): a **server-side** moderation signal
+the server can trust (a classifier the server runs or a provider it calls — a new subprocessor needs a C17 entry, a DPA
+and a privacy assessment first, and must not be a separate PhotoGuard hosting server per this decision); calibrated
+thresholds on labelled, consented data (PhotoGuard's are uncalibrated); the weights' commercial licence (CR-068);
+CSAM hash-matching obligations and a reporting route; an appeal for wrongly removed photos; reviewer staffing and SLA
+for the flagged/reported queue; counsel on Quebec Law 25 / PIPEDA for automated decisions about a person's photo;
+and CR-067 (signed personal media observed served from the CDN cache) resolved before real people's photos are served.
+
+### CR-071 — No mandatory human approval of ordinary photos (product owner's FINAL decision, 2026-12-05; BUILT on DEV) — supersedes CR-070's DEV setting
+
+**Problem.** CR-070 published only synthetic accounts' photos on DEV; an ordinary (e.g. gmail) account's photo still sat
+in "Pending review" until an administrator approved it. The owner: "This is not the experience we approved."
+
+**Decision (owner, 2026-12-05).** Remove mandatory human approval of every ordinary upload for ALL account types on DEV;
+no gmail-versus-synthetic distinction; photos appear immediately in My Photos and, when eligible, Discover; PhotoGuard
+keeps running on the device with its warning and replacement options; moderation stays for reported, flagged and
+suspicious photos; "Pending review" only for a photo genuinely held; the same upload experience for Chemistry Stories
+and Secret Spark with their own visibility rules; blocking, reporting, removal, privacy and server-side access control
+preserved; client PhotoGuard is never authorisation; **unrestricted production publication stays disabled**; no
+separate PhotoGuard server.
+
+**What changed (0130).**
+- `policy.environment` — which kind of environment this database is (`dev` / `beta` / `production`). Append-only, set by
+  hand with approver and reason, audited, **never set by a migration**; unmarked counts as not-dev. DEV is marked `dev`
+  (version 1, product owner, 2026-12-05).
+- A third publication mode, **`dev_all_auto`**: publishes ANY account's unheld upload, only while the database is marked
+  `dev` — refused when chosen elsewhere AND re-checked at every publication (re-marking a database stops it at once).
+  DEV is at photo-publication version 3 = `dev_all_auto`. One decision (`app.policy_may_publish`) serves both kinds of photo.
+- **Secret Spark**: `secret-spark-confirm` takes the same `hold_for_review` and calls `app.publish_secret_spark_on_upload`.
+  `approved` means SHAREABLE, never visible: `app.secret_spark_access` still requires a grant after chat unlock. A report
+  re-queues a policy-approved Secret Spark too; rejecting it on re-review also revokes every share.
+- `app.publish_waiting()` published what was waiting (1 photo: the gmail account's). Nothing is waiting on DEV now.
+- **Chemistry Stories** uses the profile photos, so it follows automatically; My Photos and the story editor show
+  "Pending review" only for a photo whose state is still `pending_review` (held or reported).
+- Copy: `photosWhy` and `secretRules` no longer promise that a person checks first ("Keep it you: no nudity and no one
+  else's photos. Photos that break the rules are taken down." / "…A photo that breaks them is taken down."). True in
+  every environment. French drafts updated; both stay PENDING owner review (neither was in the ledger).
+- **Unchanged:** PhotoGuard model, threshold, licence status and warning/replace UI (CR-068); only `approved` photos are
+  served to another person; blocking, reports, removal, deletion, signed media and the admin portal review (CR-066) for
+  held and reported photos; My Photos and Chemistry Stories design.
+
+**Rules amended.** Rule 55 governs verification only. CR-066: the admin review is for held, reported and re-reported
+photos (and every photo outside DEV). CR-068/CR-070: PhotoGuard's hold adds review; outside a database marked `dev`
+every photo still waits for a named human.
+
+**Residual moderation risk on DEV (documented, accepted by the owner).** `hold_for_review` is sent by the client, so a
+modified app — or a phone where the check is skipped — can publish an explicit or someone else's photo with no human
+having seen it. Detection then depends on another person reporting it (which re-queues it) and on an operator acting.
+There is no server-side classifier, no hash matching, and PhotoGuard's thresholds are uncalibrated. This is acceptable
+only because DEV holds synthetic and test data.
+
+**Before automatic publication may be enabled for real people (beta or production)** — none built: a server-side
+moderation signal the server can trust (any provider is a new subprocessor: C17 entry, DPA and privacy assessment first;
+not a separate PhotoGuard hosting server); calibrated thresholds on labelled, consented data; the PhotoGuard weights'
+commercial licence (CR-068); CSAM hash-matching and a reporting route; an appeal for wrongly removed photos; reviewer
+staffing and SLA for the held/reported queue; counsel on Quebec Law 25 / PIPEDA automated decisions; CR-067 (signed
+personal media served from the CDN cache) resolved; and a new CR adding a mode for that environment — `dev_all_auto` can
+never be used there, and a beta or production database must never be marked `dev`.
+
+**Tests.** SQL 650 (36 checks) + 640 (CR-070) — all 64 suites PASS; hosted `photo_publication_e2e.py` 22/22 (dev_all_auto,
+dev marker, Secret Spark approved-but-not-visible, held waits); existing hosted photo suites send `hold_for_review: true`
+to keep testing the human path (rule-58 notes); `secret_spark_e2e` 31/31. Three goldens regenerated for the new copy.
+
+### CR-072 — PhotoGuard: ordinary swimwear is not a violation; three bands; calibration before any threshold moves (product owner, 2026-12-05; BUILT on DEV)
+
+**Problem.** An ordinary bikini photo got PhotoGuard's "might not meet our photo guidelines" note in My Photos, and the
+note said "a person reviews every photo before anyone else sees it" — no longer true after CR-071.
+
+**Investigation.** The app compared PhotoGuard's single score with one threshold, 0.15. That number is PhotoGuard's
+`PHOTOGUARD_NSFW_APPROVE_BELOW` *evaluation default*; PhotoGuard's README says its thresholds are uncalibrated and need
+labelled, consented data. The model (OpenNSFW2) outputs ONE "not safe for work" probability with no swimwear/nudity
+distinction, and it was only ever scored on four benign fixtures (astronaut, landscape, gradient, checker). Its
+false-positive rate on swimwear, gym or fashion photos has **never been measured**. PhotoGuard's
+`private_training` set (manifest + rights) is **empty**. So the threshold was not raised: nothing justifies a number.
+
+**What changed.**
+- `lib/domain/photo_screening.dart`: three bands using PhotoGuard's own two existing defaults, **both unchanged**
+  (`APPROVE_BELOW` 0.15, `REJECT_AT` 0.90) — PhotoGuard's API already means approve / review / reject by them:
+  `clear` (< 0.15) uploads with no hold; **`uncertain` (0.15 to < 0.90) — e.g. swimwear — shows NO warning, uploads
+  at once and is held for a person** (owner item 8: never published on the model's say-so); `likelyViolation` (≥ 0.90)
+  shows the neutral note (choose another / use anyway → held). `unavailable` behaves as uncertain. `uncertain` is never
+  called a violation anywhere; the model gives a likelihood, never a confirmed violation.
+- Profile photos and Secret Spark use the same banding (same controllers' logic). Chemistry Stories UI unchanged.
+- Copy `photoCheckBody`: "…If this photo is fine, you can still use it. A person will check it before others can see
+  it." — true of THAT photo (used anyway = held); it no longer claims every photo is reviewed. French draft updated,
+  pending owner review.
+- `tools/photoguard/calibrate.py` (new): reads PhotoGuard's rights-checked manifest through PhotoGuard's own validator
+  (adults only, current rights, hashes, labels `allowed` incl. swimwear/gym, `explicit_nudity`, `sexual_activity`,
+  `ambiguous`, per-image scenario), scores with the SHIPPED model, and reports per-label/per-scenario score quantiles and,
+  per candidate threshold, how often allowed and swimwear/gym/fashion photos would be held or warned and how often
+  prohibited images would come out clear; it suggests values but **changes nothing**. It refuses on an invalid or thin
+  set (today: `empty_dataset`). `--self-test` checks its arithmetic.
+- Server unchanged: a held photo waits for a person (CR-071); production auto-publication stays disabled.
+
+**What this does NOT do (and why).** It does not make the model *distinguish* swimwear from nudity — a single-score
+model cannot; it only stops the mid-range from being treated as a violation. On DEV a swimwear photo therefore goes
+live only after a person approves it in the admin portal (it shows a small "Pending review" chip, no warning). True
+separation needs either calibration showing a usable gap, or a multi-class model (PhotoGuard's own training workflow
+has exactly these four labels; NudeNet was omitted for its AGPL licence) — a model change is a new CR with licence review.
+
+**Blockers (owner).** A consented, policy-labelled evaluation set in PhotoGuard's format (rights review, adults only,
+enough swimwear/gym/fashion/lingerie and prohibited examples) — then run `calibrate.py` and decide thresholds from its
+report; the OpenNSFW2 weights' commercial licence (CR-068).
+
+**Tests.** `photo_screening_test`: band edges (0.1499 clear · 0.15 uncertain · 0.8999 uncertain · 0.90 likely), nonsense
+scores never clear, thresholds pinned to PhotoGuard's defaults, an uncertain photo shows no warning / uploads / asks for
+review; the note no longer says "every photo" (rule-58 note). `my_photos_test`: a held photo renders without the
+SurfaceScope error the owner hit (regression; proved failing on the old screen). The device parity test now compares
+bands. `calibrate.py --self-test` PASS.
+
+### CR-073 — PhotoGuard removed from the app (product owner, 2026-12-05; BUILT on DEV) — supersedes CR-068's on-device screening and CR-072
+
+**Decision (owner).** Temporarily disable PhotoGuard and simplify upload: no client-side AI screening, no warning screen,
+thresholds or "Use this photo" override; remove the model and its dependencies where safe; keep six slots, main photo,
+replace/remove/reorder, Secret Spark's private handling, and every server-side moderation, report, block and admin
+removal capability; **do not change automatic publication** (handled separately); French review deferred.
+
+**Removed from the app build.** Dependencies `tflite_flutter` 0.12.1, `image` 4.5.4 (only PhotoGuard used it) and the
+`integration_test` SDK dev dependency (only the PhotoGuard parity test used it); the asset
+`assets/models/photoguard_nsfw_f16.tflite` (≈11.8 MB); `lib/domain/photo_screening.dart`,
+`lib/domain/tflite_photo_screening.dart`; `integration_test/photoguard_test.dart` + fixtures; `test/photo_screening_test.dart`;
+the Android LiteRT GPU-delegate exclusion (`android/app/build.gradle.kts`) and the tflite_flutter Kotlin JVM pin
+(`android/build.gradle.kts`); the five `photoCheck*` strings (en + fr drafts; none was in the French ledger).
+
+**Changed.** `ProfileController` and `SecretSparkController` take no screener: pick → upload. `PhotosScreen`, `MyPhotosScreen`
+and the story editor's Secret Spark section lose the held-photo note (`HeldPhotoNote` deleted); `profile_flow.dart`,
+`you_routes.dart`, `main.dart` no longer wire it. `ProfileClient.uploadPhoto` and `SecretSparkClient.upload` confirm
+with the media id alone — **no `hold_for_review`**. My Photos keeps its declared surface (the CR-072 crash fix).
+
+**Unchanged (deliberately).** The server: `media-confirm` / `secret-spark-confirm` still accept `hold_for_review`
+(it only adds review; hosted suites use it to exercise the human path), and a confirmation without it is decided by
+the photo publication policy alone. **No publication rule changed:** DEV is `dev_all_auto` (CR-071), so an ordinary
+upload is published there at once; outside a database marked `dev`, every photo waits for a named human. Reports, blocks,
+admin review/removal, Secret Spark access, six slots, main photo, reorder, replace, remove. `tools/photoguard/`
+(export, calibrate) remains outside the app build for a future decision. Copy: the remaining photo text
+(`photosWhy`, `secretRules`) already states only the rules and that breaking photos are taken down — true without PhotoGuard.
+
+**Remaining moderation restrictions / risk.** On DEV nothing screens a photo before it is published; detection depends on
+a report (which re-queues it) and an operator. Outside DEV every photo waits for a person. Before automatic publication
+for real people: a trustworthy server-side moderation signal, CSAM hash matching, appeals, reviewer staffing, counsel
+(Law 25 / PIPEDA), CR-067 resolved, and a new CR for that environment's mode.
+
+**Tests.** Flutter 904/904 incl. new `photoguard_removed_test.dart` (no runtime/image/integration_test dependency, no
+model asset, no screening code or `hold_for_review` in `lib/`, no `photoCheck` strings; positive control on the upload
+path); `photo_replace_test` replaces its held-replacement case with "a replacement uploads straight away" (rule-58
+note); `my_photos_test` drops the held-note regression (rule-58 note). Hosted `photo_publication_e2e.py` 23/23 incl. "a
+confirmation with NO hold field is decided by server policy alone".
+
+### CR-074 — Unified profile experience: You tab → three destinations; one Edit Your Story editor (product owner's brief, 2026-12-05; BUILT on DEV)
+
+**What changed (app only — no server, policy or monetization change).**
+- **You tab** (`verification_status_screen.dart`): the person, then THREE destinations — **Edit your story** (primary,
+  the one gold-filled element), **Safety & privacy**, **Membership & Connect Minutes** — and Help & support. The grouped
+  profile/settings/safety rows moved, unchanged, to where they belong. The header's Edit opens the editor.
+- **Safety & privacy** (`SafetyPrivacyScreen`, new): the CR-063 status banner → the five separate statuses (unchanged),
+  Safety centre, Blocked accounts, Privacy and your data, then Notifications, Language, Region, Sign-in. No new
+  verification, nothing biometric.
+- **Edit Your Story** (`edit_story_screen.dart`, new; replaces `story_editor_screen.dart`): Back · title · Done, a
+  subtle "x of 7 suggested" (4 photos + 3 answers — a suggestion, never a gate), **Edit | Preview** tabs.
+  * Photos: `PhotoGridEditor` (extracted from My Photos and shared by both — one implementation): six slots, first =
+    main, tap → View photo / Make main photo / Move earlier / Move later / Replace (only where the server allows it:
+    waiting or not approved, 0124) / Remove; drag to reorder; Remove asks **"Update your photo?"** (owner copy) with
+    Replace / Remove / Cancel, and removing the ONLY approved photo says the profile leaves Discover until another is
+    approved (readiness needs one approved photo).
+  * Questions: black answer cards with a gold quote mark; tapping opens the existing question editor (select, write,
+    edit, replace, reorder, remove — 0126/0127, stale-edit safe). The 12 approved English questions are unchanged.
+  * About you: ONLY the fields the server stores — Gender (private), Dating preferences (private: who, ages, distance),
+    Comfort level (private), Interests (shown), Name (shown), Age (shown, read-only — the server computes it), About me
+    (shown), Approximate distance (a band only, can be hidden). Each label matches what `discovery-feed` actually
+    serves. No pronouns/work/education/height etc.: those fields do not exist and were not invented.
+  * Secret Spark: the existing section, separate from the six public photos; add/replace/remove/withdraw per connection.
+  * Preview: the REAL Discover story (`DiscoverScreen`, new `embedded` mode), built from **approved photos only** — a
+    waiting or not-approved photo is never shown as if public; the editor says how many are waiting. Nothing can be
+    sparked; a Secret Spark is only the lock teaser. (Age is not shown in the preview: the server computes it.)
+- **Onboarding** keeps its order; its optional story step now uses the same editor in step mode (photo grid, questions,
+  preview). The earlier photo step (owner-approved, 2026-12-04) is unchanged.
+- **Membership & Connect Minutes** (`membership_screen.dart`, new): the plan from `entitlements-view` ("Free" when the
+  server reports none; "Membership active" otherwise; an honest failure line — never a guess), what is included for
+  everyone today (games, chat after mutual Keep Talking, calls), and Premium / Connect Minutes as "Not available yet".
+  No price, purchase button, balance, Boost, Rose, tier or countdown. `AccountScope.entitlements` added (read-only).
+
+**Recorded discrepancy (owner decision needed).** The brief's model (one subscription + **Connect Minutes**, no
+Boosts) differs from `Milestones/Monetization-Design-DRAFT.md` (one subscription + optional **Profile Boosts**). The UI
+names Premium and Connect Minutes but offers nothing; the draft is NOT edited and the pricing gate stays closed until
+the owner confirms which model is current.
+
+**Tests.** Flutter 926/926 (new `edit_story_test.dart`: full-order main photo, remove asks first, every About row's
+screen and its shown/private label, Age read-only, completion never a gate, preview approved-only with the waiting
+note, no Preview tab without a builder, Secret Spark never an image). Rule-58 notes: `account_surfaces_test` (You tab →
+destinations + Safety & privacy; the same rows, gating, statuses, no-password and fr-CA 200 % checks),
+`fr_layout_m11h_test` (approved French rows checked on Safety & privacy), `my_photos_test` (Remove → dialog),
+`screens_golden_test` (old You-tab and story-editor goldens replaced by `profile-01` … `profile-09`). 59 new strings,
+fr-CA drafts PENDING owner review.
+
+### CR-075 — Mandatory profile completion: six public photos and three answered questions (product owner's APPROVED decision, 2026-12-05; BUILT on DEV)
+
+**Decision (product owner).** "Every user must provide a minimum of 6 public photos and 3 answered profile
+questions." Implemented across onboarding, Edit Your Story, profile completion and Discover eligibility.
+**Supersedes** CR-074's "completion is a suggestion (4 photos + 3 answers), never a gate", and the one-approved-photo
+readiness rule of 0036/0124. Secret Spark stays optional and separate; it never counts toward the six.
+
+**Server (the enforcement — rule 6).**
+- `0131_profile_minimums.sql`: `policy.profile_requirements` — the minimums as VERSIONED, APPEND-ONLY policy data
+  (v1: 6 photos, 3 answers; capped by the six slots and three answers), never compiled in.
+  `app.profile_requirements_status` — the person's counts and the policy version (rule 45): photos counted for
+  ONBOARDING (approved + waiting), photos counted for DISCOVER (approved only), valid answers to active questions.
+  `app.profile_completeness` (the one definition `app.discovery_feed` and Game Now's pairing already call) now also
+  needs the minimums, with APPROVED photos only — so every Discover and Game Now path is enforced by one change, and a
+  profile that drops below leaves Discover until it is restored.
+  `app.profiles.onboarding_completed_at` + `app.complete_onboarding` — the SERVER records that onboarding finished,
+  only with the minimums met (waiting photos count), idempotent. Existing profiles (three interests and a photo) were
+  backfilled as finished, so they are DIRECTED to Edit Your Story rather than sent back through onboarding; dropping
+  below later never un-finishes it.
+- `0132`: a slot CLAIMED but never uploaded is not a photo (found on DEV: abandoned claims counted toward six).
+- `0133`: a new photo takes the LOWEST FREE position. Before, it took `max + 1`, so removing any photo but the last
+  from a full profile made the replacement fail (`media_limit_reached`) — exactly CR-075's "remove, then replace" path.
+- Endpoints: `profile-readiness` now serves `requirements` (counts, minimums, met flags, policy version, finished);
+  new `profile-onboarding-complete` (409 `profile_incomplete` below the minimums). Classified in `restriction.ts`
+  (`profile.edit`) and `ratelimit.ts`.
+
+**App.** Onboarding: the photo step shows "Photos: X/6" and offers Continue only once the server counts six (waiting
+photos count); the story step (the same Edit Your Story editor) holds Continue until the server says six photos and
+three answers are in; finishing asks the server to record it. Edit Your Story shows "Photos: X/6" and
+"Questions: X/3" (the server's counts) and one honest line (finish / waiting for approval / hidden from Discover /
+complete). Removing a photo at the minimum, or going below three answers, EXPLAINS that a replacement is needed to stay
+in Discover — never blocks. Discover shows a "Finish your profile" prompt (outlined; Discover keeps its one filled
+element) for a finished profile below the minimums. Nothing in the app decides: without the server's minimums nothing
+counts as met (fail closed).
+
+**DEV data.** All 1,297 eligible synthetic accounts: six approved photos and three answers (verified with
+`app.profile_requirements_status`). Seeding touched synthetic accounts only; the one real account is unchanged by any
+seed — it is now below the minimums and out of Discover until its owner adds photos and answers.
+
+**Tests.** SQL: new `660_profile_minimums.sql` (policy data, onboarding vs Discover counting, drop below and restore,
+rejected never counts, Secret Spark never counts, one definition, server-recorded finish, claim ≠ photo, gap refill,
+not client surface — each refusal with a positive control); rule-58 updates to `230_profile_media.sql` and the shared
+`fixtures.finish_profile`. Hosted: new `profile_minimums_e2e.py`; rule-58 updates to `profile_media_e2e.py` and
+`new_user_match_e2e.py`. Flutter: `edit_story_test`, `location_step_test`, `profile_back_test`,
+`photo_replace_test`, `profile_prompts_test`, `router_profile_race_test`; goldens `pb-photos-added-brand` and
+`profile-01`…`09` regenerated. New strings carry fr-CA DRAFTS, pending owner review (deferred).
+
+### CR-076 — Chemistry Theatre visual redesign (product owner's design spec and reference board, 2026-12-05; BUILT on DEV)
+
+**Source.** `TWINNIN_CHEMISTRY_THEATRE_DESIGN.md` and `TWINNIN_ A Cinematic Connection Journey.png` (owner): "Less
+Swiping. More Sparking." — Discover someone → explore their story → Spark → match → play → chemistry → both choose
+Keep Talking → chat. Implemented in the existing app; no new project, no backend change.
+
+**Built.**
+- Tokens: obsidian, charcoal, bronze, bright gold, champagne, muted text, and the two ENERGY colours — rose and teal —
+  used only where two people or their connection are represented, never as a state colour or button fill.
+- `theatre_backdrop.dart`: thirteen PAINTED backdrops (paths, contours, opening, facet, points, arc, trail, filmstrip,
+  quotes, stage, meet, intertwined, calm) — background only, no text, control, logo or data; glow by widening strokes,
+  no blur; static. `BrandFrame.scene` / `BrandStepScreen.scene` replace the ruby waves. `theatre.dart`: chapter marker,
+  section label, gold line, editorial heading, 18+ mark.
+- Pages: Welcome (two paths; the supporting line returns — **supersedes CR-069**), country ("Before we begin",
+  contours), sign-in ("Start your story.", providers as rows, lock note), OTP (six points lit per digit; the code
+  length stays the server's 6-10), age ("When's your birthday?", arc; approved explanations unchanged), Build your
+  story overview (shown once before the first photo; NOT a new step), Your Scenes (six slots, "Opening scene", "Add
+  scene", "Continue building"), Choose your moments (all approved prompts as tiles with story numbers; wording
+  unchanged), the unified editor (Build | Preview; Your Scenes, Your Moments, expandable About You / What You're Looking
+  For / Story Order; CR-075's counts stay), Discover COVER (full-bleed hero, chapter marker, ≤3 interests, Open Story,
+  Pass, Spark) opening the story IN PLACE, numbered chapters with a travelling crystal, scenes 3-4 / 5-6 as a two-frame
+  composition, "Send a Spark?" (opaque sheet, says a Spark does not open chat), "You both sparked." (both photos, ribbons
+  meet; chat-not-open and Icebreaker lines kept), the Play stage (rose/teal light, games as theatre tickets), the duo
+  stage (players opposite each other in the shared chrome, rose/teal edges, gold only after the server's reveal), the
+  outcome on the Theatre backdrop, Connections as constellations (solid line = chat unlocked, dashed = matched), chat
+  (faint lines over the header only, restrained gold bubble), Secret Spark ("A little more, shared by choice."), the You
+  header (real story progress, Preview story), muted champagne settings icons.
+
+**Deliberately NOT followed (binding rules win; recorded, not silently dropped).**
+- No verified badge beside a name (reference image) — rules 64/31; photo and identity verification are not MVP.
+- The duo stage never shows the other person's pick or "answered" before the reveal — rule 29 / PL-30.
+- Each game keeps its own renderer (rules 4, 79); only the shared surround and chrome changed.
+- The Spark sheet is opaque, not translucent (rule 27).
+- No shared-answers / conversation-themes panel on the reveal: no approved chemistry rule or data exists (rules 31, 77).
+- Connections show only the two states the server reports (matched / chat unlocked); "invited / playing / awaiting
+  decision" are not invented.
+- Help & Guides keeps its existing content; no legal or policy topics were written (spec §23 forbids inventing them).
+- "Invitation-only controls" do not exist since CR-061.
+- No OTP resend countdown was invented.
+
+**Copy.** New strings carry fr-CA DRAFTS pending owner review; owner-approved strings were not edited (the Play section
+keeps the approved "IN PROGRESS"). Renamed (unapproved) strings: main photo → "Opening scene", Photos/Questions →
+"Your Scenes"/"Your Moments", Edit tab → "Build", the prompt editor's title and save, the reorder hint.
+
+**Tests.** Flutter 934/934 at the last full run, with rule-58 notes in the tests whose expectations changed (open the
+cover first, confirm a Spark, numbered chapters, side-by-side scenes, prompt tiles, renamed copy, expandable chapters).
+New goldens: `theatre-07/08/13/14`, `ds-01-story-cover`; onboarding, Discover and profile goldens regenerated.
+Emulator, physical-device and iOS review: NOT run by Claude.

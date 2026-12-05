@@ -271,9 +271,25 @@ begin
 
   perform app.review_media(v_id, true, 'reviewer-1');
   select * into r from app.profile_completeness(v_bob);
+  -- Rule 58: E4 asserted that ONE approved photo completes a profile. CR-075 (product owner, 2026-12-05) changed the
+  -- product: six approved photos and three answers. The assertion follows the approved rule; E5 is its positive control.
   perform pg_temp.ok(
-    'E4 an APPROVED photo completes it — the positive control for E3',
-    r.is_complete and r.approved_media = 1
+    'E4 one APPROVED photo is no longer enough (CR-075)',
+    not r.is_complete and r.approved_media = 1
+  );
+
+  for i in 2 .. 6 loop
+    select id into v_id
+      from app.claim_media_slot(v_bob, 'bob/more-' || i || '.jpg', 'image/jpeg', 90000);
+    perform app.confirm_media_upload(v_bob, v_id);
+    perform app.review_media(v_id, true, 'reviewer-1');
+  end loop;
+  perform app.set_profile_prompts(v_bob, '[{"question":"ideal_sunday","answer":"A walk."},
+    {"question":"ask_me_about","answer":"Bread."},{"question":"small_joy","answer":"Snow."}]'::jsonb);
+  select * into r from app.profile_completeness(v_bob);
+  perform pg_temp.ok(
+    'E4b six APPROVED photos and three answers complete it — the positive control for E3 and E4',
+    r.is_complete and r.approved_media = 6
   );
 end;
 $$;
@@ -320,6 +336,23 @@ begin
 
   perform app.review_media(v_id, true, 'reviewer-1');
   perform app.set_profile_interests(v_alice, array['dogs', 'yoga', 'museums']);
+
+  -- CR-075 (rule 58: added when the product rule changed): one approved photo no longer reaches the feed; six approved
+  -- photos and three answers do. E7 below stays the positive control.
+  perform pg_temp.ok(
+    'E6b one approved photo and no answers is NOT served (CR-075)',
+    not exists (
+      select 1 from app.discovery_feed(v_bob) f where f.subject_id = v_alice
+    )
+  );
+  for i in 2 .. 6 loop
+    select id into v_id
+      from app.claim_media_slot(v_alice, 'alice/feed-' || i || '.jpg', 'image/jpeg', 1000);
+    perform app.confirm_media_upload(v_alice, v_id);
+    perform app.review_media(v_id, true, 'reviewer-1');
+  end loop;
+  perform app.set_profile_prompts(v_alice, '[{"question":"ideal_sunday","answer":"A walk."},
+    {"question":"ask_me_about","answer":"Bread."},{"question":"small_joy","answer":"Snow."}]'::jsonb);
 
   -- THE PAIRED POSITIVE CONTROL. E5 and E6 would both pass against a feed that
   -- returned nothing to anybody.

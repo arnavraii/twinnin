@@ -19,6 +19,7 @@ window.TWINNIN_ADMIN_STRINGS = {
     photosNone: "No photos are waiting for review.",
     photosNoName: "No name yet",
     photosSecretSpark: "Secret Spark (private — non-explicit rule applies)",
+    photosRereview: "Published automatically, then the person was reported — visible now; Reject takes it down",
     photosAlt: "Photo {n} uploaded by {name}",
     photosNoImage: "The image could not be loaded. Refresh to try again.",
     photosSlot: "photo",

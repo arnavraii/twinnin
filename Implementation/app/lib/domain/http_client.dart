@@ -268,7 +268,8 @@ class HttpDomainClient implements DomainClient {
       );
     }
 
-    final token = _accessTokenFrom(callback);
+    final grant = _grantFrom(callback);
+    final token = grant?['access_token'] as String?;
     if (token == null) {
       // A refusal at Google, a denied scope and a cancelled consent all land
       // here as one code. The callback's own error text is **not** read: it is
@@ -293,7 +294,11 @@ class HttpDomainClient implements DomainClient {
             ),
           );
         }
-        _api.adopt(_sessionFrom(value, token, userId));
+        // THE GRANT COMES FROM THE CALLBACK, not from /auth/v1/user. That endpoint answers WHO the token belongs to
+        // (the user object) and carries no refresh token and no expiry. Building the session from it made every
+        // provider session unrefreshable: an hour after sign-in each call was a 401 that was never renewed and never
+        // signed out (owner's emulator, 2026-12-05), and the session was not kept across a restart.
+        _api.adopt(_sessionFrom(grant!, token, userId));
 
         // CR-035, exactly as for the code path. The defect was never specific
         // to a sign-in method, so neither is the repair.
@@ -362,11 +367,25 @@ class HttpDomainClient implements DomainClient {
   /// That is why this is parsed by hand: a redirect puts a credential after the
   /// `#` precisely so it is never transmitted to a server, and
   /// `Uri.queryParameters` would look in the wrong half and find nothing.
-  static String? _accessTokenFrom(String callback) {
+  ///
+  /// The same fragment carries the refresh grant and the expiry (`refresh_token`, `expires_at`, `expires_in`), all as
+  /// strings; the numbers are parsed here so [_sessionFrom] reads them exactly as it reads a JSON token response.
+  /// Null when there is no access token — nothing else in the fragment is trusted without one.
+  static Map<String, dynamic>? _grantFrom(String callback) {
     final fragment = Uri.parse(callback).fragment;
     if (fragment.isEmpty) return null;
-    final token = Uri.splitQueryString(fragment)['access_token'];
-    return (token == null || token.isEmpty) ? null : token;
+    final f = Uri.splitQueryString(fragment);
+    final token = f['access_token'];
+    if (token == null || token.isEmpty) return null;
+    final expiresAt = int.tryParse(f['expires_at'] ?? '');
+    final expiresIn = int.tryParse(f['expires_in'] ?? '');
+    return {
+      'access_token': token,
+      if ((f['refresh_token'] ?? '').isNotEmpty)
+        'refresh_token': f['refresh_token'],
+      'expires_at': ?expiresAt,
+      'expires_in': ?expiresIn,
+    };
   }
 
   static String _isoDate(DateTime d) =>

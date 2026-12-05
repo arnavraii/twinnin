@@ -34,6 +34,20 @@ serve(
     }>("app.profile_readiness", { p_user_id: caller.userId });
 
     const r = rows[0];
+    // CR-075: the minimums (six public photos, three answers) and the person's progress, as the SERVER counts them.
+    // Onboarding counts approved + waiting photos; Discover counts approved only. Counts, never content.
+    const minimums = await db.callFn<{
+      photos_counted: number;
+      photos_approved: number;
+      answers: number;
+      min_public_photos: number;
+      min_answers: number;
+      onboarding_met: boolean;
+      discover_met: boolean;
+      policy_version: number;
+      onboarding_completed: boolean;
+    }>("app.profile_requirements_status", { p_user_id: caller.userId });
+    const q = minimums[0];
     const eligible = await db.callFn<{ is_interactive: boolean }>(
       "app.is_interactive",
       { p_user_id: caller.userId },
@@ -47,6 +61,19 @@ serve(
       // A cell is on file. Not the cell.
       has_location: r?.has_location ?? false,
       profile_complete: r?.profile_complete ?? false,
+      requirements: {
+        photos_counted: q?.photos_counted ?? 0,
+        photos_approved: q?.photos_approved ?? 0,
+        answers: q?.answers ?? 0,
+        // No defaults for the minimums: without the policy row the person is told nothing is met (fail closed).
+        min_public_photos: q?.min_public_photos ?? null,
+        min_answers: q?.min_answers ?? null,
+        onboarding_met: q?.onboarding_met ?? false,
+        discover_met: q?.discover_met ?? false,
+        policy_version: q?.policy_version ?? null,
+        // The server's record that onboarding was finished (CR-075); never a client's.
+        onboarding_completed: q?.onboarding_completed ?? false,
+      },
       // SEPARATE FACTS, reported separately. Eligibility is not completeness,
       // completeness is not reachability, and none of them implies another.
       age_eligible: eligible[0]?.is_interactive ?? false,

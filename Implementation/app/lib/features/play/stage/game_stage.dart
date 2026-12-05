@@ -354,6 +354,46 @@ class _StagePainter extends CustomPainter {
 ///
 /// The tab bar is suppressed here (M1-UX-Architecture §3.2) — the stage is
 /// full-bleed Class A Theatre, and navigation chrome on it would break the room.
+/// CHEMISTRY THEATRE (2026-12-05, page 16): the DUO STAGE — who is playing, for the shared chrome. Provided by the
+/// session; absent in a renderer test, where the chrome simply has no avatars. Names only: it carries NOTHING about
+/// whether the other person has answered (rule 29 — the length of a wait is the answer).
+class DuoStage extends InheritedWidget {
+  const DuoStage({required this.youLabel, required this.themName, required super.child, super.key});
+
+  final String youLabel;
+  final String themName;
+
+  static DuoStage? maybeOf(BuildContext context) => context.dependOnInheritedWidgetOfExactType<DuoStage>();
+
+  @override
+  bool updateShouldNotify(DuoStage old) => old.youLabel != youLabel || old.themName != themName;
+}
+
+/// The duo light: rose along one edge, teal along the other — two people — and gold in the centre ONLY once the server
+/// has revealed the round (both answered). Shared surround, never a renderer axis (rule 79).
+class _DuoLight extends CustomPainter {
+  const _DuoLight({required this.revealed});
+
+  final bool revealed;
+
+  @override
+  void paint(Canvas canvas, Size s) {
+    void pool(Offset c, double r, Color colour, double a) => canvas.drawCircle(
+      c,
+      r,
+      Paint()
+        ..shader = RadialGradient(colors: [colour.withValues(alpha: a), colour.withValues(alpha: 0)])
+            .createShader(Rect.fromCircle(center: c, radius: r)),
+    );
+    pool(Offset(-s.width * 0.2, s.height * 0.45), s.width * 0.75, BrandGold.rose, 0.16);
+    pool(Offset(s.width * 1.2, s.height * 0.45), s.width * 0.75, BrandGold.teal, 0.16);
+    if (revealed) pool(Offset(s.width / 2, s.height * 0.45), s.width * 0.55, BrandGold.brightGold, 0.14);
+  }
+
+  @override
+  bool shouldRepaint(covariant _DuoLight old) => old.revealed != revealed;
+}
+
 class GameStage extends StatelessWidget {
   const GameStage({
     required this.treatment,
@@ -503,6 +543,12 @@ class GameStage extends StatelessWidget {
                       ),
                     ),
                   ),
+                  if (DuoStage.maybeOf(context) != null)
+                    Positioned.fill(
+                      child: IgnorePointer(
+                        child: CustomPaint(painter: _DuoLight(revealed: revealed)),
+                      ),
+                    ),
                   if (backdrop != null) ...[
                     Positioned.fill(child: backdrop!),
                     // THE CHROME SCRIM. Once a renderer paints a world behind the
@@ -620,6 +666,7 @@ class _Chrome extends StatelessWidget {
     const brightness = GameStage.stageBrightness;
     final ink = Inks.mid.of(brightness);
     final l10n = L10n.of(context);
+    final duo = DuoStage.maybeOf(context);
 
     return Padding(
       padding: const EdgeInsets.symmetric(
@@ -635,12 +682,27 @@ class _Chrome extends StatelessWidget {
             colour: ink,
           ),
           Expanded(
-            child: Text(
-              roundLabel,
-              textAlign: TextAlign.center,
-              style: TypeScale.caption.copyWith(
-                color: hidden ? const Color(0x00000000) : ink,
-              ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                if (duo != null && !hidden) ...[
+                  _DuoAvatar(name: duo.youLabel, ring: BrandGold.rose),
+                  const SizedBox(width: Space.s2),
+                ],
+                Flexible(
+                  child: Text(
+                    roundLabel,
+                    textAlign: TextAlign.center,
+                    style: TypeScale.caption.copyWith(
+                      color: hidden ? const Color(0x00000000) : ink,
+                    ),
+                  ),
+                ),
+                if (duo != null && !hidden) ...[
+                  const SizedBox(width: Space.s2),
+                  _DuoAvatar(name: duo.themName, ring: BrandGold.teal),
+                ],
+              ],
             ),
           ),
           _ChromeControl(
@@ -653,6 +715,35 @@ class _Chrome extends StatelessWidget {
       ),
     );
   }
+}
+
+/// One player, opposite the other: an initial in a ring of their colour, named for assistive technology. Never a
+/// status — not "answered", not "waiting".
+class _DuoAvatar extends StatelessWidget {
+  const _DuoAvatar({required this.name, required this.ring});
+
+  final String name;
+  final Color ring;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: name,
+    excludeSemantics: true,
+    child: Container(
+      width: 30,
+      height: 30,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: BrandGold.charcoal,
+        border: Border.all(color: ring, width: 1.6),
+      ),
+      child: Text(
+        name.isEmpty ? '' : name.characters.first.toUpperCase(),
+        style: TypeScale.label.copyWith(color: BrandGold.textPrimary),
+      ),
+    ),
+  );
 }
 
 enum _Glyph { leave, safety }

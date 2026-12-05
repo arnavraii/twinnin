@@ -34,6 +34,11 @@ It creates no users, plays as the existing synthetic accounts on the reserved
     python -I tests/hosted/profile_media_e2e.py
 """
 
+# Rule 58 (2026-12-05, CR-070): DEV now publishes a synthetic account's CLEAR upload on confirmation. This suite tests
+# the HUMAN-REVIEW path, so its uploads ask for review (`hold_for_review`), exactly as a PhotoGuard-flagged photo does.
+# What it asserts is unchanged. Publication itself is covered by photo_publication_e2e.py.
+
+
 import json
 import os
 import sys
@@ -213,7 +218,7 @@ def main():
     up_status, _ = http("PUT", slot["upload_url"], {"content-type": "image/png"}, raw=png)
     check("the bytes are accepted by the signed upload URL", up_status in (200, 201), str(up_status))
 
-    status, _ = alice("media-confirm", {"media_id": media_id})
+    status, _ = alice("media-confirm", {"media_id": media_id, "hold_for_review": True})
     check("the upload is confirmed", status == 200)
 
     state = sql(f"select state from app.profile_media where id = '{media_id}'")
@@ -283,9 +288,27 @@ def main():
     check("and that viewer is told nothing about its moderation history",
           "state" not in (theirs.get("photos", [{}])[0]), str(theirs)[:160])
 
+    # Rule 58, CR-075 (product owner, 2026-12-05): ONE approved photo no longer completes a profile — six approved
+    # photos and three answers do. The assertion follows the approved rule; the fixture then meets it (five more
+    # approved photos, three answers), and the completion and discoverability checks below run unchanged.
     status, ready = alice("profile-readiness", {})
-    check("an approved photo completes the profile",
-          ready.get("profile_complete") is True and ready.get("approved_media") == 1,
+    check("one approved photo no longer completes the profile (CR-075)",
+          ready.get("profile_complete") is False and ready.get("approved_media") == 1,
+          str(ready)[:160])
+    extra = []
+    for _ in range(5):
+        _, more = alice("media-slot", {"content_type": "image/png", "byte_size": len(png)})
+        http("PUT", more["upload_url"], {"content-type": "image/png"}, raw=png)
+        alice("media-confirm", {"media_id": more["media_id"], "hold_for_review": True})
+        sql("select app.review_media('%s'::uuid, true, 'e2e-reviewer')" % more["media_id"])
+        extra.append(more["media_id"])
+    alice("profile-prompts-set", {"answers": [
+        {"question": "ideal_sunday", "answer": "A long walk."},
+        {"question": "ask_me_about", "answer": "Sourdough."},
+        {"question": "small_joy", "answer": "Fresh snow."}]})
+    status, ready = alice("profile-readiness", {})
+    check("six approved photos and three answers complete the profile",
+          ready.get("profile_complete") is True and ready.get("approved_media") == 6,
           str(ready)[:160])
 
     # THE PRECONDITION IS ESTABLISHED, NOT ASSUMED. This suite replays a
@@ -328,6 +351,10 @@ def main():
           not any(k in ready for k in
                   ("cell_lat_idx", "cell_lon_idx", "resolution_m", "latitude")),
           str(ready)[:200])
+
+    # Fixture cleanup (CR-075): the five extra photos go, so the take-down below is about the ONE photo it tracks.
+    for mid in extra:
+        alice("media-remove", {"media_id": mid})
 
     print("\n=== the owner takes it down")
     status, _ = bob("media-remove", {"media_id": media_id})

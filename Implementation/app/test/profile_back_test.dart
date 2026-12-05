@@ -15,7 +15,9 @@ class _Server implements ProfileClient {
   bool hasProfile = false;
   Set<String> tags = {};
   int pending = 0;
+  int answers = 0;
 
+  // CR-075 (rule 58): readiness carries the server's minimums, as the real endpoint does.
   @override
   Future<Result<ProfileReadiness>> readiness() async => Result.ok(
     ProfileReadiness(
@@ -25,6 +27,15 @@ class _Server implements ProfileClient {
       pendingMedia: pending,
       hasLocation: false,
       isComplete: false,
+      requirements: ProfileRequirements(
+        photosCounted: pending,
+        photosApproved: 0,
+        answers: answers,
+        minPhotos: 6,
+        minAnswers: 3,
+        onboardingMet: pending >= 6 && answers >= 3,
+        discoverMet: false,
+      ),
     ),
   );
 
@@ -87,7 +98,10 @@ void main() {
     await c.refresh();
     expect(c.step, ProfileStep.about);
     expect(c.canGoBack, isFalse);
-    expect(c.position, (1, 5)); // Rule 58 (2026-12-04): Build Your Story is a fifth step (README §4).
+    expect(c.position, (
+      1,
+      5,
+    )); // Rule 58 (2026-12-04): Build Your Story is a fifth step (README §4).
   });
 
   test(
@@ -122,7 +136,9 @@ void main() {
       final server = _Server()
         ..hasProfile = true
         ..tags = {'t0', 't1', 't2'}
-        ..pending = 1;
+        // CR-075 (rule 58): the server reaches location only once six photos and three answers are in.
+        ..pending = 6
+        ..answers = 3;
       final c = ProfileController(client: server);
       await c.refresh();
       expect(c.step, ProfileStep.location);
@@ -144,7 +160,7 @@ void main() {
       );
       c.finishPhotos();
       expect(c.step, ProfileStep.story);
-      c.finishStory();
+      await c.finishStory();
       expect(c.step, ProfileStep.location);
     },
   );

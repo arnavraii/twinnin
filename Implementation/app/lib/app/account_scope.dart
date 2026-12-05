@@ -20,6 +20,7 @@ import '../domain/profile.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../domain/account.dart';
+import '../domain/entitlements.dart';
 import '../domain/result.dart';
 import '../features/onboarding/profile_controller.dart';
 import '../features/play/game_now.dart';
@@ -69,6 +70,7 @@ class AccountScope extends InheritedWidget {
     this.reactions,
     this.callGames,
     this.photosOf,
+    this.entitlements,
     required super.child,
     super.key,
   });
@@ -92,6 +94,10 @@ class AccountScope extends InheritedWidget {
   /// TWINNIN UI redesign §3.3: another person's APPROVED photos, through the existing `media-list` endpoint (the
   /// server decides what may be seen). Used for avatars. Null in a fixture build, where avatars show the initial.
   final Future<Result<List<ProfilePhoto>>> Function(String userId)? photosOf;
+
+  /// Unified profile redesign (2026-12-05): the person's OWN entitlements as the SERVER reports them, for the
+  /// Membership page to SHOW — never to decide anything (rule 6, M10-A). Null in a fixture build.
+  final EntitlementsClient? entitlements;
 
   static AccountScope? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<AccountScope>();

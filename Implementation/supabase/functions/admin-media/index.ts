@@ -39,6 +39,8 @@ interface QueueRow {
   // 0127: a public profile photo, or a PRIVATE Secret Spark (reviewed by the same rule, held in its own bucket).
   kind: "profile" | "secret_spark";
   bucket: string;
+  // 0129 (CR-070): a policy-published photo sent back to a human because the person was reported. Still visible.
+  rereview: boolean;
   waiting: number;
 }
 
@@ -60,6 +62,7 @@ serveOperator({ name: "admin-media" }, async (req, op, db) => {
           photos.push({
             photo_id: q.photo_id,
             kind: q.kind,
+            rereview: q.rereview === true,
             user_id: q.user_id,
             display_name: q.display_name,
             position: q.position,

@@ -19,16 +19,16 @@ import 'package:flutter/material.dart'
 import 'package:flutter/widgets.dart';
 
 import '../../design/components/brand_gold.dart';
+import '../../design/surface.dart';
 import '../../design/tokens/colours.dart';
 import '../../design/tokens/shape.dart';
 import '../../design/tokens/space.dart';
 import '../../design/tokens/typography.dart';
 import '../../domain/profile.dart';
 import '../../l10n/app_localizations.dart';
-import '../onboarding/photos_screen.dart' show HeldPhotoNote;
 
-/// The server's limit on live photos (`app.claim_media_slot`). Shown, never decided, here.
-const _maxPhotos = 6;
+/// The server's limit on live public photos (`app.claim_media_slot`). Shown, never decided, here.
+const maxPublicPhotos = 6;
 
 class MyPhotosScreen extends StatelessWidget {
   const MyPhotosScreen({
@@ -44,9 +44,6 @@ class MyPhotosScreen extends StatelessWidget {
     this.replaceFailed = false,
     this.orderFailed = false,
     this.failure,
-    this.heldPhoto,
-    this.onChooseAnother,
-    this.onUseHeld,
     super.key,
   });
 
@@ -70,10 +67,138 @@ class MyPhotosScreen extends StatelessWidget {
   final bool orderFailed;
   final String? failure;
 
-  /// CR-068: a pick the on-device check advised about, not uploaded.
-  final List<int>? heldPhoto;
-  final VoidCallback? onChooseAnother;
-  final VoidCallback? onUseHeld;
+  @override
+  Widget build(BuildContext context) {
+    final l10n = L10n.of(context);
+    final adding = canAdd && !busy && photos.length < maxPublicPhotos;
+
+    // Every screen declares its surface class (M3-Surface-Luminance-Strategy §2): shared design-system pieces read it.
+    // Same as BrandStepScreen: Workshop, dark.
+    return SurfaceScope(
+      surface: Surface.resolve(
+        surfaceClass: SurfaceClass.workshop,
+        systemBrightness: Brightness.dark,
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        child: BrandFrame(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // HEADER: back, the two-tone title and the count, inside the gutter — nothing reaches the screen edge.
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  Space.s2,
+                  Space.s2,
+                  Layout.gutter,
+                  0,
+                ),
+                child: Row(
+                  children: [
+                    BrandBack(onBack: onBack),
+                    const SizedBox(width: Space.s2),
+                    Expanded(
+                      child: BrandTwoToneTitle(
+                        l10n.myPhotosTitle,
+                        goldWords: 1,
+                        align: TextAlign.start,
+                      ),
+                    ),
+                    BrandText(
+                      l10n.myPhotosCount(photos.length, maxPublicPhotos),
+                      TypeScale.label,
+                      BrandGold.textSecondary,
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(
+                    Layout.gutter,
+                    Space.s5,
+                    Layout.gutter,
+                    Space.s5,
+                  ),
+                  child: PhotoGridEditor(
+                    photos: photos,
+                    notApproved: notApproved,
+                    busy: busy,
+                    canAdd: canAdd,
+                    replaceFailed: replaceFailed,
+                    orderFailed: orderFailed,
+                    failure: failure,
+                    onAdd: onAdd,
+                    onRemove: onRemove,
+                    onReplace: onReplace,
+                    onReorder: onReorder,
+                  ),
+                ),
+              ),
+              // BOTTOM: one action, inside the gutter and above the gesture bar (BrandFrame's SafeArea).
+              if (canAdd && photos.length < maxPublicPhotos)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    Layout.gutter,
+                    Space.s2,
+                    Layout.gutter,
+                    Space.s4,
+                  ),
+                  child: BrandButton(
+                    label: l10n.photosAdd,
+                    leading: const Icon(
+                      Icons.add,
+                      size: 24,
+                      color: BrandGold.onGold,
+                    ),
+                    onPressed: adding ? onAdd : null,
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// THE PUBLIC-PHOTO EDITOR, shared by My Photos and the unified Edit Your Story screen (owner, 2026-12-05) — one
+/// implementation of add / replace / remove / reorder / main photo, never two. Tapping a photo opens its actions (View,
+/// Set as main, Move earlier / later, Replace, Remove); Remove asks "Update your photo?" first. Drag-and-drop reorders;
+/// the Move actions are the same reorder without a gesture (rule 79's principle). Nothing here decides anything: the
+/// server saves the order (`media-reorder`) and serves APPROVED photos only, in that order.
+class PhotoGridEditor extends StatelessWidget {
+  const PhotoGridEditor({
+    required this.photos,
+    required this.onAdd,
+    required this.onRemove,
+    required this.onReplace,
+    required this.onReorder,
+    this.notApproved = const [],
+    this.busy = false,
+    this.canAdd = true,
+    this.replaceFailed = false,
+    this.orderFailed = false,
+    this.failure,
+    this.minPhotos,
+    super.key,
+  });
+
+  final List<ProfilePhoto> photos;
+  final List<NotApprovedPhoto> notApproved;
+  final VoidCallback onAdd;
+
+  /// CR-075: the server's minimum. Removing a photo that would take the person below it explains that a replacement
+  /// is needed to stay in Discover. Null where the server did not say.
+  final int? minPhotos;
+  final void Function(String mediaId) onRemove;
+  final void Function(String mediaId) onReplace;
+  final void Function(List<String> order) onReorder;
+  final bool busy;
+  final bool canAdd;
+  final bool replaceFailed;
+  final bool orderFailed;
+  final String? failure;
 
   List<String> get _order => [for (final p in photos) p.id];
 
@@ -101,6 +226,59 @@ class MyPhotosScreen extends StatelessWidget {
     onReorder(ids);
   }
 
+  /// Replace is offered where the server allows it: a photo waiting for review or not approved (0124).
+  bool _canReplace(ProfilePhoto? photo, NotApprovedPhoto? rejected) =>
+      canAdd && (rejected != null || photo?.state == MediaState.pendingReview);
+
+  /// "Update your photo?" — Replace (where allowed), Remove, Cancel. Removing the ONLY approved photo says what it
+  /// means: readiness needs one approved photo, so the profile leaves Discover until another is approved.
+  Future<void> _confirmRemove(
+    BuildContext context, {
+    ProfilePhoto? photo,
+    NotApprovedPhoto? rejected,
+  }) {
+    final id = photo?.id ?? rejected!.id;
+    final lastApproved =
+        photo?.state == MediaState.approved &&
+        photos.where((p) => p.state == MediaState.approved).length == 1;
+    // A live photo removed when the person has no more than the minimum: they would fall below it (CR-075).
+    final min = minPhotos;
+    final required = photo != null && min != null && photos.length <= min;
+    return showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: const Color(0x00000000),
+      barrierColor: BrandGold.veil,
+      builder: (sheetContext) {
+        void then(VoidCallback act) {
+          Navigator.of(sheetContext).pop();
+          act();
+        }
+
+        return PhotoUpdateDialog(
+          lastApproved: lastApproved,
+          requiredMinimum: required ? min : null,
+          onReplace: _canReplace(photo, rejected)
+              ? () => then(() => onReplace(id))
+              : null,
+          onRemove: () => then(() => onRemove(id)),
+          onCancel: () => Navigator.of(sheetContext).pop(),
+        );
+      },
+    );
+  }
+
+  Future<void> _view(BuildContext context, ProfilePhoto photo) =>
+      Navigator.of(context).push(
+        PageRouteBuilder<void>(
+          opaque: false,
+          barrierColor: BrandGold.veil,
+          pageBuilder: (routeContext, _, _) => _PhotoViewer(
+            url: photo.url,
+            onClose: () => Navigator.of(routeContext).maybePop(),
+          ),
+        ),
+      );
+
   Future<void> _open(
     BuildContext context, {
     ProfilePhoto? photo,
@@ -123,14 +301,15 @@ class MyPhotosScreen extends StatelessWidget {
         isMain: index == 0,
         canMoveEarlier: index > 0,
         canMoveLater: index >= 0 && index < photos.length - 1,
-        canReplace:
-            canAdd &&
-            (rejected != null || photo?.state == MediaState.pendingReview),
+        canReplace: _canReplace(photo, rejected),
+        onView: photo == null ? null : () => then(() => _view(context, photo)),
         onMakeMain: () => then(() => _makeMain(photo!.id)),
         onMoveEarlier: () => then(() => _move(photo!.id, -1)),
         onMoveLater: () => then(() => _move(photo!.id, 1)),
         onReplace: () => then(() => onReplace(photo?.id ?? rejected!.id)),
-        onRemove: () => then(() => onRemove(photo?.id ?? rejected!.id)),
+        onRemove: () => then(
+          () => _confirmRemove(context, photo: photo, rejected: rejected),
+        ),
       );
     },
   );
@@ -138,123 +317,195 @@ class MyPhotosScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = L10n.of(context);
-    final held = heldPhoto;
-    final adding =
-        canAdd && !busy && held == null && photos.length < _maxPhotos;
+    final adding = canAdd && !busy && photos.length < maxPublicPhotos;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final line in [
+          ?failure,
+          if (replaceFailed) l10n.photosReplaceFailed,
+          if (orderFailed) l10n.myPhotosOrderFailed,
+        ]) ...[
+          Semantics(
+            liveRegion: true,
+            child: BrandText(line, TypeScale.body, BrandGold.textPrimary),
+          ),
+          const SizedBox(height: Space.s4),
+        ],
+        _Grid(
+          photos: photos,
+          notApproved: notApproved,
+          busy: busy,
+          onOpenPhoto: (p) => _open(context, photo: p),
+          onOpenRejected: (r) => _open(context, rejected: r),
+          onDrop: busy ? null : _dropOn,
+          onAdd: adding ? onAdd : null,
+        ),
+        if (photos.length > 1) ...[
+          const SizedBox(height: Space.s4),
+          BrandText(
+            l10n.myPhotosHint,
+            TypeScale.caption,
+            BrandGold.textSecondary,
+            align: TextAlign.center,
+          ),
+        ],
+      ],
+    );
+  }
+}
 
-    return Material(
-      type: MaterialType.transparency,
-      child: BrandFrame(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // HEADER: back, the two-tone title and the count, inside the gutter — nothing reaches the screen edge.
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                Space.s2,
-                Space.s2,
-                Layout.gutter,
-                0,
+/// "Update your photo?" (owner copy, 2026-12-05): Replace where the server allows it, Remove, Cancel.
+class PhotoUpdateDialog extends StatelessWidget {
+  const PhotoUpdateDialog({
+    required this.onRemove,
+    required this.onCancel,
+    this.onReplace,
+    this.lastApproved = false,
+    this.requiredMinimum,
+    super.key,
+  });
+
+  final VoidCallback? onReplace;
+  final VoidCallback onRemove;
+  final VoidCallback onCancel;
+
+  /// The photo is the person's only approved one: say what removing it means.
+  final bool lastApproved;
+
+  /// CR-075: removing this photo takes the person below the server's minimum — say a replacement is needed to stay in
+  /// Discover. Takes the place of [lastApproved]'s line, which says less.
+  final int? requiredMinimum;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = L10n.of(context);
+    return Container(
+      decoration: const BoxDecoration(
+        color: BrandGold.black,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        border: Border(top: BorderSide(color: BrandGold.ring)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            Layout.gutter,
+            Space.s6,
+            Layout.gutter,
+            Space.s4,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              BrandText(
+                l10n.photoUpdateTitle,
+                TypeScale.title,
+                BrandGold.textPrimary,
+                header: true,
+                align: TextAlign.center,
               ),
-              child: Row(
-                children: [
-                  BrandBack(onBack: onBack),
-                  const SizedBox(width: Space.s2),
-                  Expanded(
-                    child: BrandTwoToneTitle(
-                      l10n.myPhotosTitle,
-                      goldWords: 1,
-                      align: TextAlign.start,
-                    ),
+              const SizedBox(height: Space.s2),
+              BrandText(
+                l10n.photoUpdateBody,
+                TypeScale.body,
+                BrandGold.textSecondary,
+                align: TextAlign.center,
+              ),
+              if (requiredMinimum != null || lastApproved) ...[
+                const SizedBox(height: Space.s3),
+                Semantics(
+                  liveRegion: true,
+                  child: BrandText(
+                    requiredMinimum != null
+                        ? l10n.photoUpdateRequired(requiredMinimum!)
+                        : l10n.photoUpdateLastApproved,
+                    TypeScale.body,
+                    BrandGold.textPrimary,
+                    align: TextAlign.center,
                   ),
-                  BrandText(
-                    l10n.myPhotosCount(photos.length, _maxPhotos),
-                    TypeScale.label,
-                    BrandGold.textSecondary,
-                  ),
-                ],
-              ),
-            ),
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(
-                  Layout.gutter,
-                  Space.s5,
-                  Layout.gutter,
-                  Space.s5,
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (final line in [
-                      ?failure,
-                      if (replaceFailed) l10n.photosReplaceFailed,
-                      if (orderFailed) l10n.myPhotosOrderFailed,
-                    ]) ...[
-                      Semantics(
-                        liveRegion: true,
-                        child: BrandText(
-                          line,
-                          TypeScale.body,
-                          BrandGold.textPrimary,
-                        ),
-                      ),
-                      const SizedBox(height: Space.s4),
-                    ],
-                    if (held != null) ...[
-                      HeldPhotoNote(
-                        bytes: held,
-                        onChooseAnother: busy ? null : onChooseAnother,
-                        onUse: busy ? null : onUseHeld,
-                      ),
-                      const SizedBox(height: Space.s6),
-                    ],
-                    _Grid(
-                      photos: photos,
-                      notApproved: notApproved,
-                      busy: busy,
-                      onOpenPhoto: (p) => _open(context, photo: p),
-                      onOpenRejected: (r) => _open(context, rejected: r),
-                      onDrop: busy ? null : _dropOn,
-                      onAdd: adding ? onAdd : null,
-                    ),
-                    if (photos.length > 1) ...[
-                      const SizedBox(height: Space.s4),
-                      BrandText(
-                        l10n.myPhotosHint,
-                        TypeScale.caption,
-                        BrandGold.textSecondary,
-                        align: TextAlign.center,
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ),
-            // BOTTOM: one action, inside the gutter and above the gesture bar (BrandFrame's SafeArea).
-            if (canAdd && photos.length < _maxPhotos)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  Layout.gutter,
-                  Space.s2,
-                  Layout.gutter,
-                  Space.s4,
-                ),
-                child: BrandButton(
-                  label: l10n.photosAdd,
+              ],
+              const SizedBox(height: Space.s5),
+              if (onReplace != null) ...[
+                BrandButton(
+                  label: l10n.photosReplace,
                   leading: const Icon(
-                    Icons.add,
-                    size: 24,
+                    Icons.autorenew,
+                    size: 22,
                     color: BrandGold.onGold,
                   ),
-                  onPressed: adding ? onAdd : null,
+                  onPressed: onReplace,
+                ),
+                const SizedBox(height: Space.s3),
+              ],
+              BrandButton(
+                label: l10n.photosRemove,
+                kind: BrandButtonKind.outline,
+                leading: const Icon(
+                  Icons.delete_outline,
+                  size: 22,
+                  color: BrandGold.light,
+                ),
+                onPressed: onRemove,
+              ),
+              const SizedBox(height: Space.s2),
+              Semantics(
+                button: true,
+                child: BrandTap(
+                  radius: BorderRadius.circular(24),
+                  onTap: onCancel,
+                  child: Container(
+                    constraints: const BoxConstraints(minHeight: 48),
+                    alignment: Alignment.center,
+                    child: BrandText(
+                      l10n.photoUpdateCancel,
+                      TypeScale.label,
+                      BrandGold.light,
+                    ),
+                  ),
                 ),
               ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
+}
+
+/// One photo, large, over a veil — tap or Back to close. The owner's own photo only.
+class _PhotoViewer extends StatelessWidget {
+  const _PhotoViewer({required this.url, required this.onClose});
+
+  final String url;
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    onTap: onClose,
+    child: SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.all(Layout.gutter),
+        child: Center(
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(Radii.object),
+            child: Image.network(
+              url,
+              fit: BoxFit.contain,
+              excludeFromSemantics: true,
+              errorBuilder: (context, _, _) => const SizedBox(
+                width: 240,
+                height: 320,
+                child: ColoredBox(color: BrandGold.card),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 /// Three portrait tiles to a row, sized from the width actually available: live photos in order (the first marked
@@ -285,10 +536,8 @@ class _Grid extends StatelessWidget {
       final w = (box.maxWidth - gap * 2) / 3;
       final h = w * 4 / 3;
       // SIX PLACES IN ALL on screen: a not-approved photo shows in one until it is replaced or removed.
-      final empty = (_maxPhotos - photos.length - notApproved.length).clamp(
-        0,
-        _maxPhotos,
-      );
+      final empty = (maxPublicPhotos - photos.length - notApproved.length)
+          .clamp(0, maxPublicPhotos);
       Widget sized(Widget child) => SizedBox(width: w, height: h, child: child);
       return Wrap(
         spacing: gap,
@@ -447,11 +696,19 @@ class _Tile extends StatelessWidget {
                 if (isMain)
                   Positioned(
                     left: Space.s1,
+                    right: Space.s1,
                     top: Space.s1,
-                    child: _Chip(
-                      text: l10n.myPhotosMain,
-                      glyph: Icons.star_rounded,
-                      gold: true,
+                    // Never clipped by its tile: it scales down to fit ("Opening scene" is longer than the old label).
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: _Chip(
+                          text: l10n.myPhotosMain,
+                          glyph: Icons.star_rounded,
+                          gold: true,
+                        ),
+                      ),
                     ),
                   ),
                 if (chip != null)
@@ -556,6 +813,7 @@ class _PhotoSheet extends StatelessWidget {
     required this.canMoveEarlier,
     required this.canMoveLater,
     required this.canReplace,
+    required this.onView,
     required this.onMakeMain,
     required this.onMoveEarlier,
     required this.onMoveLater,
@@ -569,6 +827,7 @@ class _PhotoSheet extends StatelessWidget {
   final bool canMoveEarlier;
   final bool canMoveLater;
   final bool canReplace;
+  final VoidCallback? onView;
   final VoidCallback onMakeMain;
   final VoidCallback onMoveEarlier;
   final VoidCallback onMoveLater;
@@ -690,6 +949,8 @@ class _PhotoSheet extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: Space.s3),
+              if (onView != null)
+                action(l10n.photoActionView, Icons.zoom_out_map, onView!),
               if (photo != null && !isMain)
                 action(
                   l10n.myPhotosMakeMain,

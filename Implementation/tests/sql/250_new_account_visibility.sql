@@ -108,14 +108,8 @@ begin
     v_birth <> date '1900-01-01');
 
   -- Finish the profile so that nothing else can be the reason they are hidden.
-  perform app.set_profile_interests(v_new, array['hiking', 'cooking', 'wine']);
-  declare v_media uuid;
-  begin
-    select id into v_media from app.claim_media_slot(
-      v_new, v_new::text || '/first.jpg', 'image/jpeg', 1000);
-    perform app.confirm_media_upload(v_new, v_media);
-    perform app.review_media(v_media, true, 'suite-250');
-  end;
+  -- CR-075: six approved photos and three answers (rule 58: the fixture meets the product).
+  perform fixtures.finish_profile(v_new);
   perform app.set_user_location(v_new, 43.6610, -79.3900);  -- ~1 km from the viewer
 end;
 $$;

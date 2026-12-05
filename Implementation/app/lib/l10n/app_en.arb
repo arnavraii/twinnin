@@ -256,9 +256,9 @@
   "@photosTitle": {
     "description": "The profile media screen."
   },
-  "photosWhy": "Someone checks every photo before anyone else sees it. Usually quick.",
+  "photosWhy": "Keep it you: no nudity and no one else's photos. Photos that break the rules are taken down.",
   "@photosWhy": {
-    "description": "The review gate, said before a photo is uploaded rather than discovered afterwards. Deliberately NOT called verification: there is no Photo Verified in MVP (CR-027 decision C, rule 64), and the word would imply a concept that does not exist."
+    "description": "Photo rules, said before upload (CR-071, 2026-12-05). TRUE IN EVERY ENVIRONMENT: it never says whether a person checks before a photo is visible (DEV publishes on upload; elsewhere a person still checks). Deliberately NOT called verification (rule 64)."
   },
   "photosEmpty": "No photos yet.",
   "@photosEmpty": {
@@ -329,16 +329,23 @@
   "@photosAdded": {
     "description": "PB onboarding, under a photo just uploaded (owner, 2026-12-04: remove review friction). A fact about the upload only — it must never imply the photo is visible to others; review status lives in My Photos."
   },
-  "myPhotosTitle": "My photos",
+  "myPhotosTitle": "Your Scenes",
   "@myPhotosTitle": {
     "description": "AC-03 My Photos title (owner, 2026-12-04). Two-tone: the last word is gold."
   },
   "myPhotosCount": "{count} of {max}",
   "@myPhotosCount": {
     "description": "How many of the allowed photos are used. Both numbers come from the screen; the maximum is the server's limit, never a claim about the catalogue.",
-    "placeholders": {"count": {"type": "int"}, "max": {"type": "int"}}
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
   },
-  "myPhotosMain": "Main photo",
+  "myPhotosMain": "Opening scene",
   "@myPhotosMain": {
     "description": "The label on the first photo: the one people see first once it is approved."
   },
@@ -350,11 +357,11 @@
   "@myPhotosChipRejected": {
     "description": "Small indicator on a photo a reviewer did not approve. Never red."
   },
-  "myPhotosHint": "Hold and drag to reorder. Your main photo is the first one people see.",
+  "myPhotosHint": "Hold and drag to reorder. Your opening scene is the first one people see.",
   "@myPhotosHint": {
     "description": "Under the grid. The drag has a non-gesture equivalent in each photo's sheet (Move earlier / later, Make main photo)."
   },
-  "myPhotosMakeMain": "Make main photo",
+  "myPhotosMakeMain": "Set as opening scene",
   "@myPhotosMakeMain": {
     "description": "Photo sheet action. Order is never approval: a waiting photo becomes the main photo for others only once approved."
   },
@@ -377,7 +384,11 @@
   "myPhotosOpen": "Open photo {position}",
   "@myPhotosOpen": {
     "description": "Accessibility hint on a photo tile: opens its sheet with details and actions.",
-    "placeholders": {"position": {"type": "int"}}
+    "placeholders": {
+      "position": {
+        "type": "int"
+      }
+    }
   },
   "youPromptsRow": "Profile prompts",
   "@youPromptsRow": {
@@ -387,7 +398,7 @@
   "@youPromptsDetail": {
     "description": "You tab row detail."
   },
-  "promptsTitle": "Your prompts",
+  "promptsTitle": "Choose your moments.",
   "@promptsTitle": {
     "description": "Profile prompts editor title. Two-tone: the last word is gold."
   },
@@ -411,7 +422,7 @@
   "@promptsRemove": {
     "description": "Action on a filled slot: removes this prompt."
   },
-  "promptsSave": "Save",
+  "promptsSave": "Add to my story",
   "@promptsSave": {
     "description": "Saves the prompts."
   },
@@ -446,7 +457,11 @@
   "sparkSendTo": "Send {name} a Spark",
   "@sparkSendTo": {
     "description": "Accessibility label of a Spark control.",
-    "placeholders": {"name": {"type": "String"}}
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "sparkPass": "Pass",
   "@sparkPass": {
@@ -455,7 +470,11 @@
   "sparkInviteTitle": "Start with a game, {name}",
   "@sparkInviteTitle": {
     "description": "The Chemistry Invitation at the end of the story. Never names a count of games (rule 34).",
-    "placeholders": {"name": {"type": "String"}}
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "sparkInviteBody": "Send a Spark with an invitation to play. If you both spark, you play a game built for two — chat opens only if you both choose to keep talking.",
   "@sparkInviteBody": {
@@ -472,7 +491,11 @@
   "secretTeaserBody": "{name} keeps one photo private. They can choose to share it with you after you're both talking.",
   "@secretTeaserBody": {
     "description": "Teaser body: neutral, never coercive; sharing is the owner's choice after chat unlock.",
-    "placeholders": {"name": {"type": "String"}}
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "storyPreviewPending": "Pending review — only you can see this",
   "@storyPreviewPending": {
@@ -497,12 +520,20 @@
   "storyPhotoSlot": "Photo {n}",
   "@storyPhotoSlot": {
     "description": "A photo slot in the story order.",
-    "placeholders": {"n": {"type": "int"}}
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
   },
   "storyQuestionSlot": "Question {n}",
   "@storyQuestionSlot": {
     "description": "A question slot in the story order.",
-    "placeholders": {"n": {"type": "int"}}
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
   },
   "storyEmptyPhotoSlot": "No photo here yet",
   "@storyEmptyPhotoSlot": {
@@ -544,9 +575,9 @@
   "@secretIntro": {
     "description": "Owner explanation. Never promises screenshot-proof media."
   },
-  "secretRules": "The usual photo rules apply: no nudity or sexual content. A person reviews it before it can be shared.",
+  "secretRules": "The usual photo rules apply: no nudity or sexual content. A photo that breaks them is taken down.",
   "@secretRules": {
-    "description": "Owner: the non-explicit policy and human review."
+    "description": "Owner: the non-explicit policy (CR-071, 2026-12-05). True in every environment: it does not say whether a person checks before it can be shared."
   },
   "secretAdd": "Add a Secret Spark",
   "@secretAdd": {
@@ -627,7 +658,11 @@
   "secretViewerNote": "{name} shared this with you privately. Please respect that trust.",
   "@secretViewerNote": {
     "description": "Viewer caption; no claims about screenshot prevention.",
-    "placeholders": {"name": {"type": "String"}}
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "secretViewUnavailable": "This photo isn't available.",
   "@secretViewUnavailable": {
@@ -3357,7 +3392,7 @@
   "@welcomePrivacy": {
     "description": "CR-065 Welcome (Screen 1, black-and-gold identity)."
   },
-  "countryEyebrow": "YOUR LOCATION",
+  "countryEyebrow": "BEFORE WE BEGIN",
   "@countryEyebrow": {
     "description": "CR-065 Screen 2, country selection (black-and-gold identity)."
   },
@@ -3417,26 +3452,6 @@
   "@profileIdentityChoose": {
     "description": "CR-065 About You: the gender dropdown's prompt when nothing is chosen yet."
   },
-  "photoCheckTitle": "This photo might not meet our photo guidelines",
-  "@photoCheckTitle": {
-    "description": "CR-068: the neutral, advisory note shown when the on-device photo check (PhotoGuard) suggests a chosen photo may not meet the photo rules. The person can still use it; a human reviews every photo."
-  },
-  "photoCheckBody": "Photos can't show nudity or sexual content. If this photo is fine, you can still use it: a person reviews every photo before anyone else sees it.",
-  "@photoCheckBody": {
-    "description": "CR-068: the neutral, advisory note shown when the on-device photo check (PhotoGuard) suggests a chosen photo may not meet the photo rules. The person can still use it; a human reviews every photo."
-  },
-  "photoCheckChooseAnother": "Choose another photo",
-  "@photoCheckChooseAnother": {
-    "description": "CR-068: the neutral, advisory note shown when the on-device photo check (PhotoGuard) suggests a chosen photo may not meet the photo rules. The person can still use it; a human reviews every photo."
-  },
-  "photoCheckUseAnyway": "Use this photo",
-  "@photoCheckUseAnyway": {
-    "description": "CR-068: the neutral, advisory note shown when the on-device photo check (PhotoGuard) suggests a chosen photo may not meet the photo rules. The person can still use it; a human reviews every photo."
-  },
-  "photoCheckPreview": "The photo you chose",
-  "@photoCheckPreview": {
-    "description": "CR-068: the neutral, advisory note shown when the on-device photo check (PhotoGuard) suggests a chosen photo may not meet the photo rules. The person can still use it; a human reviews every photo."
-  },
   "discoverViewProfile": "View profile",
   "@discoverViewProfile": {
     "description": "TWINNIN UI redesign §3.1 (Discover): the full-profile control and the photo-position label read by screen readers."
@@ -3464,17 +3479,29 @@
   "discoverInCommon": "{label}, in common",
   "@discoverInCommon": {
     "description": "Accessibility label for an interest the viewer ALSO chose. A fact about two selections, never a score (rule 31).",
-    "placeholders": {"label": {"type": "String"}}
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
   },
   "discoverAboutTitle": "About {name}",
   "@discoverAboutTitle": {
     "description": "DS-01 profile story: heading over the person's own bio (their words, never generated).",
-    "placeholders": {"name": {"type": "String"}}
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "discoverPlayTitle": "Get to know {name} through a game",
   "@discoverPlayTitle": {
     "description": "DS-01 profile story: the game invitation passage. Never names a count of games (rule 34).",
-    "placeholders": {"name": {"type": "String"}}
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "discoverPlayBody": "Games built for two come first. Chat opens only if you both choose to keep talking.",
   "@discoverPlayBody": {
@@ -3483,78 +3510,694 @@
   "discoverPlayInvite": "Invite {name} to play",
   "@discoverPlayInvite": {
     "description": "DS-01 game passage button: the SAME 'invite to play' decision as the bottom action.",
-    "placeholders": {"name": {"type": "String"}}
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "discoverLikeName": "Like {name}",
   "@discoverLikeName": {
     "description": "Accessibility label of the like control beside a photo or passage: the existing profile-level Like decision.",
-    "placeholders": {"name": {"type": "String"}}
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "discoverStoryEnd": "That's {name}'s profile.",
   "@discoverStoryEnd": {
     "description": "DS-01: the end of one profile story, above Pass / Like.",
-    "placeholders": {"name": {"type": "String"}}
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "connectionsSectionConnected": "CONNECTED",
-  "@connectionsSectionConnected": {"description": "TWINNIN UI redesign §3.3: the Connections list's section labels."},
+  "@connectionsSectionConnected": {
+    "description": "TWINNIN UI redesign §3.3: the Connections list's section labels."
+  },
   "connectionsSectionMatches": "MATCHES",
-  "@connectionsSectionMatches": {"description": "TWINNIN UI redesign §3.3: the Connections list's section labels."},
+  "@connectionsSectionMatches": {
+    "description": "TWINNIN UI redesign §3.3: the Connections list's section labels."
+  },
   "safetyCentreTitle": "Safety centre",
-  "@safetyCentreTitle": {"description": "TWINNIN UI redesign §3.5: the Safety Centre (provisional English; fr-CA pending the owner's final pass)."},
+  "@safetyCentreTitle": {
+    "description": "TWINNIN UI redesign §3.5: the Safety Centre (provisional English; fr-CA pending the owner's final pass)."
+  },
   "safetyCentreDetail": "Support lines, blocking, reporting and help",
-  "@safetyCentreDetail": {"description": "TWINNIN UI redesign §3.5: the Safety Centre (provisional English; fr-CA pending the owner's final pass)."},
+  "@safetyCentreDetail": {
+    "description": "TWINNIN UI redesign §3.5: the Safety Centre (provisional English; fr-CA pending the owner's final pass)."
+  },
   "safetyCentreIntro": "Everything here is free, and stays open to you whatever else is happening with your account.",
-  "@safetyCentreIntro": {"description": "TWINNIN UI redesign §3.5: the Safety Centre (provisional English; fr-CA pending the owner's final pass)."},
+  "@safetyCentreIntro": {
+    "description": "TWINNIN UI redesign §3.5: the Safety Centre (provisional English; fr-CA pending the owner's final pass)."
+  },
   "safetyCentreGetHelp": "Get help now",
-  "@safetyCentreGetHelp": {"description": "TWINNIN UI redesign §3.5: the Safety Centre (provisional English; fr-CA pending the owner's final pass)."},
+  "@safetyCentreGetHelp": {
+    "description": "TWINNIN UI redesign §3.5: the Safety Centre (provisional English; fr-CA pending the owner's final pass)."
+  },
   "safetyCentrePeople": "People",
-  "@safetyCentrePeople": {"description": "TWINNIN UI redesign §3.5: the Safety Centre (provisional English; fr-CA pending the owner's final pass)."},
+  "@safetyCentrePeople": {
+    "description": "TWINNIN UI redesign §3.5: the Safety Centre (provisional English; fr-CA pending the owner's final pass)."
+  },
   "safetyCentreAccount": "Your account",
-  "@safetyCentreAccount": {"description": "TWINNIN UI redesign §3.5: the Safety Centre (provisional English; fr-CA pending the owner's final pass)."},
+  "@safetyCentreAccount": {
+    "description": "TWINNIN UI redesign §3.5: the Safety Centre (provisional English; fr-CA pending the owner's final pass)."
+  },
   "safetyCentreReportTitle": "Report or block someone",
-  "@safetyCentreReportTitle": {"description": "TWINNIN UI redesign §3.5: the Safety Centre (provisional English; fr-CA pending the owner's final pass)."},
+  "@safetyCentreReportTitle": {
+    "description": "TWINNIN UI redesign §3.5: the Safety Centre (provisional English; fr-CA pending the owner's final pass)."
+  },
   "safetyCentreReportHow": "Open them in Connections and choose Safety, or use Safety inside a game.",
-  "@safetyCentreReportHow": {"description": "TWINNIN UI redesign §3.5: the Safety Centre (provisional English; fr-CA pending the owner's final pass)."},
+  "@safetyCentreReportHow": {
+    "description": "TWINNIN UI redesign §3.5: the Safety Centre (provisional English; fr-CA pending the owner's final pass)."
+  },
   "accountApple": "Continue with Apple",
-  "@accountApple": {"description": "Sign-in (owner, 2026-12-02): Sign in with Apple, offered on iOS only, and the note shown when both providers appear."},
+  "@accountApple": {
+    "description": "Sign-in (owner, 2026-12-02): Sign in with Apple, offered on iOS only, and the note shown when both providers appear."
+  },
   "accountProviderNote": "Signing in with Google or Apple confirms your email address. It does not confirm your age.",
-  "@accountProviderNote": {"description": "Sign-in (owner, 2026-12-02): Sign in with Apple, offered on iOS only, and the note shown when both providers appear."},
+  "@accountProviderNote": {
+    "description": "Sign-in (owner, 2026-12-02): Sign in with Apple, offered on iOS only, and the note shown when both providers appear."
+  },
   "welcomeHeadlineLess": "Less Swiping.",
-  "@welcomeHeadlineLess": {"description": "Welcome headline (owner, 2026-12-02), two lines styled separately: line 1 ivory, line 2 italic gold."},
+  "@welcomeHeadlineLess": {
+    "description": "Welcome headline (owner, 2026-12-02), two lines styled separately: line 1 ivory, line 2 italic gold."
+  },
   "welcomeHeadlineMore": "More Sparking.",
-  "@welcomeHeadlineMore": {"description": "Welcome headline (owner, 2026-12-02), two lines styled separately: line 1 ivory, line 2 italic gold."},
+  "@welcomeHeadlineMore": {
+    "description": "Welcome headline (owner, 2026-12-02), two lines styled separately: line 1 ivory, line 2 italic gold."
+  },
   "profileOnboardTitle": "Let’s make your first impression",
-  "@profileOnboardTitle": {"description": "About You redesign (owner, 2026-12-03): onboarding title, live preview, field prompts, line starters, progress. fr-CA draft, PENDING the owner's end-of-project review."},
+  "@profileOnboardTitle": {
+    "description": "About You redesign (owner, 2026-12-03): onboarding title, live preview, field prompts, line starters, progress. fr-CA draft, PENDING the owner's end-of-project review."
+  },
   "profileOnboardWhy": "Share a few details so people get to know you before you match and play together.",
-  "@profileOnboardWhy": {"description": "About You redesign (owner, 2026-12-03): onboarding title, live preview, field prompts, line starters, progress. fr-CA draft, PENDING the owner's end-of-project review."},
+  "@profileOnboardWhy": {
+    "description": "About You redesign (owner, 2026-12-03): onboarding title, live preview, field prompts, line starters, progress. fr-CA draft, PENDING the owner's end-of-project review."
+  },
   "profileNamePrompt": "What should we call you?",
-  "@profileNamePrompt": {"description": "About You redesign (owner, 2026-12-03): onboarding title, live preview, field prompts, line starters, progress. fr-CA draft, PENDING the owner's end-of-project review."},
+  "@profileNamePrompt": {
+    "description": "About You redesign (owner, 2026-12-03): onboarding title, live preview, field prompts, line starters, progress. fr-CA draft, PENDING the owner's end-of-project review."
+  },
   "profileNameEnter": "Enter your name",
-  "@profileNameEnter": {"description": "About You redesign (owner, 2026-12-03): onboarding title, live preview, field prompts, line starters, progress. fr-CA draft, PENDING the owner's end-of-project review."},
+  "@profileNameEnter": {
+    "description": "About You redesign (owner, 2026-12-03): onboarding title, live preview, field prompts, line starters, progress. fr-CA draft, PENDING the owner's end-of-project review."
+  },
   "profileVibeLabel": "Your vibe in one line",
-  "@profileVibeLabel": {"description": "About You redesign (owner, 2026-12-03): onboarding title, live preview, field prompts, line starters, progress. fr-CA draft, PENDING the owner's end-of-project review."},
+  "@profileVibeLabel": {
+    "description": "About You redesign (owner, 2026-12-03): onboarding title, live preview, field prompts, line starters, progress. fr-CA draft, PENDING the owner's end-of-project review."
+  },
   "profileVibePrompt": "A short line that shows your personality. Optional.",
-  "@profileVibePrompt": {"description": "About You redesign (owner, 2026-12-03): onboarding title, live preview, field prompts, line starters, progress. fr-CA draft, PENDING the owner's end-of-project review."},
+  "@profileVibePrompt": {
+    "description": "About You redesign (owner, 2026-12-03): onboarding title, live preview, field prompts, line starters, progress. fr-CA draft, PENDING the owner's end-of-project review."
+  },
   "profileVibeHint": "Tell us a bit about yourself…",
-  "@profileVibeHint": {"description": "About You redesign (owner, 2026-12-03): onboarding title, live preview, field prompts, line starters, progress. fr-CA draft, PENDING the owner's end-of-project review."},
+  "@profileVibeHint": {
+    "description": "About You redesign (owner, 2026-12-03): onboarding title, live preview, field prompts, line starters, progress. fr-CA draft, PENDING the owner's end-of-project review."
+  },
   "profileStarterWeekend": "My perfect weekend looks like…",
-  "@profileStarterWeekend": {"description": "About You redesign (owner, 2026-12-03): onboarding title, live preview, field prompts, line starters, progress. fr-CA draft, PENDING the owner's end-of-project review."},
+  "@profileStarterWeekend": {
+    "description": "About You redesign (owner, 2026-12-03): onboarding title, live preview, field prompts, line starters, progress. fr-CA draft, PENDING the owner's end-of-project review."
+  },
   "profileStarterInto": "I’m into…",
-  "@profileStarterInto": {"description": "About You redesign (owner, 2026-12-03): onboarding title, live preview, field prompts, line starters, progress. fr-CA draft, PENDING the owner's end-of-project review."},
+  "@profileStarterInto": {
+    "description": "About You redesign (owner, 2026-12-03): onboarding title, live preview, field prompts, line starters, progress. fr-CA draft, PENDING the owner's end-of-project review."
+  },
   "profileStarterFindMe": "You’ll find me…",
-  "@profileStarterFindMe": {"description": "About You redesign (owner, 2026-12-03): onboarding title, live preview, field prompts, line starters, progress. fr-CA draft, PENDING the owner's end-of-project review."},
+  "@profileStarterFindMe": {
+    "description": "About You redesign (owner, 2026-12-03): onboarding title, live preview, field prompts, line starters, progress. fr-CA draft, PENDING the owner's end-of-project review."
+  },
   "profileIdentityPrompt": "Used for matching and is not shown as a label.",
-  "@profileIdentityPrompt": {"description": "About You redesign (owner, 2026-12-03): onboarding title, live preview, field prompts, line starters, progress. fr-CA draft, PENDING the owner's end-of-project review."},
+  "@profileIdentityPrompt": {
+    "description": "About You redesign (owner, 2026-12-03): onboarding title, live preview, field prompts, line starters, progress. fr-CA draft, PENDING the owner's end-of-project review."
+  },
   "profileVisibilityShown": "Your name, your line and your photos are shown to people you match with.",
-  "@profileVisibilityShown": {"description": "About You redesign (owner, 2026-12-03): onboarding title, live preview, field prompts, line starters, progress. fr-CA draft, PENDING the owner's end-of-project review."},
+  "@profileVisibilityShown": {
+    "description": "About You redesign (owner, 2026-12-03): onboarding title, live preview, field prompts, line starters, progress. fr-CA draft, PENDING the owner's end-of-project review."
+  },
   "profilePreviewLabel": "How you’ll appear",
-  "@profilePreviewLabel": {"description": "About You redesign (owner, 2026-12-03): onboarding title, live preview, field prompts, line starters, progress. fr-CA draft, PENDING the owner's end-of-project review."},
+  "@profilePreviewLabel": {
+    "description": "About You redesign (owner, 2026-12-03): onboarding title, live preview, field prompts, line starters, progress. fr-CA draft, PENDING the owner's end-of-project review."
+  },
   "profileContinue": "Continue",
-  "@profileContinue": {"description": "About You redesign (owner, 2026-12-03): onboarding title, live preview, field prompts, line starters, progress. fr-CA draft, PENDING the owner's end-of-project review."},
+  "@profileContinue": {
+    "description": "About You redesign (owner, 2026-12-03): onboarding title, live preview, field prompts, line starters, progress. fr-CA draft, PENDING the owner's end-of-project review."
+  },
   "profileStepOf": "Step {step} of {total}",
-  "@profileStepOf": {"description": "About You redesign (owner, 2026-12-03): onboarding title, live preview, field prompts, line starters, progress. fr-CA draft, PENDING the owner's end-of-project review.", "placeholders": {"step": {"type": "int"}, "total": {"type": "int"}}},
+  "@profileStepOf": {
+    "description": "About You redesign (owner, 2026-12-03): onboarding title, live preview, field prompts, line starters, progress. fr-CA draft, PENDING the owner's end-of-project review.",
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "interestsIntro": "Pick a few ({min} – {max}) to show what you’re into.",
-  "@interestsIntro": {"description": "Interests redesign (owner, 2026-12-03). fr-CA draft, PENDING the owner's end-of-project review.", "placeholders": {"min": {"type": "int"}, "max": {"type": "int"}}},
+  "@interestsIntro": {
+    "description": "Interests redesign (owner, 2026-12-03). fr-CA draft, PENDING the owner's end-of-project review.",
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
   "interestsSelected": "{count, plural, =0{No interests selected} =1{1 interest selected} other{{count} interests selected}}",
-  "@interestsSelected": {"description": "Interests redesign (owner, 2026-12-03). fr-CA draft, PENDING the owner's end-of-project review.", "placeholders": {"count": {"type": "int"}}}
+  "@interestsSelected": {
+    "description": "Interests redesign (owner, 2026-12-03). fr-CA draft, PENDING the owner's end-of-project review.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "youEditStoryCard": "Edit your story",
+  "@youEditStoryCard": {
+    "description": "Unified profile redesign (owner, 2026-12-05). You tab: the primary destination."
+  },
+  "youEditStoryCardDetail": "Photos, questions, about you and your Secret Spark",
+  "@youEditStoryCardDetail": {
+    "description": "Unified profile redesign (owner, 2026-12-05). You tab card detail."
+  },
+  "youSafetyPrivacyCard": "Safety & privacy",
+  "@youSafetyPrivacyCard": {
+    "description": "Unified profile redesign (owner, 2026-12-05). You tab destination."
+  },
+  "youSafetyPrivacyCardDetail": "Verification, blocked accounts, safety and your account",
+  "@youSafetyPrivacyCardDetail": {
+    "description": "Unified profile redesign (owner, 2026-12-05). You tab card detail."
+  },
+  "youMembershipCard": "Membership & Connect Minutes",
+  "@youMembershipCard": {
+    "description": "Unified profile redesign (owner, 2026-12-05). You tab destination. 'Connect Minutes' is a product name."
+  },
+  "youMembershipCardDetail": "Your plan and what's included",
+  "@youMembershipCardDetail": {
+    "description": "Unified profile redesign (owner, 2026-12-05). You tab card detail."
+  },
+  "editStoryTitle": "Edit your story",
+  "@editStoryTitle": {
+    "description": "Unified profile redesign (owner, 2026-12-05). The unified editor's title."
+  },
+  "editStoryDone": "Done",
+  "@editStoryDone": {
+    "description": "Unified profile redesign (owner, 2026-12-05). Leaves the editor; every change is already saved."
+  },
+  "editStoryTabEdit": "Build",
+  "@editStoryTabEdit": {
+    "description": "Unified profile redesign (owner, 2026-12-05). Tab."
+  },
+  "editStoryTabPreview": "Preview",
+  "@editStoryTabPreview": {
+    "description": "Unified profile redesign (owner, 2026-12-05). Tab."
+  },
+  "editStoryPhotosTitle": "Your Scenes",
+  "@editStoryPhotosTitle": {
+    "description": "Unified profile redesign (owner, 2026-12-05). Section."
+  },
+  "editStoryPhotosHint": "Your first photo is your main photo. Your profile needs six.",
+  "@editStoryPhotosHint": {
+    "description": "Unified profile redesign (owner, 2026-12-05). Section hint; a suggestion only."
+  },
+  "editStoryQuestionsTitle": "Your Moments",
+  "@editStoryQuestionsTitle": {
+    "description": "Unified profile redesign (owner, 2026-12-05). Section."
+  },
+  "editStoryQuestionsHint": "Answer in your own words. Your profile needs three answers.",
+  "@editStoryQuestionsHint": {
+    "description": "Unified profile redesign (owner, 2026-12-05). Section hint; a suggestion only."
+  },
+  "editStoryAddAnswer": "Add an answer",
+  "@editStoryAddAnswer": {
+    "description": "Unified profile redesign (owner, 2026-12-05). Opens the question editor."
+  },
+  "editStoryEditAnswers": "Edit, reorder or remove answers",
+  "@editStoryEditAnswers": {
+    "description": "Unified profile redesign (owner, 2026-12-05). Opens the question editor."
+  },
+  "editStoryAboutTitle": "About you",
+  "@editStoryAboutTitle": {
+    "description": "Unified profile redesign (owner, 2026-12-05). Section."
+  },
+  "editStoryGroupIdentity": "Identity & preferences",
+  "@editStoryGroupIdentity": {
+    "description": "Unified profile redesign (owner, 2026-12-05). Group."
+  },
+  "editStoryGroupLifestyle": "Lifestyle & background",
+  "@editStoryGroupLifestyle": {
+    "description": "Unified profile redesign (owner, 2026-12-05). Group."
+  },
+  "editStoryGroupDetails": "Personal details",
+  "@editStoryGroupDetails": {
+    "description": "Unified profile redesign (owner, 2026-12-05). Group."
+  },
+  "editStoryRowName": "Name",
+  "@editStoryRowName": {
+    "description": "Unified profile redesign (owner, 2026-12-05). Row."
+  },
+  "editStoryRowAge": "Age",
+  "@editStoryRowAge": {
+    "description": "Unified profile redesign (owner, 2026-12-05). Row (read-only: the server computes it)."
+  },
+  "editStoryAgeValue": "From your date of birth",
+  "@editStoryAgeValue": {
+    "description": "Unified profile redesign (owner, 2026-12-05). Age row value: it cannot be edited here."
+  },
+  "editStoryRowBio": "About me",
+  "@editStoryRowBio": {
+    "description": "Unified profile redesign (owner, 2026-12-05). Row."
+  },
+  "editStoryRowGender": "Gender",
+  "@editStoryRowGender": {
+    "description": "Unified profile redesign (owner, 2026-12-05). Row."
+  },
+  "editStoryRowPreferences": "Dating preferences",
+  "@editStoryRowPreferences": {
+    "description": "Unified profile redesign (owner, 2026-12-05). Row: who you'd like to meet, ages and distance."
+  },
+  "editStoryRowComfort": "Comfort level",
+  "@editStoryRowComfort": {
+    "description": "Unified profile redesign (owner, 2026-12-05). Row: the game intensity ceiling."
+  },
+  "editStoryRowInterests": "Interests",
+  "@editStoryRowInterests": {
+    "description": "Unified profile redesign (owner, 2026-12-05). Row."
+  },
+  "editStoryRowDistance": "Approximate distance",
+  "@editStoryRowDistance": {
+    "description": "Unified profile redesign (owner, 2026-12-05). Row: shown as a band, or hidden in preferences."
+  },
+  "editStoryNotSet": "Not set",
+  "@editStoryNotSet": {
+    "description": "Unified profile redesign (owner, 2026-12-05). Row value."
+  },
+  "editStoryInterestsCount": "{count, plural, =0{None chosen} =1{1 chosen} other{{count} chosen}}",
+  "@editStoryInterestsCount": {
+    "description": "Unified profile redesign (owner, 2026-12-05). Row value.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "editStoryShown": "Shown on your story",
+  "@editStoryShown": {
+    "description": "Unified profile redesign (owner, 2026-12-05). Visibility: the server serves this to people you're shown to."
+  },
+  "editStoryPrivate": "Private — used for matching",
+  "@editStoryPrivate": {
+    "description": "Unified profile redesign (owner, 2026-12-05). Visibility: never shown to anyone."
+  },
+  "editStoryDistanceVisibility": "Shown as a distance range, never a location. You can hide it.",
+  "@editStoryDistanceVisibility": {
+    "description": "Unified profile redesign (owner, 2026-12-05). Visibility for distance (rule 43)."
+  },
+  "editStoryPreviewWaiting": "{count, plural, =1{One photo waiting for review isn't shown here.} other{{count} photos waiting for review aren't shown here.}}",
+  "@editStoryPreviewWaiting": {
+    "description": "Unified profile redesign (owner, 2026-12-05). Preview: only photos others can actually be shown appear.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "photoActionView": "View photo",
+  "@photoActionView": {
+    "description": "Unified profile redesign (owner, 2026-12-05). Photo action."
+  },
+  "photoUpdateTitle": "Update your photo?",
+  "@photoUpdateTitle": {
+    "description": "Unified profile redesign (owner, 2026-12-05). Owner copy: the replace/remove dialog."
+  },
+  "photoUpdateBody": "Choose how you'd like to update your Chemistry Story.",
+  "@photoUpdateBody": {
+    "description": "Unified profile redesign (owner, 2026-12-05). Owner copy. 'Chemistry Story' is a feature name."
+  },
+  "photoUpdateCancel": "Cancel",
+  "@photoUpdateCancel": {
+    "description": "Unified profile redesign (owner, 2026-12-05). Dialog action."
+  },
+  "photoUpdateLastApproved": "This is your only approved photo. Until another one is approved, your profile won't be shown in Discover.",
+  "@photoUpdateLastApproved": {
+    "description": "Unified profile redesign (owner, 2026-12-05). The consequence of removing the last approved photo (readiness needs one approved photo)."
+  },
+  "safetyPrivacyTitle": "Safety & privacy",
+  "@safetyPrivacyTitle": {
+    "description": "Unified profile redesign (owner, 2026-12-05). Screen title."
+  },
+  "safetyPrivacyVerification": "Verification",
+  "@safetyPrivacyVerification": {
+    "description": "Unified profile redesign (owner, 2026-12-05). Group."
+  },
+  "safetyPrivacySafety": "Safety",
+  "@safetyPrivacySafety": {
+    "description": "Unified profile redesign (owner, 2026-12-05). Group."
+  },
+  "safetyPrivacyAccount": "Account",
+  "@safetyPrivacyAccount": {
+    "description": "Unified profile redesign (owner, 2026-12-05). Group."
+  },
+  "membershipTitle": "Membership & Connect Minutes",
+  "@membershipTitle": {
+    "description": "Unified profile redesign (owner, 2026-12-05). Screen title."
+  },
+  "membershipPlanLabel": "Your plan",
+  "@membershipPlanLabel": {
+    "description": "Unified profile redesign (owner, 2026-12-05). Label."
+  },
+  "membershipFree": "Free",
+  "@membershipFree": {
+    "description": "Unified profile redesign (owner, 2026-12-05). The plan when the server reports no entitlement."
+  },
+  "membershipActive": "Membership active",
+  "@membershipActive": {
+    "description": "Unified profile redesign (owner, 2026-12-05). The plan when the server reports an entitlement (keys are opaque)."
+  },
+  "membershipLoadFailed": "We couldn't load your plan. Try again later.",
+  "@membershipLoadFailed": {
+    "description": "Unified profile redesign (owner, 2026-12-05). Never a guessed plan."
+  },
+  "membershipIncluded": "Included for everyone",
+  "@membershipIncluded": {
+    "description": "Unified profile redesign (owner, 2026-12-05). Heading."
+  },
+  "membershipGames": "Compatibility games",
+  "@membershipGames": {
+    "description": "Unified profile redesign (owner, 2026-12-05). Included item."
+  },
+  "membershipChat": "Text chat after you both choose Keep Talking",
+  "@membershipChat": {
+    "description": "Unified profile redesign (owner, 2026-12-05). Included item. 'Keep Talking' is the game's mutual decision."
+  },
+  "membershipCalls": "Voice and video calls with your connections",
+  "@membershipCalls": {
+    "description": "Unified profile redesign (owner, 2026-12-05). Included item — true today; calls are not charged."
+  },
+  "membershipPremium": "Premium",
+  "@membershipPremium": {
+    "description": "Unified profile redesign (owner, 2026-12-05). The one optional subscription (not offered yet)."
+  },
+  "membershipPremiumNote": "One optional subscription. It isn't offered yet.",
+  "@membershipPremiumNote": {
+    "description": "Unified profile redesign (owner, 2026-12-05). Never a price, never a countdown."
+  },
+  "membershipMinutes": "Connect Minutes",
+  "@membershipMinutes": {
+    "description": "Unified profile redesign (owner, 2026-12-05). Product name."
+  },
+  "membershipMinutesNote": "Your balance will appear here once they're available.",
+  "@membershipMinutesNote": {
+    "description": "Unified profile redesign (owner, 2026-12-05). Never a fabricated balance."
+  },
+  "membershipNotYet": "Not available yet",
+  "@membershipNotYet": {
+    "description": "Unified profile redesign (owner, 2026-12-05). Status pill."
+  },
+  "requirementsPhotos": "Photos: {count}/{total}",
+  "@requirementsPhotos": {
+    "description": "CR-075: profile minimums (six public photos, three answers).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "requirementsQuestions": "Questions: {count}/{total}",
+  "@requirementsQuestions": {
+    "description": "CR-075: profile minimums (six public photos, three answers).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "requirementsChecking": "Checking your profile…",
+  "@requirementsChecking": {
+    "description": "CR-075: profile minimums (six public photos, three answers)."
+  },
+  "requirementsComplete": "Your profile is complete.",
+  "@requirementsComplete": {
+    "description": "CR-075: profile minimums (six public photos, three answers)."
+  },
+  "requirementsNeeded": "Add {photos} photos and answer {questions} questions to finish your profile.",
+  "@requirementsNeeded": {
+    "description": "CR-075: profile minimums (six public photos, three answers).",
+    "placeholders": {
+      "photos": {
+        "type": "int"
+      },
+      "questions": {
+        "type": "int"
+      }
+    }
+  },
+  "requirementsWaiting": "Your photos count now. You'll appear in Discover once all {photos} are approved.",
+  "@requirementsWaiting": {
+    "description": "CR-075: profile minimums (six public photos, three answers).",
+    "placeholders": {
+      "photos": {
+        "type": "int"
+      }
+    }
+  },
+  "requirementsHidden": "Your profile is hidden from Discover until it has {photos} approved photos and {questions} answers.",
+  "@requirementsHidden": {
+    "description": "CR-075: profile minimums (six public photos, three answers).",
+    "placeholders": {
+      "photos": {
+        "type": "int"
+      },
+      "questions": {
+        "type": "int"
+      }
+    }
+  },
+  "requirementsPhotosStep": "Add {count} photos to continue. You can change them any time.",
+  "@requirementsPhotosStep": {
+    "description": "CR-075: profile minimums (six public photos, three answers).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "photoUpdateRequired": "Your profile needs {count} photos. Add a replacement to stay in Discover.",
+  "@photoUpdateRequired": {
+    "description": "CR-075: profile minimums (six public photos, three answers).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "promptsRequired": "Your profile needs {count} answers. Choose a replacement to stay in Discover.",
+  "@promptsRequired": {
+    "description": "CR-075: profile minimums (six public photos, three answers).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "finishProfileTitle": "Finish your profile",
+  "@finishProfileTitle": {
+    "description": "CR-075: profile minimums (six public photos, three answers)."
+  },
+  "finishProfileAction": "Finish your story",
+  "@finishProfileAction": {
+    "description": "CR-075: profile minimums (six public photos, three answers)."
+  },
+  "welcomeSupporting": "Meet through games, discover your chemistry, and connect when it feels right.",
+  "@welcomeSupporting": {
+    "description": "CR-076 Chemistry Theatre (owner, 2026-12-05)."
+  },
+  "authStartTitle": "Start your story.",
+  "@authStartTitle": {
+    "description": "CR-076 Chemistry Theatre (owner, 2026-12-05)."
+  },
+  "authStartSubtitle": "Choose a secure way to continue.",
+  "@authStartSubtitle": {
+    "description": "CR-076 Chemistry Theatre (owner, 2026-12-05)."
+  },
+  "authPhonePrivate": "We text a code to verify it. Your number is never shown to other members.",
+  "@authPhonePrivate": {
+    "description": "CR-076 Chemistry Theatre (owner, 2026-12-05)."
+  },
+  "authCodeTitle": "Check your phone.",
+  "@authCodeTitle": {
+    "description": "CR-076 Chemistry Theatre (owner, 2026-12-05)."
+  },
+  "authCodePrivate": "The code only confirms this number is yours. It is never shared.",
+  "@authCodePrivate": {
+    "description": "CR-076 Chemistry Theatre (owner, 2026-12-05)."
+  },
+  "authDobTitle": "When’s your birthday?",
+  "@authDobTitle": {
+    "description": "CR-076 Chemistry Theatre (owner, 2026-12-05)."
+  },
+  "storyOverviewTitle": "Build your story.",
+  "@storyOverviewTitle": {
+    "description": "CR-076 Chemistry Theatre (owner, 2026-12-05)."
+  },
+  "storyOverviewBody": "People discover you as a story: your photos, with your answers in between. Three parts, a few minutes.",
+  "@storyOverviewBody": {
+    "description": "CR-076 Chemistry Theatre (owner, 2026-12-05)."
+  },
+  "storyOverviewScenes": "Your Scenes",
+  "@storyOverviewScenes": {
+    "description": "CR-076 Chemistry Theatre (owner, 2026-12-05)."
+  },
+  "storyOverviewScenesBody": "Six photos. The first is your opening scene.",
+  "@storyOverviewScenesBody": {
+    "description": "CR-076 Chemistry Theatre (owner, 2026-12-05)."
+  },
+  "storyOverviewMoments": "Your Moments",
+  "@storyOverviewMoments": {
+    "description": "CR-076 Chemistry Theatre (owner, 2026-12-05)."
+  },
+  "storyOverviewMomentsBody": "Three answers that give people something worth asking about.",
+  "@storyOverviewMomentsBody": {
+    "description": "CR-076 Chemistry Theatre (owner, 2026-12-05)."
+  },
+  "storyOverviewPreview": "Your Preview",
+  "@storyOverviewPreview": {
+    "description": "CR-076 Chemistry Theatre (owner, 2026-12-05)."
+  },
+  "storyOverviewPreviewBody": "See your story exactly as others will.",
+  "@storyOverviewPreviewBody": {
+    "description": "CR-076 Chemistry Theatre (owner, 2026-12-05)."
+  },
+  "storyOverviewStart": "Start building",
+  "@storyOverviewStart": {
+    "description": "CR-076 Chemistry Theatre (owner, 2026-12-05)."
+  },
+  "scenesTitle": "Your Scenes",
+  "@scenesTitle": {
+    "description": "CR-076 Chemistry Theatre (owner, 2026-12-05)."
+  },
+  "scenesIntro": "Arrange the moments people discover. Your first photo is your opening scene.",
+  "@scenesIntro": {
+    "description": "CR-076 Chemistry Theatre (owner, 2026-12-05)."
+  },
+  "scenesAdd": "Add scene",
+  "@scenesAdd": {
+    "description": "CR-076 Chemistry Theatre (owner, 2026-12-05)."
+  },
+  "scenesContinue": "Continue building",
+  "@scenesContinue": {
+    "description": "CR-076 Chemistry Theatre (owner, 2026-12-05)."
+  },
+  "editStoryLookingTitle": "What You’re Looking For",
+  "@editStoryLookingTitle": {
+    "description": "CR-076 Chemistry Theatre (owner, 2026-12-05)."
+  },
+  "editStoryLookingSummary": "Who, how far, and your comfort level — private",
+  "@editStoryLookingSummary": {
+    "description": "CR-076 Chemistry Theatre (owner, 2026-12-05)."
+  },
+  "editStoryOrderTitle": "Story Order",
+  "@editStoryOrderTitle": {
+    "description": "CR-076 Chemistry Theatre (owner, 2026-12-05)."
+  },
+  "editStoryOrderSummary": "How people discover you, scene by scene",
+  "@editStoryOrderSummary": {
+    "description": "CR-076 Chemistry Theatre (owner, 2026-12-05)."
+  },
+  "editStoryOrderBody": "Your opening scene comes first, then your first answer, your second scene, your other two answers, and the rest of your scenes. Reorder your scenes and answers above to change it.",
+  "@editStoryOrderBody": {
+    "description": "CR-076 Chemistry Theatre (owner, 2026-12-05)."
+  },
+  "coverOpenStory": "Open Story",
+  "@coverOpenStory": {
+    "description": "CR-076 Chemistry Theatre (owner, 2026-12-05)."
+  },
+  "coverMoreInterests": "+{count} more",
+  "@coverMoreInterests": {
+    "description": "CR-076 Chemistry Theatre (owner, 2026-12-05).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sparkSheetTitle": "Send a Spark?",
+  "@sparkSheetTitle": {
+    "description": "CR-076 Chemistry Theatre (owner, 2026-12-05)."
+  },
+  "sparkSheetBody": "A Spark tells {name} this caught your attention. It doesn’t open a chat — if you both spark, you’ll play together first.",
+  "@sparkSheetBody": {
+    "description": "CR-076 Chemistry Theatre (owner, 2026-12-05).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sparkSheetSend": "Send Spark",
+  "@sparkSheetSend": {
+    "description": "CR-076 Chemistry Theatre (owner, 2026-12-05)."
+  },
+  "sparkSheetCancel": "Cancel",
+  "@sparkSheetCancel": {
+    "description": "CR-076 Chemistry Theatre (owner, 2026-12-05)."
+  },
+  "matchSparkedTitle": "You both sparked.",
+  "@matchSparkedTitle": {
+    "description": "CR-076 Chemistry Theatre (owner, 2026-12-05)."
+  },
+  "matchSparkedBody": "Now discover how you connect.",
+  "@matchSparkedBody": {
+    "description": "CR-076 Chemistry Theatre (owner, 2026-12-05)."
+  },
+  "matchFirstGame": "Choose your first game",
+  "@matchFirstGame": {
+    "description": "CR-076 Chemistry Theatre (owner, 2026-12-05)."
+  },
+  "matchNotNow": "Not now",
+  "@matchNotNow": {
+    "description": "CR-076 Chemistry Theatre (owner, 2026-12-05)."
+  },
+  "matchYourPhoto": "Your photo",
+  "@matchYourPhoto": {
+    "description": "CR-076 Chemistry Theatre (owner, 2026-12-05)."
+  },
+  "matchTheirPhoto": "{name}’s photo",
+  "@matchTheirPhoto": {
+    "description": "CR-076 Chemistry Theatre (owner, 2026-12-05).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "playSectionChoose": "Choose a game",
+  "@playSectionChoose": {
+    "description": "CR-076 Chemistry Theatre (owner, 2026-12-05)."
+  },
+  "duoYou": "You",
+  "@duoYou": {
+    "description": "CR-076 Chemistry Theatre (owner, 2026-12-05)."
+  },
+  "secretTeaserHeadline": "A little more, shared by choice.",
+  "@secretTeaserHeadline": {
+    "description": "CR-076 Chemistry Theatre (owner, 2026-12-05)."
+  },
+  "youPreviewStory": "Preview story",
+  "@youPreviewStory": {
+    "description": "CR-076 Chemistry Theatre (owner, 2026-12-05)."
+  }
 }

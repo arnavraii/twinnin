@@ -24,7 +24,7 @@ class LaunchScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final name = L10n.of(context).appName;
     return BrandFrame(
-      waves: true,
+      scene: TheatreScene.paths, // CHEMISTRY THEATRE (2026-12-05)
       child: Center(
         child: Padding(
           // Lifted slightly above centre, where the eye lands.

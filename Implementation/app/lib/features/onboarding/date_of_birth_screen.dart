@@ -19,17 +19,16 @@ import 'package:flutter/material.dart' show Icons;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
-import '../../design/components/back.dart';
-import '../../design/components/pill.dart';
 import '../../design/components/ruled_list.dart';
-import '../../design/components/screen.dart';
 import '../../design/components/text.dart';
 import '../../design/surface.dart';
-import '../../design/theme.dart';
 import '../../design/tokens/shape.dart';
 import '../../design/tokens/space.dart';
 import '../../design/tokens/typography.dart';
 import '../../domain/eligibility.dart';
+import '../../design/components/brand_gold.dart';
+import '../../design/components/brand_step.dart';
+import '../../design/tokens/colours.dart';
 import '../../l10n/app_localizations.dart';
 import '../../platform/age_signal.dart';
 
@@ -107,64 +106,51 @@ class _DateOfBirthScreenState extends State<DateOfBirthScreen> {
     final l10n = L10n.of(context);
     final complete = _date != null;
 
-    return TwinninScreen(
-      surfaceClass: SurfaceClass.workshop,
-      chrome: widget.onBack == null ? null : BackChrome(onBack: widget.onBack),
-      child: PillAccentScope(
-        screenName: 'ON-08 Date of birth',
-        child: ContentColumn(
-          child: ListView(
-            children: [
-              const SizedBox(height: Space.s6),
-              TwinninText.displayL(l10n.dobHeadline),
-              const SizedBox(height: Space.s4),
-              TwinninText.bodyL(l10n.dobBody, ink: InkLevel.mid),
-
-              const SizedBox(height: Space.s8),
-              _DateField(day: _day, month: _month, year: _year),
-
-              const SizedBox(height: Space.s8),
-              RuledList(
-                claims: [
-                  RuledClaim(
-                    icon: Icons.visibility_off_outlined,
-                    claim: l10n.dobPrivacyClaim,
-                    detail: l10n.dobPrivacyDetail,
-                  ),
-                  RuledClaim(
-                    icon: Icons.event_outlined,
-                    claim: l10n.dobKeptClaim,
-                    detail: l10n.dobKeptDetail,
-                  ),
-                  RuledClaim(
-                    icon: Icons.verified_user_outlined,
-                    claim: l10n.dobCheckedClaim,
-                    detail: l10n.dobCheckedDetail,
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: Space.s14),
-              Pill(
-                label: l10n.dobContinue,
-                // Disabled until the date is complete. The pill dims rather than
-                // disappearing, so the route stays visible.
-                onPressed: complete && !widget.busy ? _submit : null,
-                emphasis: PillEmphasis.filled,
-                expand: true,
-              ),
-              if (!complete) ...[
-                const SizedBox(height: Space.s3),
-                TwinninText.caption(
-                  l10n.dobIncomplete,
-                  align: TextAlign.center,
-                ),
-              ],
-              const SizedBox(height: Space.s10),
-            ],
+    // CHEMISTRY THEATRE (2026-12-05): before the story begins — a quiet protective gold arc. The approved adults-only
+    // explanation and the three claims are unchanged; nothing implies a date of birth alone completes age assurance.
+    return BrandStepScreen(
+      title: l10n.authDobTitle,
+      goldWords: 1,
+      intro: l10n.dobBody,
+      onBack: widget.onBack,
+      scene: TheatreScene.arc,
+      action: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (!complete) ...[
+            BrandText(l10n.dobIncomplete, TypeScale.caption, BrandGold.textSecondary, align: TextAlign.center),
+            const SizedBox(height: Space.s2),
+          ],
+          BrandButton(
+            label: l10n.dobContinue,
+            onPressed: complete && !widget.busy ? _submit : null,
           ),
-        ),
+        ],
       ),
+      children: [
+        _DateField(day: _day, month: _month, year: _year),
+        const SizedBox(height: Space.s8),
+        RuledList(
+          claims: [
+            RuledClaim(
+              icon: Icons.visibility_off_outlined,
+              claim: l10n.dobPrivacyClaim,
+              detail: l10n.dobPrivacyDetail,
+            ),
+            RuledClaim(
+              icon: Icons.event_outlined,
+              claim: l10n.dobKeptClaim,
+              detail: l10n.dobKeptDetail,
+            ),
+            RuledClaim(
+              icon: Icons.verified_user_outlined,
+              claim: l10n.dobCheckedClaim,
+              detail: l10n.dobCheckedDetail,
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

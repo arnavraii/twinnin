@@ -13,6 +13,9 @@ import '../../l10n/app_localizations.dart';
 import '../tokens/colours.dart';
 import '../tokens/space.dart';
 import '../tokens/typography.dart';
+import 'theatre_backdrop.dart';
+
+export 'theatre_backdrop.dart' show TheatreBackdrop, TheatreScene;
 
 /// The page frame: light status-bar icons, a text-style root (without one Flutter draws its debug underline), and the
 /// THREE LAYERS — the background image (solid black until approved artwork exists, cropped with `BoxFit.cover`, never
@@ -23,8 +26,17 @@ class BrandFrame extends StatelessWidget {
     this.backdrop,
     this.overlayOpacity = 0,
     this.waves = false,
+    this.scene,
+    this.sceneLit = 0,
     super.key,
   });
+
+  /// [TheatreScene.points] only: how many points are lit.
+  final int sceneLit;
+
+  /// CHEMISTRY THEATRE (2026-12-05): the painted backdrop this screen stands on. Background only — never text, a
+  /// control or data (spec §2.4). Null keeps the plain black.
+  final TheatreScene? scene;
 
   final Widget child;
   final ImageProvider? backdrop;
@@ -43,6 +55,7 @@ class BrandFrame extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
+            if (scene != null) TheatreBackdrop(scene!, lit: sceneLit),
             if (backdrop != null)
               Image(
                 image: backdrop!,

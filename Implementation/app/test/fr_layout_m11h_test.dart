@@ -108,11 +108,9 @@ void main() {
     'You tab': (
       () => VerificationStatusScreen(
         status: _eligible,
-        onEditProfile: noop,
-        onInterests: noop,
-        onPhotos: noop,
-        onPreferences: noop,
-        onComfort: noop,
+        // Rule 58 (2026-12-05): the You tab's profile rows moved into Edit your story (one destination).
+        onEditStory: noop,
+        onMembership: noop,
         onLanguage: noop,
         languageLabel: 'Français (Canada)',
         onRegion: noop,
@@ -122,7 +120,21 @@ void main() {
         onSignOut: noop,
         onHelp: noop,
       ),
-      'Votre profil',
+      'Modifier votre histoire',
+    ),
+    'Safety & privacy': (
+      () => SafetyPrivacyScreen(
+        status: _eligible,
+        onBack: noop,
+        onLanguage: noop,
+        languageLabel: 'Français (Canada)',
+        onRegion: noop,
+        onBlocked: noop,
+        onSafetyResources: noop,
+        onPrivacy: noop,
+        onSignOut: noop,
+      ),
+      'Connexion',
     ),
     'Language': (
       () => LanguageScreen(
@@ -193,16 +205,17 @@ void main() {
         // to six cards; the UI redesign (§3.4, 2026-12-01) brought the rows back as grouped sections whose headings
         // are the SAME approved strings, shown in capitals. The check is the same — the approved French headings and
         // rows are on screen, at both scales, without overflow.
-        final wanted = e.key == 'You tab'
-            ? [
-                'VOTRE PROFIL',
-                'PARAMÈTRES',
-                'SÉCURITÉ ET CONFIDENTIALITÉ',
-                'Connexion',
-                'Confidentialité et données personnelles',
-                'Aide et soutien',
-              ]
-            : [e.value.$2];
+        // RULE 58 (2026-12-05, unified profile redesign): the You tab is three destinations + Help; its approved
+        // account and privacy rows moved, unchanged, to Safety & privacy — checked there, at both scales.
+        final wanted = switch (e.key) {
+          'You tab' => ['Aide et soutien'],
+          'Safety & privacy' => [
+            'Connexion',
+            'Confidentialité et données personnelles',
+            'Langue',
+          ],
+          _ => [e.value.$2],
+        };
         final seen = <String>{};
         for (var i = 0; i < 40; i++) {
           for (final w in wanted) {

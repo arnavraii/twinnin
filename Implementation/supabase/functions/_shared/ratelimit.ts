@@ -77,6 +77,7 @@ export const RATE_BUCKETS: Readonly<Record<string, readonly string[] | null>> = 
   "interests-list": [G],
   "profile-prompts": [G],
   "profile-readiness": [G],
+  "profile-onboarding-complete": [G, "profile_write_minute"],
   "entitlements-view": [G],
   "flags-view": [G],
   "notifications-preferences": [G],

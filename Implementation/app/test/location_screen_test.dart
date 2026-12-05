@@ -12,6 +12,8 @@
 ///   * fr-CA and en-CA at 200% text on a small phone: no overflow; fields, rows and Continue at least 48 dp.
 library;
 
+// Rule 58, CR-076 (Chemistry Theatre, owner 2026-12-05): copy renamed — the main photo is the "Opening scene"
+// ("Set as opening scene"), and the country step's kicker is "Before we begin". The behaviour asserted is unchanged.
 import 'dart:ui' show Tristate;
 
 import 'package:flutter/material.dart';
@@ -75,7 +77,7 @@ void main() {
   testWidgets('the copy is on screen, and NOTHING is preselected', (t) async {
     await _pump(t, JurisdictionScreen(onChoose: (_) {}));
     for (final s in [
-      'YOUR LOCATION',
+      'BEFORE WE BEGIN',
       'Where do you live?',
       'Your location helps us apply the right age requirements, safety resources and local rules.',
       'Country',

@@ -111,7 +111,8 @@ class _GroupRow extends StatelessWidget {
                 color: BrandGold.black,
                 border: Border.all(color: BrandGold.cardEdge),
               ),
-              child: Icon(item.icon, size: 20, color: BrandGold.light),
+              // CHEMISTRY THEATRE (page 22): muted champagne icons — gold is an accent, never the default.
+              child: Icon(item.icon, size: 20, color: BrandGold.champagneSolid),
             ),
             const SizedBox(width: Space.s4),
             Expanded(
@@ -130,7 +131,7 @@ class _GroupRow extends StatelessWidget {
             ),
             if (onTap != null) ...[
               const SizedBox(width: Space.s2),
-              const Icon(Icons.chevron_right, color: BrandGold.light),
+              const Icon(Icons.chevron_right, color: BrandGold.mid),
             ],
           ],
         ),

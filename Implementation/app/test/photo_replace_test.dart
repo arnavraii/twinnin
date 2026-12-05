@@ -7,7 +7,7 @@
 ///     the photo is visible; continuing does not wait for a moderator;
 ///   * MY PHOTOS (editing from You) keeps the accurate states: waiting ("Only you can see this photo until it's
 ///     approved."), approved, not approved;
-///   * Replace uses the same picker and on-device check; a CANCEL changes nothing; a FAILED upload keeps the original
+///   * Replace uses the same picker (no on-device check: CR-073); a CANCEL changes nothing; a FAILED upload keeps the original
 ///     and says so; a success sends `replaces` and shows the new photo;
 ///   * repeated taps start ONE operation;
 ///   * an approved photo is not offered Replace; a not-approved one is.
@@ -17,7 +17,6 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:twinnin/domain/photo_screening.dart';
 import 'package:twinnin/domain/profile.dart';
 import 'package:twinnin/domain/result.dart';
 import 'package:twinnin/features/onboarding/photos_screen.dart';
@@ -100,18 +99,24 @@ class _Server implements ProfileClient {
           .length,
       hasLocation: false,
       isComplete: false,
+      // CR-075 (rule 58): the server's minimums, as the real endpoint sends them.
+      requirements: ProfileRequirements(
+        photosCounted: live.length,
+        photosApproved: live
+            .where((p) => p.state == MediaState.approved)
+            .length,
+        answers: 0,
+        minPhotos: 6,
+        minAnswers: 3,
+        onboardingMet: false,
+        discoverMet: false,
+      ),
     ),
   );
 
   @override
   dynamic noSuchMethod(Invocation invocation) =>
       throw UnsupportedError('not used here');
-}
-
-class _Flag implements PhotoScreening {
-  @override
-  Future<PhotoScreenOutcome> screen(List<int> bytes) async =>
-      PhotoScreenOutcome.mayNotMeetRules;
 }
 
 ProfilePhoto _photo(String id, MediaState state, {int slot = 0}) =>
@@ -153,14 +158,32 @@ void main() {
         await c.addPhoto();
         expect(c.featuredId, 'm1');
         expect(c.photos.single.state, MediaState.pendingReview);
+        // Rule 58, CR-075 (2026-12-05): one photo is no longer enough — the step holds at six. Waiting photos COUNT
+        // (no review is needed to move on, which is what this test protects), and the screen never jumps ahead.
         expect(
           c.step,
-          ProfileStep.location,
-          reason: 'a waiting photo is enough to move on',
+          ProfileStep.photos,
+          reason: 'the person stays on the step',
         );
-        // Rule 58 (2026-12-04): moving on from photos now opens Build Your Story (optional), then location.
         c.finishPhotos();
-        expect(c.step, ProfileStep.story);
+        expect(
+          c.step,
+          ProfileStep.photos,
+          reason: 'one of six: Continue holds',
+        );
+        for (var i = 0; i < 5; i++) {
+          await c.addPhoto();
+        }
+        expect(
+          c.photos.every((p) => p.state == MediaState.pendingReview),
+          isTrue,
+        );
+        c.finishPhotos();
+        expect(
+          c.step,
+          ProfileStep.story,
+          reason: 'six WAITING photos: no review needed to move on',
+        );
       },
     );
 
@@ -220,20 +243,15 @@ void main() {
       expect(s.uploads, ['orig']);
     });
 
+    // Rule 58 (2026-12-05, CR-073): PhotoGuard is removed from the app, so there is no "held" replacement any more.
+    // The replacement goes straight up — asserted here in place of the removed held-photo test.
     test(
-      'a FLAGGED replacement is held; using it anyway still replaces the same photo',
+      'a replacement uploads straight away — nothing is held on the device',
       () async {
         final s = _Server()..live.add(_photo('orig', MediaState.pendingReview));
-        final c = ProfileController(client: s, screening: _Flag());
+        final c = ProfileController(client: s);
         await c.loadPhotos();
         await c.replacePhoto('orig');
-        expect(c.heldPhoto, isNotNull);
-        expect(
-          s.uploads,
-          isEmpty,
-          reason: 'nothing leaves the device while held',
-        );
-        await c.useHeldPhoto();
         expect(s.uploads, ['orig']);
       },
     );
@@ -270,6 +288,7 @@ void main() {
             onDone: () => done++,
             onReplace: (id) => replaced = id,
             step: (3, 4),
+            requirements: _sixIn,
           ),
         );
         expect(find.text('Photo added'), findsOneWidget);
@@ -329,6 +348,7 @@ void main() {
             onDone: () {},
             onReplace: (_) {},
             step: (3, 4),
+            requirements: _sixIn,
           ),
         );
         expect(find.text('Replace Photo'), findsNothing);
@@ -399,6 +419,37 @@ void main() {
       },
     );
 
+    testWidgets(
+      'CR-075: below six photos there is no Continue — the action adds a photo, and the count says so',
+      (t) async {
+        var added = 0;
+        await _pump(
+          t,
+          PhotosScreen(
+            photos: [_photo('a', MediaState.pendingReview)],
+            featuredId: 'a',
+            onAdd: () => added++,
+            onRemove: (_) {},
+            onDone: () {},
+            step: (3, 5),
+            requirements: const ProfileRequirements(
+              photosCounted: 1,
+              photosApproved: 0,
+              answers: 0,
+              minPhotos: 6,
+              minAnswers: 3,
+              onboardingMet: false,
+              discoverMet: false,
+            ),
+          ),
+        );
+        expect(find.text('Photos: 1/6'), findsOneWidget);
+        expect(find.text('Continue'), findsNothing);
+        await t.tap(find.text('Add a photo').first);
+        expect(added, 1);
+      },
+    );
+
     testWidgets('while busy, Replace and Continue do nothing', (t) async {
       var replaced = 0, done = 0;
       await _pump(
@@ -411,6 +462,7 @@ void main() {
           onReplace: (_) => replaced++,
           busy: true,
           step: (3, 4),
+          requirements: _sixIn,
         ),
       );
       expect(find.text('Replace Photo'), findsNothing);
@@ -419,3 +471,14 @@ void main() {
     });
   });
 }
+
+/// CR-075: six photos in (waiting ones count) — the minimum for moving on from the photo step.
+const _sixIn = ProfileRequirements(
+  photosCounted: 6,
+  photosApproved: 0,
+  answers: 0,
+  minPhotos: 6,
+  minAnswers: 3,
+  onboardingMet: false,
+  discoverMet: false,
+);

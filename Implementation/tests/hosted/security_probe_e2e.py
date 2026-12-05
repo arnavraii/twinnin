@@ -17,6 +17,11 @@ Two kinds of output, kept apart on purpose:
 Nothing here prints a token, a key, a signed URL or a message body (rule 50).
 """
 
+# Rule 58 (2026-12-05, CR-070): DEV now publishes a synthetic account's CLEAR upload on confirmation. This suite tests
+# the HUMAN-REVIEW path, so its uploads ask for review (`hold_for_review`), exactly as a PhotoGuard-flagged photo does.
+# What it asserts is unchanged. Publication itself is covered by photo_publication_e2e.py.
+
+
 import base64
 import hashlib
 import json
@@ -319,7 +324,7 @@ def main():
     png = base.tiny_png()
     code, _ = base.http("PUT", url, {"content-type": "image/png", "authorization": "Bearer " + tc,
                                      "x-upsert": "true"}, raw=png)
-    c["call"]("media-confirm", {"media_id": slot["media_id"]})
+    c["call"]("media-confirm", {"media_id": slot["media_id"], "hold_for_review": True})
     base.sql("select app.review_media('%s'::uuid, true, 'security-probe')" % slot["media_id"])
     swapped = png + b"\x00" * 32
     code, _ = base.http("PUT", url, {"content-type": "image/png", "authorization": "Bearer " + tc,

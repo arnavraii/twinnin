@@ -25,8 +25,16 @@ class YouProfileHeader extends StatefulWidget {
     required this.loadSettings,
     required this.loadPhotos,
     required this.onEdit,
+    this.requirements,
+    this.onPreview,
     super.key,
   });
+
+  /// CHEMISTRY THEATRE (page 21): the REAL story completion — the server's counts (CR-075). Null shows nothing.
+  final ProfileRequirements? requirements;
+
+  /// Opens the story on its Preview tab.
+  final VoidCallback? onPreview;
 
   final Future<Result<AccountSettings>> Function() loadSettings;
 
@@ -114,12 +122,33 @@ class _YouProfileHeaderState extends State<YouProfileHeader> {
                   Semantics(header: true, child: TwinninText.displayM(name)),
                   const SizedBox(height: Space.s3),
                 ],
-                if (widget.onEdit != null)
-                  Pill(
-                    label: l10n.youEditProfileRow,
-                    emphasis: PillEmphasis.outlined,
-                    onPressed: widget.onEdit,
+                if (widget.requirements case final r?) ...[
+                  BrandText(
+                    '${l10n.requirementsPhotos(r.photosCounted, r.minPhotos)}  ·  '
+                    '${l10n.requirementsQuestions(r.answers, r.minAnswers)}',
+                    TypeScale.caption,
+                    BrandGold.champagneSolid,
                   ),
+                  const SizedBox(height: Space.s3),
+                ],
+                Wrap(
+                  spacing: Space.s2,
+                  runSpacing: Space.s2,
+                  children: [
+                    if (widget.onEdit != null)
+                      Pill(
+                        label: l10n.youEditProfileRow,
+                        emphasis: PillEmphasis.outlined,
+                        onPressed: widget.onEdit,
+                      ),
+                    if (widget.onPreview != null)
+                      Pill(
+                        label: l10n.youPreviewStory,
+                        emphasis: PillEmphasis.outlined,
+                        onPressed: widget.onPreview,
+                      ),
+                  ],
+                ),
               ],
             ),
           ),

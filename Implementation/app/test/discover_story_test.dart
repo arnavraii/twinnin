@@ -52,6 +52,13 @@ Future<void> _pump(
     ),
   );
   await t.pumpAndSettle();
+  // Rule 58, CR-076 (Chemistry Theatre, owner 2026-12-05): Discover now opens on a person's COVER; "Open Story"
+  // shows the story these tests read. The story itself is unchanged, so every assertion below stands as written.
+  final open = find.byKey(const ValueKey('discover-open-story'));
+  if (open.evaluate().isNotEmpty) {
+    await t.tap(open.first);
+    await t.pumpAndSettle();
+  }
 }
 
 void main() {
@@ -123,6 +130,10 @@ void main() {
       await t.ensureVisible(likes.first);
       await t.pumpAndSettle();
       await t.tap(likes.first);
+      // Rule 58, CR-076: a Spark is confirmed on the "Send a Spark?" sheet; only "Send Spark" sends the same Like.
+      await t.pumpAndSettle();
+      await t.tap(find.text('Send Spark'));
+      await t.pumpAndSettle();
       await t.tap(find.bySemanticsLabel('Pass'));
       expect(chose, [
         DiscoveryDecision.inviteToPlay,

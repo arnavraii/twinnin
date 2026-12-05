@@ -23,8 +23,6 @@
 /// is re-fetched rather than remembered.
 library;
 
-import 'dart:typed_data';
-
 import 'package:flutter/material.dart' show Icons;
 import 'package:flutter/widgets.dart';
 
@@ -55,23 +53,18 @@ class PhotosScreen extends StatelessWidget {
     this.busy = false,
     this.canAdd = true,
     this.failure,
-    this.heldPhoto,
-    this.onChooseAnother,
-    this.onUseHeld,
     this.step,
+    this.requirements,
     super.key,
   });
+
+  /// CR-075: the server's photo minimum and this person's count. In onboarding Continue appears only once the server
+  /// says the minimum is in (waiting photos count); until then the one action adds a photo. Null = nothing is met.
+  final ProfileRequirements? requirements;
 
   /// ONBOARDING ONLY: (this step, all steps) from the profile flow — see `BrandStepScreen.step`. With it the action
   /// is Continue; without it (editing from You) it is Done.
   final (int, int)? step;
-
-  /// CR-068: the bytes of a chosen photo the on-device check advised about, NOT yet uploaded. While set, the screen
-  /// shows a neutral note in place of the featured photo: the person chooses another or uses it anyway (a human
-  /// reviews it either way). Advisory only — see `domain/photo_screening.dart`.
-  final List<int>? heldPhoto;
-  final VoidCallback? onChooseAnother;
-  final VoidCallback? onUseHeld;
 
   /// Live photos (waiting or approved), as the server serves them to their owner.
   final List<ProfilePhoto> photos;
@@ -111,8 +104,7 @@ class PhotosScreen extends StatelessWidget {
     final waiting = photos
         .where((p) => p.state == MediaState.pendingReview)
         .length;
-    final held = heldPhoto;
-    final adding = canAdd && !busy && held == null && photos.length < 6;
+    final adding = canAdd && !busy && photos.length < 6;
 
     // THE FEATURED PHOTO: the one just uploaded, or the one the person tapped. Its state is the SERVER's (never
     // inferred): waiting, approved, or not approved.
@@ -142,7 +134,8 @@ class PhotosScreen extends StatelessWidget {
     // waiting, continuing is immediate — the wait is ours, not theirs (owner, 2026-12-04) — and the label says the
     // review carries on without them. Discover still needs an APPROVED photo; the server decides that, not this.
     final Widget primary;
-    if (onboarding && photos.isEmpty) {
+    final photosMet = requirements?.photosMet ?? false;
+    if (onboarding && (photos.isEmpty || !photosMet)) {
       primary = BrandButton(
         label: l10n.photosAdd,
         leading: const Icon(Icons.add, size: 24, color: BrandGold.onGold),
@@ -174,6 +167,23 @@ class PhotosScreen extends StatelessWidget {
       onBack: onBack,
       action: SizedBox(width: double.infinity, child: primary),
       children: [
+        // CR-075: "Photos: X/6", the SERVER's count against its minimum.
+        if (onboarding && requirements != null) ...[
+          Semantics(
+            liveRegion: true,
+            child: TwinninText.label(
+              l10n.requirementsPhotos(
+                requirements!.photosCounted,
+                requirements!.minPhotos,
+              ),
+            ),
+          ),
+          const SizedBox(height: Space.s2),
+          TwinninText.caption(
+            l10n.requirementsPhotosStep(requirements!.minPhotos),
+          ),
+          const SizedBox(height: Space.s6),
+        ],
         if (failure != null) ...[
           TwinninText.body(failure!),
           const SizedBox(height: Space.s6),
@@ -187,13 +197,7 @@ class PhotosScreen extends StatelessWidget {
           const SizedBox(height: Space.s6),
         ],
 
-        if (held != null)
-          HeldPhotoNote(
-            bytes: held,
-            onChooseAnother: busy ? null : onChooseAnother,
-            onUse: busy ? null : onUseHeld,
-          )
-        else if (featuredLive != null || featuredRejected != null)
+        if (featuredLive != null || featuredRejected != null)
           _Featured(
             photo: featuredLive,
             notApproved: featuredRejected,
@@ -226,9 +230,7 @@ class PhotosScreen extends StatelessWidget {
         ],
 
         // ADDING NEVER DEPENDS ON FINDING AN EMPTY TILE: the visible control stays beneath the grid.
-        if (adding &&
-            (photos.isNotEmpty || notApproved.isNotEmpty) &&
-            held == null) ...[
+        if (adding && (photos.isNotEmpty || notApproved.isNotEmpty)) ...[
           const SizedBox(height: Space.s5),
           Pill(
             label: l10n.photosAdd,
@@ -237,8 +239,7 @@ class PhotosScreen extends StatelessWidget {
           ),
         ],
 
-        // MY PHOTOS ONLY (editing from You). In onboarding the review is not an interruption (owner, 2026-12-04);
-        // the intro above already says, truthfully, that someone checks every photo before anyone else sees it.
+        // MY PHOTOS ONLY (editing from You). In onboarding the review is not an interruption (owner, 2026-12-04).
         if (!onboarding && waiting > 0) ...[
           const SizedBox(height: Space.s6),
           TwinninText.caption(l10n.photosWaitingCount(waiting)),
@@ -691,80 +692,6 @@ class _EmptyTile extends StatelessWidget {
         onTap: onAdd,
         child: frame,
       ),
-    );
-  }
-}
-
-/// CR-068 — the neutral note about a photo the on-device check advised about. NEVER a failure treatment (rules 24, 36
-/// in spirit): no red, no warning glyph, no shake — the check can be wrong, and the person decides. The photo is shown so
-/// they know which one is meant; it has not been uploaded.
-class HeldPhotoNote extends StatelessWidget {
-  const HeldPhotoNote({
-    required this.bytes,
-    required this.onChooseAnother,
-    required this.onUse,
-    super.key,
-  });
-
-  final List<int> bytes;
-  final VoidCallback? onChooseAnother;
-  final VoidCallback? onUse;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = L10n.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Semantics(
-              image: true,
-              label: l10n.photoCheckPreview,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(Radii.object),
-                child: SizedBox(
-                  width: 72,
-                  height: 96,
-                  child: Image.memory(
-                    Uint8List.fromList(bytes),
-                    fit: BoxFit.cover,
-                    excludeFromSemantics: true,
-                    errorBuilder: (context, _, _) => const SizedBox.shrink(),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(width: Space.s4),
-            Expanded(
-              child: Semantics(
-                liveRegion: true,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    TwinninText.body(l10n.photoCheckTitle),
-                    const SizedBox(height: Space.s2),
-                    TwinninText.caption(l10n.photoCheckBody),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: Space.s5),
-        Pill(
-          label: l10n.photoCheckChooseAnother,
-          emphasis: PillEmphasis.outlined,
-          onPressed: onChooseAnother,
-        ),
-        const SizedBox(height: Space.s3),
-        Pill(
-          label: l10n.photoCheckUseAnyway,
-          emphasis: PillEmphasis.quiet,
-          onPressed: onUse,
-        ),
-      ],
     );
   }
 }

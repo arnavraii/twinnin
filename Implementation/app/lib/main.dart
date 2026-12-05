@@ -6,7 +6,7 @@
 /// visual-fidelity checkpoint as directed.
 library;
 
-import 'domain/tflite_photo_screening.dart';
+import 'domain/entitlements.dart';
 import 'domain/in_call.dart';
 import 'dart:async';
 
@@ -173,11 +173,10 @@ class _TwinninAppState extends State<TwinninApp> {
   /// build, and an empty flow would be worse than the tabs.
   late final ProfileController? _profile = switch (_api) {
     null => null,
-    // CR-068: PhotoGuard runs on the device, advisory only (lib/domain/photo_screening.dart).
+    // CR-073: no on-device photo screening; moderation is the server's.
     final api => ProfileController(
       client: ProfileClient(api.transport),
-      screening: TflitePhotoScreening(),
-      // Secret Spark (0127): the same picker and the same advisory on-device check.
+      // Secret Spark (0127): the same picker.
       secretSpark: api.secretSpark,
     ),
   };
@@ -403,6 +402,10 @@ class _TwinninAppState extends State<TwinninApp> {
     gameNow: _gameNow,
     reactions: _reactions,
     callGames: _callGames,
+    entitlements: switch (_api) {
+      null => null,
+      final api => HttpEntitlementsClient(api.transport),
+    },
     photosOf: switch (_api) {
       null => null,
       final api => (userId) => ProfileClient(

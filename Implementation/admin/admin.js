@@ -652,7 +652,9 @@
       // 0127: a PRIVATE Secret Spark is reviewed by the same rule, and says so — it is never a public profile photo.
       fig.append(el("figcaption", ph.kind === "secret_spark"
         ? `${name} · ${t("photosSecretSpark")} · ${fmtDate(ph.uploaded_at)}`
-        : `${name} · ${t("photosSlot")} ${(ph.position ?? 0) + 1} · ${fmtDate(ph.uploaded_at)}`));
+        : `${name} · ${t("photosSlot")} ${(ph.position ?? 0) + 1} · ${fmtDate(ph.uploaded_at)}` +
+          // 0129 (CR-070): published automatically, then reported — it is visible now; Reject takes it down.
+          (ph.rereview ? ` · ${t("photosRereview")}` : "")));
       li.append(fig);
       const approve = el("button", t("photosApprove"), "primary");
       approve.type = "button";

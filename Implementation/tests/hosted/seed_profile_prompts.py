@@ -6,12 +6,12 @@ address or a 555-01xx number). A real account is never written. Answers are writ
 `app.set_profile_prompts`, the same writer the app uses, so every rule (three at most, active questions, 1-150
 characters) applies to the seed too.
 
-Each account gets 2 or 3 answers, chosen deterministically from the account id so a re-run gives the same result.
-Accounts that already have answers are left alone unless --replace is given. The answer texts below are invented,
+Each account gets exactly 3 answers (owner, 2026-12-05: minimum 3), chosen deterministically from the account id so a re-run gives the same result.
+Accounts that already have 3 answers are left alone unless --replace is given. The answer texts below are invented,
 generic and describe nobody.
 
     set -a; . ./.env; set +a
-    python -I tests/hosted/seed_profile_prompts.py            # only test accounts with no answers yet
+    python -I tests/hosted/seed_profile_prompts.py            # only test accounts with fewer than 3 answers
     python -I tests/hosted/seed_profile_prompts.py --replace  # every test account
 """
 
@@ -88,33 +88,30 @@ def main():
     pool = json.dumps(ANSWERS).replace("'", "''")
     out = sql(f"""
       do $$
-      declare r record; pool jsonb := '{pool}'::jsonb; codes text[]; n int; picked jsonb; h bigint; i int; c text;
+      declare r record; pool jsonb := '{pool}'::jsonb; codes text[]; picked jsonb; h bigint;
       begin
         select array_agg(code order by position) into codes from app.profile_prompt_questions where active;
         for r in
           select u.id from app.users u join app.profiles p on p.user_id = u.id
            where app.is_synthetic_account(u.id)
-             and ({'true' if replace else 'not exists (select 1 from app.profile_prompt_answers a where a.user_id = u.id)'})
+             and ({'true' if replace else '(select count(*) from app.profile_prompt_answers a where a.user_id = u.id) < 3'})
         loop
+          -- THREE distinct questions (owner, 2026-12-05: minimum 3), chosen deterministically from the account id.
           h := abs(hashtext(r.id::text));
-          n := 2 + (h % 2)::int;
-          picked := '[]'::jsonb;
-          for i in 0 .. n - 1 loop
-            c := codes[1 + ((h / (7 ^ i)::bigint + i * 5) % array_length(codes, 1))::int];
-            if picked @> jsonb_build_array(jsonb_build_object('question', c)) then
-              c := codes[1 + ((h + i * 3 + 1) % array_length(codes, 1))::int];
-            end if;
-            if not exists (select 1 from jsonb_array_elements(picked) x where x ->> 'question' = c) then
-              picked := picked || jsonb_build_array(jsonb_build_object(
-                'question', c,
-                'answer', pool -> c ->> ((h / 3 + i) % jsonb_array_length(pool -> c))::int));
-            end if;
-          end loop;
+          select jsonb_agg(jsonb_build_object('question', q.code,
+                   'answer', pool -> q.code ->> ((h / 3) % jsonb_array_length(pool -> q.code))::int) order by q.k)
+            into picked
+            from (select code, hashtext(r.id::text || code) as k from unnest(codes) code
+                   order by hashtext(r.id::text || code) limit 3) q;
           perform app.set_profile_prompts(r.id, picked);
         end loop;
       end $$;
       select count(distinct a.user_id) as accounts, count(*) as answers,
-             count(*) filter (where not app.is_synthetic_account(a.user_id)) as real_accounts_touched
+             -- Rule 58: this used to count ANY real account holding answers, which fails as soon as a real person
+             -- answers in the app (the owner did, 2026-12-05). What the seed must prove is that IT wrote no real row:
+             -- rows changed in this transaction.
+             count(*) filter (where not app.is_synthetic_account(a.user_id)
+                                and a.updated_at >= transaction_timestamp()) as real_accounts_touched
         from app.profile_prompt_answers a;
     """)
     print(json.dumps(out))

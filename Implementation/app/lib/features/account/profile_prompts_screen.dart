@@ -28,8 +28,13 @@ class ProfilePromptsScreen extends StatefulWidget {
     required this.onBack,
     this.busy = false,
     this.stale = false,
+    this.minimum,
     super.key,
   });
+
+  /// CR-075: the server's minimum number of answers. Below it, the screen explains that a replacement is needed to
+  /// stay in Discover. Null where the server did not say.
+  final int? minimum;
 
   final PromptBoard board;
 
@@ -155,9 +160,7 @@ class _ProfilePromptsScreenState extends State<ProfilePromptsScreen> {
     );
   }
 
-  Future<void> _add() async {
-    final code = await _pick();
-    if (code == null || !mounted) return;
+  void _addCode(String code) {
     final slot = _Slot(code, '');
     setState(() {
       _slots.add(slot);
@@ -202,12 +205,27 @@ class _ProfilePromptsScreenState extends State<ProfilePromptsScreen> {
     final saved = _saved;
     return BrandStepScreen(
       title: l10n.promptsTitle,
+      goldWords: 2,
       intro: l10n.promptsIntro,
       onBack: widget.onBack,
+      // CHEMISTRY THEATRE (2026-12-05): give people something worth asking about — faint quotation marks.
+      scene: TheatreScene.quotes,
       action: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (widget.minimum != null && _slots.length < widget.minimum!) ...[
+            Semantics(
+              liveRegion: true,
+              child: BrandText(
+                l10n.promptsRequired(widget.minimum!),
+                TypeScale.body,
+                BrandGold.textPrimary,
+                align: TextAlign.center,
+              ),
+            ),
+            const SizedBox(height: Space.s3),
+          ],
           if (saved != null) ...[
             Semantics(
               liveRegion: true,
@@ -246,13 +264,27 @@ class _ProfilePromptsScreenState extends State<ProfilePromptsScreen> {
           ),
           const SizedBox(height: Space.s4),
         ],
-        if (canAdd)
-          BrandButton(
-            label: l10n.promptsChoose,
-            kind: BrandButtonKind.outline,
-            leading: const Icon(Icons.add, size: 22, color: BrandGold.light),
-            onPressed: widget.busy ? null : _add,
+        // ALL the approved prompts as editorial tiles (spec page 9), in the approved wording exactly. A chosen one
+        // carries a gold edge and its place in the story; tapping an unchosen one adds it while there is room.
+        const SizedBox(height: Space.s2),
+        for (final q in widget.board.questions) ...[
+          _PromptTile(
+            text: q.text,
+            order: _slots.indexWhere((s) => s.question == q.code),
+            onTap: widget.busy
+                ? null
+                : () {
+                    final at = _slots.indexWhere((s) => s.question == q.code);
+                    if (at >= 0) {
+                      _slots[at].focus.requestFocus();
+                    } else if (canAdd) {
+                      _addCode(q.code);
+                    }
+                  },
+            enabled: canAdd || _slots.any((s) => s.question == q.code),
           ),
+          const SizedBox(height: Space.s2),
+        ],
       ],
     );
   }
@@ -431,4 +463,62 @@ class _Move extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// One approved prompt as an editorial tile: the question in the serif, a gold edge and its story number when chosen.
+class _PromptTile extends StatelessWidget {
+  const _PromptTile({required this.text, required this.order, required this.onTap, required this.enabled});
+
+  final String text;
+
+  /// Its place in the story (0-based), or -1 when not chosen.
+  final int order;
+  final VoidCallback? onTap;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) {
+    final chosen = order >= 0;
+    return Semantics(
+      button: true,
+      selected: chosen,
+      enabled: enabled && onTap != null,
+      child: BrandTap(
+        radius: BorderRadius.circular(18),
+        onTap: enabled ? onTap : null,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 56),
+          padding: const EdgeInsets.symmetric(horizontal: Space.s4, vertical: Space.s3),
+          decoration: BoxDecoration(
+            color: chosen ? BrandGold.charcoalHigh : BrandGold.charcoal,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: chosen ? BrandGold.mid : BrandGold.cardEdge, width: chosen ? 1.4 : 1),
+          ),
+          child: Row(
+            children: [
+              ExcludeSemantics(
+                child: chosen
+                    ? Container(
+                        width: 26,
+                        height: 26,
+                        alignment: Alignment.center,
+                        decoration: const BoxDecoration(shape: BoxShape.circle, gradient: BrandGold.buttonGradient),
+                        child: BrandText('${order + 1}', TypeScale.label, BrandGold.onGold),
+                      )
+                    : const Icon(Icons.format_quote, size: 22, color: BrandGold.textMuted),
+              ),
+              const SizedBox(width: Space.s3),
+              Expanded(
+                child: BrandText(
+                  text,
+                  TypeScale.bodyL,
+                  enabled ? BrandGold.textPrimary : BrandGold.textMuted,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }

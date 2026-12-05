@@ -13,6 +13,11 @@ Through the gateway as the synthetic Alice (owner) and Bob (another person), wit
     python -I tests/hosted/photo_order_e2e.py
 """
 
+# Rule 58 (2026-12-05, CR-070): DEV now publishes a synthetic account's CLEAR upload on confirmation. This suite tests
+# the HUMAN-REVIEW path, so its uploads ask for review (`hold_for_review`), exactly as a PhotoGuard-flagged photo does.
+# What it asserts is unchanged. Publication itself is covered by photo_publication_e2e.py.
+
+
 import os
 import sys
 
@@ -37,7 +42,7 @@ def main():
     for shade in (40, 90, 140):
         status, slot = alice("media-slot", {"content_type": "image/png", "byte_size": len(h.png(shade))})
         h.http("PUT", slot["upload_url"], {"content-type": "image/png"}, raw=h.png(shade))
-        alice("media-confirm", {"media_id": slot["media_id"]})
+        alice("media-confirm", {"media_id": slot["media_id"], "hold_for_review": True})
         ids.append(slot["media_id"])
     a, b, c = ids
     sql(f"select app.review_media('{a}'::uuid, true, 'e2e-reviewer'), app.review_media('{c}'::uuid, true, 'e2e-reviewer')")

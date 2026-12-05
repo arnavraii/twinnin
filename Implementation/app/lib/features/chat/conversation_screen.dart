@@ -25,6 +25,8 @@ library;
 
 import 'package:flutter/widgets.dart';
 
+import '../../design/components/theatre_backdrop.dart';
+
 import '../../app/chat_controller.dart';
 import '../../design/components/back.dart';
 import '../../design/components/pill.dart';
@@ -105,12 +107,25 @@ class _ConversationScreenState extends State<ConversationScreen> {
         child: switch (c.header) {
           AsyncLoading<ConversationHeader>() => const SizedBox.shrink(),
           AsyncError<ConversationHeader>() => _Failed(onRetry: c.open),
-          AsyncData<ConversationHeader>(:final value) => _Thread(
-            controller: c,
-            header: value,
-            scroll: _scroll,
-            onPlayAgain: widget.onPlayAgain,
-            l10n: l10n,
+          // CHEMISTRY THEATRE (2026-12-05, page 19): the story continues in conversation — extremely faint
+          // intertwined lines across the top only, never behind a message.
+          AsyncData<ConversationHeader>(:final value) => Stack(
+            children: [
+              const Positioned(
+                left: 0,
+                right: 0,
+                top: 0,
+                height: 140,
+                child: TheatreBackdrop(TheatreScene.intertwined),
+              ),
+              _Thread(
+                controller: c,
+                header: value,
+                scroll: _scroll,
+                onPlayAgain: widget.onPlayAgain,
+                l10n: l10n,
+              ),
+            ],
           ),
         },
       ),

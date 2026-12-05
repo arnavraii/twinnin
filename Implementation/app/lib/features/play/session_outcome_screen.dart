@@ -35,9 +35,9 @@ library;
 
 import 'package:flutter/widgets.dart';
 
+import '../../design/components/brand_gold.dart';
 import '../../design/components/brand_mark.dart';
 import '../../design/components/pill.dart';
-import '../../design/components/screen.dart';
 import '../../design/components/text.dart';
 import '../../design/surface.dart';
 import '../../design/theme.dart';
@@ -70,21 +70,30 @@ class SessionOutcomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return TwinninScreen(
-      // Class A Theatre. The session's last beat belongs to the stage it was
-      // played on, and a game surface stays dark regardless of system
-      // appearance (D-M2-38).
-      surfaceClass: SurfaceClass.theatre,
-      child: ContentColumn(
-        child: switch (outcome) {
-          null => _Decision(
-            counterpartyName: counterpartyName,
-            onDecide: onDecide,
-            busy: busy,
-          ),
-          KeepTalkingOutcome.mutual => _Mutual(onOpen: onOpenConnections),
-          KeepTalkingOutcome.closed => _Closed(onBack: onBackToPlay),
-        },
+    // Class A Theatre. The session's last beat belongs to the stage it was played on, and a game surface stays dark
+    // regardless of system appearance (D-M2-38). CHEMISTRY THEATRE (2026-12-05, page 17): the decision and the mutual
+    // outcome stand on the two ribbons meeting in gold; the closed ending on the quiet stage. The DECISION and every
+    // closed reality share ONE treatment, so nothing here can time or tell who declined (PL-30).
+    return SurfaceScope(
+      surface: Surface.resolve(
+        surfaceClass: SurfaceClass.theatre,
+        systemBrightness: Brightness.dark,
+      ),
+      child: BrandFrame(
+        scene: outcome == KeepTalkingOutcome.closed
+            ? TheatreScene.stage
+            : TheatreScene.meet,
+        child: ContentColumn(
+          child: switch (outcome) {
+            null => _Decision(
+              counterpartyName: counterpartyName,
+              onDecide: onDecide,
+              busy: busy,
+            ),
+            KeepTalkingOutcome.mutual => _Mutual(onOpen: onOpenConnections),
+            KeepTalkingOutcome.closed => _Closed(onBack: onBackToPlay),
+          },
+        ),
       ),
     );
   }

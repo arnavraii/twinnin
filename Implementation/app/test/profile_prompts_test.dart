@@ -36,6 +36,13 @@ Future<void> _pump(WidgetTester t, Widget child) async {
     ),
   );
   await t.pumpAndSettle();
+  // Rule 58, CR-076 (Chemistry Theatre, owner 2026-12-05): Discover now opens on a person's COVER; "Open Story"
+  // shows the story these tests read. The story itself is unchanged, so every assertion below stands as written.
+  final open = find.byKey(const ValueKey('discover-open-story'));
+  if (open.evaluate().isNotEmpty) {
+    await t.tap(open.first);
+    await t.pumpAndSettle();
+  }
 }
 
 class _Server implements ProfileClient {
@@ -60,6 +67,20 @@ class _Server implements ProfileClient {
     saved = [...answers];
     return Result.ok(answers.length);
   }
+
+  @override
+  // Rule 58, CR-075 (2026-12-05): a save now re-reads readiness, the server's count of answers toward the minimum.
+  @override
+  Future<Result<ProfileReadiness>> readiness() async => const Result.ok(
+    ProfileReadiness(
+      hasProfile: true,
+      interestCount: 3,
+      approvedMedia: 0,
+      pendingMedia: 0,
+      hasLocation: true,
+      isComplete: false,
+    ),
+  );
 
   @override
   dynamic noSuchMethod(Invocation invocation) =>
@@ -89,22 +110,34 @@ void main() {
             onBack: () {},
           ),
         );
-        expect(find.text('Ask me about'), findsOneWidget);
-        expect(find.text('Sourdough'), findsOneWidget);
-
-        await t.tap(find.text('Choose a question'));
-        await t.pumpAndSettle();
-        // The sheet lists the other questions only.
+        // Rule 58, CR-076 (Chemistry Theatre, 2026-12-05): "Choose your moments." shows EVERY approved prompt as a
+        // tile (a chosen one carries its story number) instead of a "Choose a question" sheet; the save is "Add to my
+        // story". What this test protects is unchanged: the existing answer shows, a chosen prompt is never added
+        // twice, and the whole set is sent, trimmed.
         expect(
           find.text('Ask me about'),
-          findsOneWidget,
-          reason: 'only the card, not the sheet',
+          findsNWidgets(2),
+          reason: 'its answer card and its chosen tile',
         );
+        expect(find.text('Sourdough'), findsOneWidget);
+        expect(
+          find.text('1'),
+          findsOneWidget,
+          reason: 'the chosen tile carries its place in the story',
+        );
+        await t.tap(find.text('Ask me about').last);
+        await t.pumpAndSettle();
+        expect(
+          find.byType(EditableText),
+          findsOneWidget,
+          reason: 'a chosen prompt is never added twice',
+        );
+
         await t.tap(find.text("A game I'd beat you at"));
         await t.pumpAndSettle();
         await t.enterText(find.byType(EditableText).last, '  Cribbage  ');
         await t.pumpAndSettle();
-        await t.tap(find.text('Save'));
+        await t.tap(find.text('Add to my story'));
         await t.pumpAndSettle();
         expect(sent?.map((a) => a.question), ['ask_me_about', 'beat_you_at']);
         expect(sent?.last.answer, 'Cribbage');
@@ -134,19 +167,66 @@ void main() {
           onBack: () {},
         ),
       );
-      await t.tap(find.text('Choose a question'));
-      await t.pumpAndSettle();
+      // Rule 58, CR-076: prompts are chosen from tiles, and the save is "Add to my story" (see above).
       await t.tap(find.text('My ideal Sunday looks like'));
       await t.pumpAndSettle();
-      await t.tap(find.text('Save'), warnIfMissed: false);
+      await t.tap(find.text('Add to my story'), warnIfMissed: false);
       await t.pumpAndSettle();
       expect(saves, 0, reason: 'an empty answer cannot be saved');
+      final fourth = _questions
+          .map((q) => q.text)
+          .firstWhere((q) => q == "A game I'd beat you at");
+      await t.tap(find.text(fourth), warnIfMissed: false);
+      await t.pumpAndSettle();
       expect(
-        find.text('Choose a question'),
-        findsNothing,
+        find.byType(EditableText),
+        findsNWidgets(3),
         reason: 'three is the most',
       );
     });
+
+    testWidgets(
+      'CR-075: below the minimum the editor explains a replacement is needed; at it, nothing is said',
+      (t) async {
+        await _pump(
+          t,
+          ProfilePromptsScreen(
+            board: const PromptBoard(
+              maximum: 3,
+              questions: _questions,
+              answers: [PromptAnswer(question: 'ask_me_about', answer: 'a')],
+            ),
+            minimum: 3,
+            onSave: (_) async => true,
+            onBack: () {},
+          ),
+        );
+        const line =
+            'Your profile needs 3 answers. Choose a replacement to stay in Discover.';
+        expect(find.text(line), findsOneWidget);
+        await _pump(
+          t,
+          ProfilePromptsScreen(
+            board: const PromptBoard(
+              maximum: 3,
+              questions: _questions,
+              answers: [
+                PromptAnswer(question: 'ask_me_about', answer: 'a'),
+                PromptAnswer(question: 'small_joy', answer: 'b'),
+                PromptAnswer(question: 'ideal_sunday', answer: 'c'),
+              ],
+            ),
+            key: const ValueKey(
+              'three answers',
+            ), // a fresh editor, not the one above
+            minimum: 3,
+            onSave: (_) async => true,
+            onBack: () {},
+          ),
+        );
+        expect(find.text(line), findsNothing, reason: 'positive control');
+      },
+    );
 
     testWidgets('a refused save is said', (t) async {
       await _pump(
@@ -161,7 +241,8 @@ void main() {
           onBack: () {},
         ),
       );
-      await t.tap(find.text('Save'));
+      // Rule 58, CR-076: the save is now "Add to my story".
+      await t.tap(find.text('Add to my story'));
       await t.pumpAndSettle();
       expect(find.textContaining("couldn't save"), findsOneWidget);
     });
@@ -208,6 +289,10 @@ void main() {
     await t.ensureVisible(like.last);
     await t.pumpAndSettle();
     await t.tap(like.last);
+    // Rule 58, CR-076: a Spark is confirmed on the "Send a Spark?" sheet; only "Send Spark" sends the same Like.
+    await t.pumpAndSettle();
+    await t.tap(find.text('Send Spark'));
+    await t.pumpAndSettle();
     expect(chose, [DiscoveryDecision.like]);
   });
 

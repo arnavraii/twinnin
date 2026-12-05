@@ -48,6 +48,7 @@ export const RESTRICTION_TARGETS: Readonly<Record<string, string | null>> = {
   "profile-upsert": "profile.edit",
   "interests-set": "profile.edit",
   "profile-prompts-set": "profile.edit",
+  "profile-onboarding-complete": "profile.edit",
   "preferences-update": "profile.edit",
   "location-update": "profile.edit",
   "media-slot": "profile.edit",

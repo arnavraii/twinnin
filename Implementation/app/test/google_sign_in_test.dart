@@ -331,4 +331,106 @@ void main() {
     expect(calls, contains('ping'));
     expect(calls, isNot(contains('takePending')));
   });
+
+  // Regression (owner's emulator, 2026-12-05): a Google session was built from /auth/v1/user, which carries no refresh
+  // token and no expiry — so an hour after sign-in every call was a 401 that was never renewed (calls-incoming, every
+  // poll). The grant is in the callback fragment and must be kept.
+  group('the session a Google sign-in leaves behind', () {
+    const callback =
+        'ca.twinnin.twinnin://auth-callback#access_token=TOK&expires_in=3600&expires_at=1999999999'
+        '&refresh_token=GRANT&token_type=bearer&provider_token=GOOGLE';
+
+    ApiTransport transport(List<String> paths, {DateTime Function()? now}) =>
+        ApiTransport(
+          config: _config,
+          now: now,
+          httpClient: MockClient((request) async {
+            paths.add(request.url.path);
+            switch (request.url.path) {
+              case '/auth/v1/user':
+                return http.Response(jsonEncode({'id': 'user-1'}), 200);
+              case '/auth/v1/token':
+                return http.Response(
+                  jsonEncode({
+                    'access_token': 'TOK2',
+                    'refresh_token': 'GRANT2',
+                    'expires_in': 3600,
+                  }),
+                  200,
+                );
+              case '/functions/v1/jurisdiction-resolve':
+                return http.Response(
+                  jsonEncode({
+                    'registration_available': true,
+                    'resolution': 'signed.result',
+                  }),
+                  200,
+                );
+              default:
+                return http.Response(
+                  jsonEncode({
+                    'age_eligibility': {'state': 'unknown'},
+                    'call': null,
+                  }),
+                  200,
+                );
+            }
+          }),
+        );
+
+    test('keeps the refresh grant and the expiry from the callback', () async {
+      final t = transport([]);
+      final client = HttpDomainClient(t, oauth: _StubChannel(callback));
+      expect(await client.signInWithGoogle(), isA<Ok<dynamic>>());
+      final session = t.session!;
+      expect(session.accessToken, 'TOK');
+      expect(session.canRefresh, isTrue, reason: 'the grant must survive');
+      expect(session.refreshToken, 'GRANT');
+      expect(
+        session.expiresAt,
+        DateTime.fromMillisecondsSinceEpoch(1999999999 * 1000, isUtc: true),
+      );
+      expect(
+        session.toStored(),
+        isNotNull,
+        reason: 'a refreshable session is kept across a restart',
+      );
+    });
+
+    test(
+      'an hour later, the next call RENEWS instead of looping on 401',
+      () async {
+        var clock = DateTime.utc(
+          2033,
+          5,
+          18,
+        ); // before expires_at (2033-05-18T03:33:19Z)
+        final paths = <String>[];
+        final t = transport(paths, now: () => clock);
+        final client = HttpDomainClient(t, oauth: _StubChannel(callback));
+        await client.signInWithGoogle();
+        clock = clock.add(const Duration(hours: 4)); // past expiry
+        paths.clear();
+        final r = await t.callFunction('calls-incoming', body: const {});
+        expect(r, isA<Ok<dynamic>>());
+        expect(paths, ['/auth/v1/token', '/functions/v1/calls-incoming']);
+        expect(t.session!.accessToken, 'TOK2');
+      },
+    );
+
+    test(
+      'NEGATIVE: a callback without a grant leaves an unrefreshable session, as before',
+      () async {
+        final t = transport([]);
+        final client = HttpDomainClient(
+          t,
+          oauth: _StubChannel(
+            'ca.twinnin.twinnin://auth-callback#access_token=TOK',
+          ),
+        );
+        await client.signInWithGoogle();
+        expect(t.session!.canRefresh, isFalse);
+      },
+    );
+  });
 }

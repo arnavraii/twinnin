@@ -256,7 +256,8 @@ void main() {
         );
 
         await t.tap(find.text('Non-binary'));
-        await t.pumpAndSettle(); // the page scrolls the reopened list into view (see the note above)
+        await t
+            .pumpAndSettle(); // the page scrolls the reopened list into view (see the note above)
         expect(find.text('Agender'), findsOneWidget, reason: 'reopened');
         await t.tap(find.text('Non-binary').first);
         await t.pumpAndSettle();
@@ -358,13 +359,19 @@ void main() {
         await t.tap(find.text('Interest $i'));
         await t.pump();
       }
-      expect(find.text('10 interests selected'), findsOneWidget); // wording: see the rule 58 note above
+      expect(
+        find.text('10 interests selected'),
+        findsOneWidget,
+      ); // wording: see the rule 58 note above
 
       // The eleventh does nothing — and crucially does not replace one of the
       // ten the person already chose.
       await t.tap(find.text('Interest 10'));
       await t.pump();
-      expect(find.text('10 interests selected'), findsOneWidget); // wording: see the rule 58 note above
+      expect(
+        find.text('10 interests selected'),
+        findsOneWidget,
+      ); // wording: see the rule 58 note above
     });
 
     testWidgets('an untranslated label is MARKED when the app is in French', (

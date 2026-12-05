@@ -13,6 +13,7 @@ import 'escalation_offer.dart';
 import 'guess_me/guess_me_stage.dart';
 import 'play_controller.dart';
 import 'red_green_flag/red_green_flag_stage.dart';
+import 'stage/game_stage.dart' show DuoStage;
 import 'stage/reactions.dart';
 import 'who_is_more_likely/who_is_more_likely_stage.dart';
 import 'would_you_rather/would_you_rather_stage.dart';
@@ -133,13 +134,15 @@ class SessionStage extends StatelessWidget {
       // PL-22: the reaction strip, for the stage to show after the reveal. Absent in a build with no server.
       final reactions = AccountScope.maybeOf(context)?.reactions;
       final session = c.sessionId;
-      if (reactions == null || session == null) return stage;
+      // CHEMISTRY THEATRE: the duo stage — who is playing, names only.
+      final duo = DuoStage(youLabel: L10n.of(context).duoYou, themName: c.counterpartyName, child: stage);
+      if (reactions == null || session == null) return duo;
       return StageReactions(
         client: reactions,
         sessionId: session,
         roundIndex: c.prompt!.roundIndex,
         counterpartyName: c.counterpartyName,
-        child: stage,
+        child: duo,
       );
     }
 

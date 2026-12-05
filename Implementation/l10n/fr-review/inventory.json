@@ -19,69 +19,6 @@
    "status": "reviewed"
   },
   {
-   "id": "app:welcomeHeadline",
-   "surface": "app",
-   "context": "ON-02. Leads with the mechanic, not the mood. The line break is intentional composition.",
-   "en": "Play a game.\nSee what happens.",
-   "fr": "Jouez à deux.\nVoyez où ça vous mène.",
-   "flags": [],
-   "status": "reviewed"
-  },
-  {
-   "id": "app:welcomeFeatureGames",
-   "surface": "app",
-   "context": "Names the differentiator. NEVER state the catalogue size here or anywhere in consumer copy (rule 34) — the number changes and the copy would be wrong in three locales at once.",
-   "en": "Games built for two",
-   "fr": "Des jeux conçus pour deux",
-   "flags": [],
-   "status": "reviewed"
-  },
-  {
-   "id": "app:welcomeFeatureGamesDetail",
-   "surface": "app",
-   "context": "",
-   "en": "You find out about each other by playing, not by filling in a form.",
-   "fr": "Vous apprenez à vous connaître en jouant, pas en remplissant un formulaire.",
-   "flags": [],
-   "status": "reviewed"
-  },
-  {
-   "id": "app:welcomeFeatureConsent",
-   "surface": "app",
-   "context": "The consent posture. One of the two things that make this product not-Tinder, stated before asking for anything.",
-   "en": "Nothing escalates without both of you",
-   "fr": "Rien ne s'intensifie sans vous deux",
-   "flags": [],
-   "status": "reviewed"
-  },
-  {
-   "id": "app:welcomeFeatureConsentDetail",
-   "surface": "app",
-   "context": "",
-   "en": "Every step up in intensity is a decision you both make.",
-   "fr": "Chaque passage à un niveau supérieur est une décision que vous prenez ensemble.",
-   "flags": [],
-   "status": "reviewed"
-  },
-  {
-   "id": "app:welcomeAdultsOnly",
-   "surface": "app",
-   "context": "",
-   "en": "18+ only.",
-   "fr": "Réservé aux 18 ans et plus.",
-   "flags": [],
-   "status": "reviewed"
-  },
-  {
-   "id": "app:welcomeContinue",
-   "surface": "app",
-   "context": "",
-   "en": "Get started",
-   "fr": "Commencer",
-   "flags": [],
-   "status": "reviewed"
-  },
-  {
    "id": "app:welcomeSignIn",
    "surface": "app",
    "context": "",
@@ -1049,11 +986,11 @@
   {
    "id": "app:photosWhy",
    "surface": "app",
-   "context": "The review gate, said before a photo is uploaded rather than discovered afterwards. Deliberately NOT called verification: there is no Photo Verified in MVP (CR-027 decision C, rule 64), and the word would imply a concept that does not exist.",
-   "en": "Someone checks every photo before anyone else sees it. Usually quick.",
-   "fr": "Quelqu'un vérifie chaque photo avant que d'autres personnes puissent la voir. C'est habituellement rapide.",
+   "context": "Photo rules, said before upload (CR-071, 2026-12-05). TRUE IN EVERY ENVIRONMENT: it never says whether a person checks before a photo is visible (DEV publishes on upload; elsewhere a person still checks). Deliberately NOT called verification (rule 64).",
+   "en": "Keep it you: no nudity and no one else's photos. Photos that break the rules are taken down.",
+   "fr": "Restez vous-même : aucune nudité et aucune photo d'une autre personne. Les photos qui enfreignent les règles sont retirées.",
    "flags": [],
-   "status": "reviewed"
+   "status": "stale"
   },
   {
    "id": "app:photosEmpty",
@@ -1153,6 +1090,753 @@
    "fr": "Photo {position}. {status}.",
    "flags": [],
    "status": "reviewed"
+  },
+  {
+   "id": "app:photosOnlyYou",
+   "surface": "app",
+   "context": "PB, under a photo waiting for review (owner copy, 2026-12-04). A FACT about who can see it: own photos are served to their owner only until a human approves them (app.servable_media).",
+   "en": "Only you can see this photo until it's approved.",
+   "fr": "Personne d'autre que vous ne peut voir cette photo avant son approbation.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:photosReplace",
+   "surface": "app",
+   "context": "PB, replaces a photo that is waiting for review or was not approved (owner copy, 2026-12-04). The original stays until the new photo has uploaded; the new one is reviewed on its own.",
+   "en": "Replace Photo",
+   "fr": "Remplacer la photo",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:photosAdded",
+   "surface": "app",
+   "context": "PB onboarding, under a photo just uploaded (owner, 2026-12-04: remove review friction). A fact about the upload only — it must never imply the photo is visible to others; review status lives in My Photos.",
+   "en": "Photo added",
+   "fr": "Photo ajoutée",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:myPhotosTitle",
+   "surface": "app",
+   "context": "AC-03 My Photos title (owner, 2026-12-04). Two-tone: the last word is gold.",
+   "en": "Your Scenes",
+   "fr": "Vos scènes",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:myPhotosCount",
+   "surface": "app",
+   "context": "How many of the allowed photos are used. Both numbers come from the screen; the maximum is the server's limit, never a claim about the catalogue.",
+   "en": "{count} of {max}",
+   "fr": "{count} sur {max}",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:myPhotosMain",
+   "surface": "app",
+   "context": "The label on the first photo: the one people see first once it is approved.",
+   "en": "Opening scene",
+   "fr": "Scène d’ouverture",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:myPhotosChipPending",
+   "surface": "app",
+   "context": "Small indicator on a photo waiting for review (owner, 2026-12-04: small indicators, no large message). Never red.",
+   "en": "Pending review",
+   "fr": "En attente",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:myPhotosChipRejected",
+   "surface": "app",
+   "context": "Small indicator on a photo a reviewer did not approve. Never red.",
+   "en": "Not approved",
+   "fr": "Non approuvée",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:myPhotosHint",
+   "surface": "app",
+   "context": "Under the grid. The drag has a non-gesture equivalent in each photo's sheet (Move earlier / later, Make main photo).",
+   "en": "Hold and drag to reorder. Your opening scene is the first one people see.",
+   "fr": "Maintenez et glissez pour réordonner. Votre scène d’ouverture est la première que les gens voient.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:myPhotosMakeMain",
+   "surface": "app",
+   "context": "Photo sheet action. Order is never approval: a waiting photo becomes the main photo for others only once approved.",
+   "en": "Set as opening scene",
+   "fr": "Définir comme scène d’ouverture",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:myPhotosMoveEarlier",
+   "surface": "app",
+   "context": "Photo sheet action: one place earlier (the non-gesture equivalent of dragging).",
+   "en": "Move earlier",
+   "fr": "Déplacer avant",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:myPhotosMoveLater",
+   "surface": "app",
+   "context": "Photo sheet action: one place later.",
+   "en": "Move later",
+   "fr": "Déplacer après",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:myPhotosMainPendingNote",
+   "surface": "app",
+   "context": "Photo sheet, a WAITING photo in first place. True by construction: others are served approved photos only, in order.",
+   "en": "It becomes your main photo for others once it's approved. Until then, they see your first approved photo.",
+   "fr": "Elle deviendra votre photo principale pour les autres une fois approuvée. D'ici là, ils voient votre première photo approuvée.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:myPhotosOrderFailed",
+   "surface": "app",
+   "context": "After a reorder the server refused; the real order was read back.",
+   "en": "We couldn't save the new order. Your photos are shown as they are.",
+   "fr": "Nous n'avons pas pu enregistrer le nouvel ordre. Vos photos sont affichées telles qu'elles sont.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:myPhotosOpen",
+   "surface": "app",
+   "context": "Accessibility hint on a photo tile: opens its sheet with details and actions.",
+   "en": "Open photo {position}",
+   "fr": "Ouvrir la photo {position}",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:youPromptsRow",
+   "surface": "app",
+   "context": "You tab row: opens the profile prompts editor (owner, 2026-12-04).",
+   "en": "Profile prompts",
+   "fr": "Questions du profil",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:youPromptsDetail",
+   "surface": "app",
+   "context": "You tab row detail.",
+   "en": "Answer up to three questions",
+   "fr": "Répondez à jusqu'à trois questions",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:promptsTitle",
+   "surface": "app",
+   "context": "Profile prompts editor title. Two-tone: the last word is gold.",
+   "en": "Choose your moments.",
+   "fr": "Choisissez vos moments.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:promptsIntro",
+   "surface": "app",
+   "context": "Profile prompts editor intro. True: answers are shown in the Discover profile story.",
+   "en": "Pick up to three questions. Your answers appear on your profile.",
+   "fr": "Choisissez jusqu'à trois questions. Vos réponses apparaissent sur votre profil.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:promptsChoose",
+   "surface": "app",
+   "context": "An empty prompt slot / the question picker title.",
+   "en": "Choose a question",
+   "fr": "Choisir une question",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:promptsAnswerHint",
+   "surface": "app",
+   "context": "Hint in the answer field.",
+   "en": "Your answer",
+   "fr": "Votre réponse",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:promptsChange",
+   "surface": "app",
+   "context": "Action on a filled slot: pick a different question (the answer text is kept).",
+   "en": "Change question",
+   "fr": "Changer de question",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:promptsRemove",
+   "surface": "app",
+   "context": "Action on a filled slot: removes this prompt.",
+   "en": "Remove",
+   "fr": "Retirer",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:promptsSave",
+   "surface": "app",
+   "context": "Saves the prompts.",
+   "en": "Add to my story",
+   "fr": "Ajouter à mon histoire",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:promptsSaved",
+   "surface": "app",
+   "context": "After a successful save.",
+   "en": "Saved. Your answers are on your profile.",
+   "fr": "Enregistré. Vos réponses sont sur votre profil.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:promptsSaveFailed",
+   "surface": "app",
+   "context": "After a refused save.",
+   "en": "We couldn't save your prompts. Please try again.",
+   "fr": "Nous n'avons pas pu enregistrer vos questions. Veuillez réessayer.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:storyChapterFirst",
+   "surface": "app",
+   "context": "Chemistry Stories chapter marker (README §3.2).",
+   "en": "First Impression",
+   "fr": "Première impression",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:storyChapterBeyond",
+   "surface": "app",
+   "context": "Chapter marker.",
+   "en": "Beyond the Photo",
+   "fr": "Au-delà de la photo",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:storyChapterConnect",
+   "surface": "app",
+   "context": "Chapter marker.",
+   "en": "Let's Connect",
+   "fr": "Faisons connaissance",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:storyProgress",
+   "surface": "app",
+   "context": "Accessibility label of the thin gold progress line.",
+   "en": "Story progress",
+   "fr": "Progression du profil",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:sparkSend",
+   "surface": "app",
+   "context": "The Spark control on a photo or an answer: expresses interest through the EXISTING Like (never unlocks chat).",
+   "en": "Spark",
+   "fr": "Étincelle",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:sparkSendTo",
+   "surface": "app",
+   "context": "Accessibility label of a Spark control.",
+   "en": "Send {name} a Spark",
+   "fr": "Envoyer une étincelle à {name}",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:sparkPass",
+   "surface": "app",
+   "context": "Bottom bar: pass to the next profile.",
+   "en": "Pass",
+   "fr": "Passer",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:sparkInviteTitle",
+   "surface": "app",
+   "context": "The Chemistry Invitation at the end of the story. Never names a count of games (rule 34).",
+   "en": "Start with a game, {name}",
+   "fr": "Commencez par un jeu, {name}",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:sparkInviteBody",
+   "surface": "app",
+   "context": "Invitation body: the approved flow stated truthfully (mutual interest -> game -> private Keep Talking -> chat).",
+   "en": "Send a Spark with an invitation to play. If you both spark, you play a game built for two — chat opens only if you both choose to keep talking.",
+   "fr": "Envoyez une étincelle avec une invitation à jouer. Si l'étincelle est réciproque, vous jouez à un jeu pour deux — la conversation s'ouvre seulement si vous choisissez tous les deux de continuer.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:sparkInviteAction",
+   "surface": "app",
+   "context": "Invitation action: the existing invite-to-play decision (a like with play intent).",
+   "en": "Spark and invite to play",
+   "fr": "Étinceler et inviter à jouer",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:secretTeaserTitle",
+   "surface": "app",
+   "context": "Locked teaser in Discover: shows NO image and nothing derived from one.",
+   "en": "Secret Spark",
+   "fr": "Étincelle secrète",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:secretTeaserBody",
+   "surface": "app",
+   "context": "Teaser body: neutral, never coercive; sharing is the owner's choice after chat unlock.",
+   "en": "{name} keeps one photo private. They can choose to share it with you after you're both talking.",
+   "fr": "{name} garde une photo privée. Cette personne peut choisir de vous la montrer une fois que vous discutez tous les deux.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:storyPreviewPending",
+   "surface": "app",
+   "context": "Preview only: on a photo that others cannot see yet.",
+   "en": "Pending review — only you can see this",
+   "fr": "En attente de vérification — vous seul·e la voyez",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:storyPreviewTitle",
+   "surface": "app",
+   "context": "Preview screen label (the person's own story as others will see it once approved).",
+   "en": "Preview",
+   "fr": "Aperçu",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:storyTitle",
+   "surface": "app",
+   "context": "Build Your Story / Edit Story title. Two-tone: last word gold.",
+   "en": "Your story",
+   "fr": "Votre histoire",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:storyIntro",
+   "surface": "app",
+   "context": "Recommendation only; NO new mandatory minimum (README §2).",
+   "en": "Your photos and answers alternate on your profile. We suggest 4 photos and 3 answers — nothing here is required.",
+   "fr": "Vos photos et vos réponses alternent sur votre profil. Nous suggérons 4 photos et 3 réponses — rien n'est obligatoire.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:storyOrderTitle",
+   "surface": "app",
+   "context": "Editor section showing the canonical order.",
+   "en": "Story order",
+   "fr": "Ordre du profil",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:storyPhotoSlot",
+   "surface": "app",
+   "context": "A photo slot in the story order.",
+   "en": "Photo {n}",
+   "fr": "Photo {n}",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:storyQuestionSlot",
+   "surface": "app",
+   "context": "A question slot in the story order.",
+   "en": "Question {n}",
+   "fr": "Question {n}",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:storyEmptyPhotoSlot",
+   "surface": "app",
+   "context": "An empty photo slot (skipped on the profile).",
+   "en": "No photo here yet",
+   "fr": "Aucune photo ici pour l'instant",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:storyEmptyQuestionSlot",
+   "surface": "app",
+   "context": "An empty question slot (skipped on the profile).",
+   "en": "No answer here yet",
+   "fr": "Aucune réponse ici pour l'instant",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:storyEditPhotos",
+   "surface": "app",
+   "context": "Opens My Photos (add, replace, remove, reorder).",
+   "en": "Edit photos",
+   "fr": "Modifier les photos",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:storyEditAnswers",
+   "surface": "app",
+   "context": "Opens the answers editor (pick, write, reorder, remove).",
+   "en": "Edit answers",
+   "fr": "Modifier les réponses",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:storyPreview",
+   "surface": "app",
+   "context": "Opens the preview.",
+   "en": "Preview my story",
+   "fr": "Aperçu de mon histoire",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:storyEditRow",
+   "surface": "app",
+   "context": "You -> Edit Profile -> Edit Story (README §4.7).",
+   "en": "Edit story",
+   "fr": "Modifier l'histoire",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:storyEditRowDetail",
+   "surface": "app",
+   "context": "Detail of the Edit story row.",
+   "en": "Photos, answers and your Secret Spark",
+   "fr": "Photos, réponses et votre étincelle secrète",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:storyContinue",
+   "surface": "app",
+   "context": "Onboarding action from Build Your Story (optional step).",
+   "en": "Continue",
+   "fr": "Continuer",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:secretTitle",
+   "surface": "app",
+   "context": "Owner section title.",
+   "en": "Secret Spark",
+   "fr": "Étincelle secrète",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:secretIntro",
+   "surface": "app",
+   "context": "Owner explanation. Never promises screenshot-proof media.",
+   "en": "One optional private photo — flirty, never explicit. Nobody sees it unless you share it with a connection after you're both talking. You can stop sharing any time.",
+   "fr": "Une photo privée facultative — séduisante, jamais explicite. Personne ne la voit à moins que vous la partagiez avec une connexion une fois que vous discutez. Vous pouvez arrêter de la partager à tout moment.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:secretRules",
+   "surface": "app",
+   "context": "Owner: the non-explicit policy (CR-071, 2026-12-05). True in every environment: it does not say whether a person checks before it can be shared.",
+   "en": "The usual photo rules apply: no nudity or sexual content. A photo that breaks them is taken down.",
+   "fr": "Les règles habituelles s'appliquent : aucune nudité ni contenu sexuel. Une photo qui les enfreint est retirée.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:secretAdd",
+   "surface": "app",
+   "context": "Owner action.",
+   "en": "Add a Secret Spark",
+   "fr": "Ajouter une étincelle secrète",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:secretReplace",
+   "surface": "app",
+   "context": "Owner action. A replacement starts with no shares.",
+   "en": "Replace",
+   "fr": "Remplacer",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:secretRemove",
+   "surface": "app",
+   "context": "Owner action. Removes the image and every share.",
+   "en": "Remove",
+   "fr": "Retirer",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:secretStatePending",
+   "surface": "app",
+   "context": "Owner status.",
+   "en": "Waiting for review",
+   "fr": "En attente de vérification",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:secretStateApproved",
+   "surface": "app",
+   "context": "Owner status.",
+   "en": "Approved — ready to share",
+   "fr": "Approuvée — prête à partager",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:secretStateRejected",
+   "surface": "app",
+   "context": "Owner status; neutral, never red.",
+   "en": "Not approved. Replace or remove it.",
+   "fr": "Non approuvée. Remplacez-la ou retirez-la.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:secretSharedWith",
+   "surface": "app",
+   "context": "List heading of current shares.",
+   "en": "Shared with",
+   "fr": "Partagée avec",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:secretNotShared",
+   "surface": "app",
+   "context": "No current shares.",
+   "en": "Not shared with anyone.",
+   "fr": "Partagée avec personne.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:secretStopSharing",
+   "surface": "app",
+   "context": "Withdraws one share.",
+   "en": "Stop sharing",
+   "fr": "Arrêter de partager",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:secretShareTitle",
+   "surface": "app",
+   "context": "Heading over connections to share with.",
+   "en": "Share with a connection",
+   "fr": "Partager avec une connexion",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:secretShare",
+   "surface": "app",
+   "context": "Shares with one connection.",
+   "en": "Share",
+   "fr": "Partager",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:secretShareNeedsApproval",
+   "surface": "app",
+   "context": "Shown while not approved.",
+   "en": "You can share it once it's approved.",
+   "fr": "Vous pourrez la partager une fois approuvée.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:secretShareFailed",
+   "surface": "app",
+   "context": "A refused share; never why.",
+   "en": "That connection can't receive it right now.",
+   "fr": "Cette connexion ne peut pas la recevoir pour le moment.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:secretLimits",
+   "surface": "app",
+   "context": "Realistic screenshot-deterrence limits (README §5.3).",
+   "en": "Shared photos can still be photographed or screenshotted by the other person. Share only what you're comfortable with.",
+   "fr": "Une photo partagée peut quand même être photographiée ou capturée par l'autre personne. Ne partagez que ce qui vous met à l'aise.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:secretViewRow",
+   "surface": "app",
+   "context": "Connection screen row, only when shared with me.",
+   "en": "View their Secret Spark",
+   "fr": "Voir son étincelle secrète",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:secretViewRowDetail",
+   "surface": "app",
+   "context": "Detail of the view row.",
+   "en": "Shared privately with you",
+   "fr": "Partagée en privé avec vous",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:secretShareRow",
+   "surface": "app",
+   "context": "Connection screen row for the owner.",
+   "en": "Share my Secret Spark",
+   "fr": "Partager mon étincelle secrète",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:secretShareRowDetail",
+   "surface": "app",
+   "context": "Detail of the share row.",
+   "en": "Only this connection will see it. You can stop any time.",
+   "fr": "Seule cette connexion la verra. Vous pouvez arrêter à tout moment.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:secretUnshareRow",
+   "surface": "app",
+   "context": "Connection screen row when already shared.",
+   "en": "Stop sharing my Secret Spark",
+   "fr": "Arrêter de partager mon étincelle secrète",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:secretViewerNote",
+   "surface": "app",
+   "context": "Viewer caption; no claims about screenshot prevention.",
+   "en": "{name} shared this with you privately. Please respect that trust.",
+   "fr": "{name} l'a partagée avec vous en privé. Merci de respecter cette confiance.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:secretViewUnavailable",
+   "surface": "app",
+   "context": "One answer for every refusal (unshared, revoked, closed chat...).",
+   "en": "This photo isn't available.",
+   "fr": "Cette photo n'est pas disponible.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:promptsStale",
+   "surface": "app",
+   "context": "A stale save refused by the server (0127).",
+   "en": "Your answers were changed on another device. Close and reopen to see the latest.",
+   "fr": "Vos réponses ont été modifiées sur un autre appareil. Fermez et rouvrez pour voir la version la plus récente.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:promptsMoveUp",
+   "surface": "app",
+   "context": "Reorder an answer up.",
+   "en": "Move up",
+   "fr": "Monter",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:promptsMoveDown",
+   "surface": "app",
+   "context": "Reorder an answer down.",
+   "en": "Move down",
+   "fr": "Descendre",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:photosRejectedNote",
+   "surface": "app",
+   "context": "PB, under a photo a reviewer did not approve. Never red, never a failure of the person; the reviewer's reason is not shown.",
+   "en": "This photo wasn't approved, so nobody else can see it. You can replace it with another.",
+   "fr": "Cette photo n'a pas été approuvée : personne d'autre ne peut la voir. Vous pouvez la remplacer par une autre.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:photosApprovedNote",
+   "surface": "app",
+   "context": "PB, under an approved photo.",
+   "en": "Approved. People who are shown your profile can see this photo.",
+   "fr": "Approuvée. Les personnes à qui votre profil est présenté peuvent voir cette photo.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:photosReplaceFailed",
+   "surface": "app",
+   "context": "PB, after a replacement did not happen (upload failed or the photo changed meanwhile). The original is untouched — say so.",
+   "en": "We couldn't replace that photo. Your original photo is still there.",
+   "fr": "Nous n'avons pas pu remplacer cette photo. Votre photo d'origine est toujours là.",
+   "flags": [],
+   "status": "unreviewed"
   },
   {
    "id": "app:interestsTitle",
@@ -1367,24 +2051,6 @@
    "context": "A real answer, not an absence. Someone choosing it still takes part in matching.",
    "en": "Prefer not to say",
    "fr": "Je préfère ne pas le dire",
-   "flags": [],
-   "status": "reviewed"
-  },
-  {
-   "id": "app:jurisdictionTitle",
-   "surface": "app",
-   "context": "The jurisdiction step, which D-UX-02 places BEFORE account creation. Asked plainly: where somebody lives decides the age floor, the content ceiling and the languages the product owes them.",
-   "en": "Where are you?",
-   "fr": "Où êtes-vous?",
-   "flags": [],
-   "status": "reviewed"
-  },
-  {
-   "id": "app:jurisdictionWhy",
-   "surface": "app",
-   "context": "Why the question is asked, said before it is answered rather than in fine print afterwards.",
-   "en": "The rules we follow depend on where you live — the minimum age, what we can show you, and which languages we owe you.",
-   "fr": "Les règles que nous suivons dépendent de l'endroit où vous vivez : l'âge minimum, ce que nous pouvons vous montrer et les langues que nous vous devons.",
    "flags": [],
    "status": "reviewed"
   },
@@ -2265,46 +2931,55 @@
    "id": "app:locationTitle",
    "surface": "app",
    "context": "PL headline. The purpose, stated before the system prompt appears (CR-040).",
-   "en": "Finding people near you",
-   "fr": "Trouver des gens près de vous",
+   "en": "Your next spark could be closer than you think.",
+   "fr": "Votre prochaine étincelle est peut-être plus près que vous ne le pensez.",
    "flags": [],
-   "status": "reviewed"
+   "status": "stale"
   },
   {
    "id": "app:locationWhy",
    "surface": "app",
    "context": "PL body. Says what the permission is FOR. A dating app asking for location with no reason given is indistinguishable from one harvesting it.",
-   "en": "Twinnin shows you people you could actually meet, so it needs a rough idea of where you are.",
-   "fr": "Twinnin vous montre des gens que vous pourriez vraiment rencontrer. Il lui faut donc une idée approximative de l'endroit où vous êtes.",
+   "en": "Great connections don't have to be miles away. Let Twinnin show you people in your area you could actually meet, and find out over a game whether there's chemistry.",
+   "fr": "Les belles rencontres n'ont pas à être à des kilomètres. Laissez Twinnin vous montrer des gens de votre coin que vous pourriez vraiment rencontrer, et découvrez au fil d'une partie s'il y a de la chimie.",
    "flags": [],
-   "status": "reviewed"
+   "status": "stale"
   },
   {
    "id": "app:locationPrecision",
    "surface": "app",
    "context": "PL body. A statement of fact about the data (FDD E2, D-M5-08), not a reassurance about our intentions. Keep it factual: never replace it with a claim like 'we protect your privacy'.",
-   "en": "We keep the area, not the place. Your position is rounded to a few kilometres across and the exact one is thrown away — we never store where you have been.",
-   "fr": "Nous gardons la zone, pas l'endroit. Votre position est arrondie à quelques kilomètres et la position exacte est jetée — nous ne conservons jamais vos déplacements.",
+   "en": "We only keep an approximate area a few kilometres across, never your exact location or where you've been. Other members never see where you are, only a rough distance.",
+   "fr": "Nous ne gardons qu'une zone approximative de quelques kilomètres, jamais votre position exacte ni vos déplacements. Les autres membres ne voient jamais où vous êtes, seulement une distance approximative.",
    "flags": [],
-   "status": "reviewed"
+   "status": "stale"
+  },
+  {
+   "id": "app:locationPrivacyHeading",
+   "surface": "app",
+   "context": "PL, the heading over locationPrecision (owner copy, 2026-12-03). No emoji (rule 29): the mark beside it is an icon. The sentence under it carries the FACTS; the heading is never shown without it.",
+   "en": "Your privacy comes first.",
+   "fr": "Votre vie privée passe en premier.",
+   "flags": [],
+   "status": "unreviewed"
   },
   {
    "id": "app:locationShare",
    "surface": "app",
    "context": "PL primary action. Triggers the system permission prompt.",
-   "en": "Use my location",
-   "fr": "Utiliser ma position",
+   "en": "Find My Spark",
+   "fr": "Trouver mon étincelle",
    "flags": [],
-   "status": "reviewed"
+   "status": "stale"
   },
   {
    "id": "app:locationSkip",
    "surface": "app",
    "context": "PL quiet action. Always available: an account with no location is a usable account.",
-   "en": "Not now",
-   "fr": "Pas maintenant",
+   "en": "Maybe Later",
+   "fr": "Plus tard",
    "flags": [],
-   "status": "reviewed"
+   "status": "stale"
   },
   {
    "id": "app:locationDone",
@@ -5916,51 +6591,6 @@
    "status": "reviewed"
   },
   {
-   "id": "app:invitationHeadline",
-   "surface": "app",
-   "context": "Headline. CR-059: shown only when the server says this place is open by invitation.",
-   "en": "Enter your invitation",
-   "fr": "Entrez votre invitation",
-   "flags": [],
-   "status": "reviewed"
-  },
-  {
-   "id": "app:invitationBody",
-   "surface": "app",
-   "context": "Why the screen exists. Neutral; never says why the place is invitation-only.",
-   "en": "Twinnin is open by invitation here for now. Enter the code from your invitation to continue.",
-   "fr": "Pour l'instant, Twinnin est offert sur invitation ici. Entrez le code de votre invitation pour continuer.",
-   "flags": [],
-   "status": "reviewed"
-  },
-  {
-   "id": "app:invitationLabel",
-   "surface": "app",
-   "context": "Field label, also the field's accessibility label.",
-   "en": "Invitation code",
-   "fr": "Code d'invitation",
-   "flags": [],
-   "status": "reviewed"
-  },
-  {
-   "id": "app:invitationSubmit",
-   "surface": "app",
-   "context": "Submit action.",
-   "en": "Continue",
-   "fr": "Continuer",
-   "flags": [],
-   "status": "reviewed"
-  },
-  {
-   "id": "app:invitationInvalid",
-   "surface": "app",
-   "context": "ONE neutral refusal for unknown, expired, revoked, used or wrong-place codes. Never says which.",
-   "en": "This invitation can't be used. Check the code, or ask for a new invitation.",
-   "fr": "Cette invitation ne peut pas être utilisée. Vérifiez le code ou demandez une nouvelle invitation.",
-   "flags": [],
-   "status": "reviewed"
-  },
-  {
    "id": "app:accountLoadFailed",
    "surface": "app",
    "context": "Functional completion 2026-11-25 (M11H inventory)",
@@ -6969,11 +7599,2792 @@
    "status": "reviewed"
   },
   {
+   "id": "app:youAccountSubtitle",
+   "surface": "app",
+   "context": "CR-063 You tab (owner's reference design).",
+   "en": "Your verification and account status.",
+   "fr": "L’état de vos vérifications et de votre compte.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:youStatusLabel",
+   "surface": "app",
+   "context": "CR-063 You tab (owner's reference design).",
+   "en": "Account status",
+   "fr": "État du compte",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:youStatusPartial",
+   "surface": "app",
+   "context": "CR-063 You tab (owner's reference design).",
+   "en": "Partially verified",
+   "fr": "Partiellement vérifié",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:youStatusPartialNote",
+   "surface": "app",
+   "context": "CR-063 You tab (owner's reference design).",
+   "en": "You can use Twinnin now. More verification options will be added later.",
+   "fr": "Vous pouvez utiliser Twinnin dès maintenant. D’autres options de vérification seront ajoutées plus tard.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:youStatusSetup",
+   "surface": "app",
+   "context": "CR-063 You tab (owner's reference design).",
+   "en": "Not finished yet",
+   "fr": "Pas encore terminé",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:youStatusSetupNote",
+   "surface": "app",
+   "context": "CR-063 You tab (owner's reference design).",
+   "en": "Finish the steps below to start using Twinnin.",
+   "fr": "Terminez les étapes ci-dessous pour commencer à utiliser Twinnin.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:youComingLater",
+   "surface": "app",
+   "context": "CR-063 You tab (owner's reference design).",
+   "en": "Coming later",
+   "fr": "À venir",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:youMoreInfo",
+   "surface": "app",
+   "context": "CR-063 You tab (owner's reference design).",
+   "en": "More about this",
+   "fr": "En savoir plus",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:youAboutTitle",
+   "surface": "app",
+   "context": "CR-063 You tab (owner's reference design).",
+   "en": "About verification",
+   "fr": "À propos de la vérification",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:youAboutBody",
+   "surface": "app",
+   "context": "CR-063 You tab (owner's reference design).",
+   "en": "We keep things simple for now. We may add photo or identity verification in the future.",
+   "fr": "Pour l’instant, nous gardons les choses simples. Nous pourrions ajouter une vérification par photo ou de l’identité à l’avenir.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:youProfileRowDetail",
+   "surface": "app",
+   "context": "CR-063 You tab (owner's reference design).",
+   "en": "Name, photos, interests, preferences and comfort",
+   "fr": "Nom, photos, intérêts, préférences et confort",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:youSettingsRowDetail",
+   "surface": "app",
+   "context": "CR-063 You tab (owner's reference design).",
+   "en": "Notifications, language and region",
+   "fr": "Notifications, langue et région",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:youSignInRow",
+   "surface": "app",
+   "context": "CR-063 You tab (owner's reference design).",
+   "en": "Sign-in",
+   "fr": "Connexion",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:youSignInRowDetail",
+   "surface": "app",
+   "context": "CR-063 You tab (owner's reference design).",
+   "en": "How you sign in, and sign out",
+   "fr": "Comment vous vous connectez, et déconnexion",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:youSignInExplain",
+   "surface": "app",
+   "context": "CR-063 You tab (owner's reference design).",
+   "en": "You sign in with a one-time code sent to your email or phone, or with Google. Twinnin has no password to change.",
+   "fr": "Vous vous connectez avec un code à usage unique envoyé par courriel ou par texto, ou avec Google. Twinnin n’a aucun mot de passe à modifier.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:youPrivacyCardRow",
+   "surface": "app",
+   "context": "CR-063 You tab (owner's reference design).",
+   "en": "Privacy",
+   "fr": "Confidentialité",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:youPrivacyCardDetail",
+   "surface": "app",
+   "context": "CR-063 You tab (owner's reference design).",
+   "en": "Blocked accounts and your data",
+   "fr": "Comptes bloqués et vos données",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:youDataRow",
+   "surface": "app",
+   "context": "CR-063 You tab (owner's reference design).",
+   "en": "Your data",
+   "fr": "Vos données",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:youHelpCardDetail",
+   "surface": "app",
+   "context": "CR-063 You tab (owner's reference design).",
+   "en": "Get help, safety resources and contact us",
+   "fr": "Obtenir de l’aide, des ressources de sécurité et nous joindre",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:welcomeAdultsBadge",
+   "surface": "app",
+   "context": "CR-065 Welcome (Screen 1, black-and-gold identity).",
+   "en": "18+ Only",
+   "fr": "18+ seulement",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:welcomeTagline",
+   "surface": "app",
+   "context": "CR-065 Welcome (Screen 1, black-and-gold identity).",
+   "en": "Play. Connect. Feel the Chemistry.",
+   "fr": "Jouez. Connectez. Ressentez la chimie.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:welcomeDescription",
+   "surface": "app",
+   "context": "CR-065 Welcome (Screen 1, black-and-gold identity).",
+   "en": "Meet someone through games, conversations and real connections.",
+   "fr": "Rencontrez quelqu’un grâce aux jeux, aux conversations et à de vrais liens.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:welcomeCreateAccount",
+   "surface": "app",
+   "context": "CR-065 Welcome (Screen 1, black-and-gold identity).",
+   "en": "Create an account",
+   "fr": "Créer un compte",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:welcomeLegal",
+   "surface": "app",
+   "context": "CR-065 Welcome (Screen 1, black-and-gold identity).",
+   "en": "By continuing, you agree to our {terms} and acknowledge our {privacy}.",
+   "fr": "En continuant, vous acceptez nos {terms} et reconnaissez notre {privacy}.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:welcomeTerms",
+   "surface": "app",
+   "context": "CR-065 Welcome (Screen 1, black-and-gold identity).",
+   "en": "Terms of Service",
+   "fr": "Conditions d’utilisation",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:welcomePrivacy",
+   "surface": "app",
+   "context": "CR-065 Welcome (Screen 1, black-and-gold identity).",
+   "en": "Privacy Policy",
+   "fr": "Politique de confidentialité",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:countryEyebrow",
+   "surface": "app",
+   "context": "CR-065 Screen 2, country selection (black-and-gold identity).",
+   "en": "BEFORE WE BEGIN",
+   "fr": "AVANT DE COMMENCER",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:countryTitle",
+   "surface": "app",
+   "context": "CR-065 Screen 2, country selection (black-and-gold identity).",
+   "en": "Where do you live?",
+   "fr": "Où habitez-vous?",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:countryWhy",
+   "surface": "app",
+   "context": "CR-065 Screen 2, country selection (black-and-gold identity).",
+   "en": "Your location helps us apply the right age requirements, safety resources and local rules.",
+   "fr": "Votre lieu de résidence nous permet d’appliquer les bonnes exigences d’âge, ressources de sécurité et règles locales.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:countryContinue",
+   "surface": "app",
+   "context": "CR-065 Screen 2, country selection (black-and-gold identity).",
+   "en": "Continue",
+   "fr": "Continuer",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:countryField",
+   "surface": "app",
+   "context": "CR-065 location step: one screen, country and province/state as dependent selections.",
+   "en": "Country",
+   "fr": "Pays",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:countrySelect",
+   "surface": "app",
+   "context": "CR-065 location step: one screen, country and province/state as dependent selections.",
+   "en": "Select country",
+   "fr": "Choisir un pays",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:placeFieldCanada",
+   "surface": "app",
+   "context": "CR-065 location step: one screen, country and province/state as dependent selections.",
+   "en": "Province or territory",
+   "fr": "Province ou territoire",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:placeFieldUs",
+   "surface": "app",
+   "context": "CR-065 location step: one screen, country and province/state as dependent selections.",
+   "en": "State",
+   "fr": "État",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:placeFieldNone",
+   "surface": "app",
+   "context": "CR-065 location step: one screen, country and province/state as dependent selections.",
+   "en": "Province / State",
+   "fr": "Province / État",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:placeSelectCanada",
+   "surface": "app",
+   "context": "CR-065 location step: one screen, country and province/state as dependent selections.",
+   "en": "Select province or territory",
+   "fr": "Choisir une province ou un territoire",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:placeSelectUs",
+   "surface": "app",
+   "context": "CR-065 location step: one screen, country and province/state as dependent selections.",
+   "en": "Select state",
+   "fr": "Choisir un État",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:placeNeedsCountry",
+   "surface": "app",
+   "context": "CR-065 location step: one screen, country and province/state as dependent selections.",
+   "en": "Choose a country first",
+   "fr": "Choisissez d’abord un pays",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:placeSearch",
+   "surface": "app",
+   "context": "CR-065 location step: one screen, country and province/state as dependent selections.",
+   "en": "Search",
+   "fr": "Rechercher",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:placeNoMatch",
+   "surface": "app",
+   "context": "CR-065 location step: one screen, country and province/state as dependent selections.",
+   "en": "No matches",
+   "fr": "Aucun résultat",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:profileIdentityChoose",
+   "surface": "app",
+   "context": "CR-065 About You: the gender dropdown's prompt when nothing is chosen yet.",
+   "en": "Choose one",
+   "fr": "Choisissez une option",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:discoverViewProfile",
+   "surface": "app",
+   "context": "TWINNIN UI redesign §3.1 (Discover): the full-profile control and the photo-position label read by screen readers.",
+   "en": "View profile",
+   "fr": "Voir le profil",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:discoverPhotoPosition",
+   "surface": "app",
+   "context": "TWINNIN UI redesign §3.1 (Discover): the full-profile control and the photo-position label read by screen readers.",
+   "en": "Photo {position} of {total}",
+   "fr": "Photo {position} sur {total}",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:discoverFilters",
+   "surface": "app",
+   "context": "DS-01 top bar: opens the existing preferences (who, age, distance). Owner, 2026-12-04.",
+   "en": "Filters",
+   "fr": "Filtres",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:discoverInterestsTitle",
+   "surface": "app",
+   "context": "DS-01 profile story: the interest passage (M3 §2.9).",
+   "en": "Interests",
+   "fr": "Centres d'intérêt",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:discoverInCommon",
+   "surface": "app",
+   "context": "Accessibility label for an interest the viewer ALSO chose. A fact about two selections, never a score (rule 31).",
+   "en": "{label}, in common",
+   "fr": "{label}, en commun",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:discoverAboutTitle",
+   "surface": "app",
+   "context": "DS-01 profile story: heading over the person's own bio (their words, never generated).",
+   "en": "About {name}",
+   "fr": "À propos de {name}",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:discoverPlayTitle",
+   "surface": "app",
+   "context": "DS-01 profile story: the game invitation passage. Never names a count of games (rule 34).",
+   "en": "Get to know {name} through a game",
+   "fr": "Apprenez à connaître {name} par un jeu",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:discoverPlayBody",
+   "surface": "app",
+   "context": "DS-01 game passage: the approved flow, stated truthfully (match -> game -> private Keep Talking -> chat). Rule 34: no catalogue size.",
+   "en": "Games built for two come first. Chat opens only if you both choose to keep talking.",
+   "fr": "Les jeux pour deux passent en premier. La conversation s'ouvre seulement si vous choisissez tous les deux de continuer à parler.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:discoverPlayInvite",
+   "surface": "app",
+   "context": "DS-01 game passage button: the SAME 'invite to play' decision as the bottom action.",
+   "en": "Invite {name} to play",
+   "fr": "Inviter {name} à jouer",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:discoverLikeName",
+   "surface": "app",
+   "context": "Accessibility label of the like control beside a photo or passage: the existing profile-level Like decision.",
+   "en": "Like {name}",
+   "fr": "Aimer {name}",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:discoverStoryEnd",
+   "surface": "app",
+   "context": "DS-01: the end of one profile story, above Pass / Like.",
+   "en": "That's {name}'s profile.",
+   "fr": "C'est tout pour le profil de {name}.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:connectionsSectionConnected",
+   "surface": "app",
+   "context": "TWINNIN UI redesign §3.3: the Connections list's section labels.",
+   "en": "CONNECTED",
+   "fr": "LIENS",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:connectionsSectionMatches",
+   "surface": "app",
+   "context": "TWINNIN UI redesign §3.3: the Connections list's section labels.",
+   "en": "MATCHES",
+   "fr": "MATCHS",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:safetyCentreTitle",
+   "surface": "app",
+   "context": "TWINNIN UI redesign §3.5: the Safety Centre (provisional English; fr-CA pending the owner's final pass).",
+   "en": "Safety centre",
+   "fr": "Centre de sécurité",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:safetyCentreDetail",
+   "surface": "app",
+   "context": "TWINNIN UI redesign §3.5: the Safety Centre (provisional English; fr-CA pending the owner's final pass).",
+   "en": "Support lines, blocking, reporting and help",
+   "fr": "Lignes d’aide, blocage, signalement et aide",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:safetyCentreIntro",
+   "surface": "app",
+   "context": "TWINNIN UI redesign §3.5: the Safety Centre (provisional English; fr-CA pending the owner's final pass).",
+   "en": "Everything here is free, and stays open to you whatever else is happening with your account.",
+   "fr": "Tout ce qui se trouve ici est gratuit et reste accessible, quoi qu’il arrive avec votre compte.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:safetyCentreGetHelp",
+   "surface": "app",
+   "context": "TWINNIN UI redesign §3.5: the Safety Centre (provisional English; fr-CA pending the owner's final pass).",
+   "en": "Get help now",
+   "fr": "Obtenir de l’aide maintenant",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:safetyCentrePeople",
+   "surface": "app",
+   "context": "TWINNIN UI redesign §3.5: the Safety Centre (provisional English; fr-CA pending the owner's final pass).",
+   "en": "People",
+   "fr": "Personnes",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:safetyCentreAccount",
+   "surface": "app",
+   "context": "TWINNIN UI redesign §3.5: the Safety Centre (provisional English; fr-CA pending the owner's final pass).",
+   "en": "Your account",
+   "fr": "Votre compte",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:safetyCentreReportTitle",
+   "surface": "app",
+   "context": "TWINNIN UI redesign §3.5: the Safety Centre (provisional English; fr-CA pending the owner's final pass).",
+   "en": "Report or block someone",
+   "fr": "Signaler ou bloquer quelqu’un",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:safetyCentreReportHow",
+   "surface": "app",
+   "context": "TWINNIN UI redesign §3.5: the Safety Centre (provisional English; fr-CA pending the owner's final pass).",
+   "en": "Open them in Connections and choose Safety, or use Safety inside a game.",
+   "fr": "Ouvrez la personne dans Liens et choisissez Sécurité, ou utilisez Sécurité pendant une partie.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:accountApple",
+   "surface": "app",
+   "context": "Sign-in (owner, 2026-12-02): Sign in with Apple, offered on iOS only, and the note shown when both providers appear.",
+   "en": "Continue with Apple",
+   "fr": "Continuer avec Apple",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:accountProviderNote",
+   "surface": "app",
+   "context": "Sign-in (owner, 2026-12-02): Sign in with Apple, offered on iOS only, and the note shown when both providers appear.",
+   "en": "Signing in with Google or Apple confirms your email address. It does not confirm your age.",
+   "fr": "Se connecter avec Google ou Apple confirme votre adresse courriel. Cela ne confirme pas votre âge.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:welcomeHeadlineLess",
+   "surface": "app",
+   "context": "Welcome headline (owner, 2026-12-02), two lines styled separately: line 1 ivory, line 2 italic gold.",
+   "en": "Less Swiping.",
+   "fr": "Moins de balayage.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:welcomeHeadlineMore",
+   "surface": "app",
+   "context": "Welcome headline (owner, 2026-12-02), two lines styled separately: line 1 ivory, line 2 italic gold.",
+   "en": "More Sparking.",
+   "fr": "Plus d’étincelles.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:profileOnboardTitle",
+   "surface": "app",
+   "context": "About You redesign (owner, 2026-12-03): onboarding title, live preview, field prompts, line starters, progress. fr-CA draft, PENDING the owner's end-of-project review.",
+   "en": "Let’s make your first impression",
+   "fr": "Faites bonne première impression",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:profileOnboardWhy",
+   "surface": "app",
+   "context": "About You redesign (owner, 2026-12-03): onboarding title, live preview, field prompts, line starters, progress. fr-CA draft, PENDING the owner's end-of-project review.",
+   "en": "Share a few details so people get to know you before you match and play together.",
+   "fr": "Quelques détails pour qu’on apprenne à vous connaître avant le match et le jeu à deux.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:profileNamePrompt",
+   "surface": "app",
+   "context": "About You redesign (owner, 2026-12-03): onboarding title, live preview, field prompts, line starters, progress. fr-CA draft, PENDING the owner's end-of-project review.",
+   "en": "What should we call you?",
+   "fr": "Comment voulez-vous qu’on vous appelle?",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:profileNameEnter",
+   "surface": "app",
+   "context": "About You redesign (owner, 2026-12-03): onboarding title, live preview, field prompts, line starters, progress. fr-CA draft, PENDING the owner's end-of-project review.",
+   "en": "Enter your name",
+   "fr": "Inscrivez votre nom",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:profileVibeLabel",
+   "surface": "app",
+   "context": "About You redesign (owner, 2026-12-03): onboarding title, live preview, field prompts, line starters, progress. fr-CA draft, PENDING the owner's end-of-project review.",
+   "en": "Your vibe in one line",
+   "fr": "Votre style en une ligne",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:profileVibePrompt",
+   "surface": "app",
+   "context": "About You redesign (owner, 2026-12-03): onboarding title, live preview, field prompts, line starters, progress. fr-CA draft, PENDING the owner's end-of-project review.",
+   "en": "A short line that shows your personality. Optional.",
+   "fr": "Une courte phrase qui montre votre personnalité. Facultatif.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:profileVibeHint",
+   "surface": "app",
+   "context": "About You redesign (owner, 2026-12-03): onboarding title, live preview, field prompts, line starters, progress. fr-CA draft, PENDING the owner's end-of-project review.",
+   "en": "Tell us a bit about yourself…",
+   "fr": "Parlez-nous un peu de vous…",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:profileStarterWeekend",
+   "surface": "app",
+   "context": "About You redesign (owner, 2026-12-03): onboarding title, live preview, field prompts, line starters, progress. fr-CA draft, PENDING the owner's end-of-project review.",
+   "en": "My perfect weekend looks like…",
+   "fr": "Ma fin de semaine parfaite ressemble à…",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:profileStarterInto",
+   "surface": "app",
+   "context": "About You redesign (owner, 2026-12-03): onboarding title, live preview, field prompts, line starters, progress. fr-CA draft, PENDING the owner's end-of-project review.",
+   "en": "I’m into…",
+   "fr": "J’adore…",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:profileStarterFindMe",
+   "surface": "app",
+   "context": "About You redesign (owner, 2026-12-03): onboarding title, live preview, field prompts, line starters, progress. fr-CA draft, PENDING the owner's end-of-project review.",
+   "en": "You’ll find me…",
+   "fr": "Vous me trouverez…",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:profileIdentityPrompt",
+   "surface": "app",
+   "context": "About You redesign (owner, 2026-12-03): onboarding title, live preview, field prompts, line starters, progress. fr-CA draft, PENDING the owner's end-of-project review.",
+   "en": "Used for matching and is not shown as a label.",
+   "fr": "Sert au jumelage et n’est pas affiché comme étiquette.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:profileVisibilityShown",
+   "surface": "app",
+   "context": "About You redesign (owner, 2026-12-03): onboarding title, live preview, field prompts, line starters, progress. fr-CA draft, PENDING the owner's end-of-project review.",
+   "en": "Your name, your line and your photos are shown to people you match with.",
+   "fr": "Votre nom, votre ligne et vos photos sont montrés aux personnes avec qui vous avez un match.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:profilePreviewLabel",
+   "surface": "app",
+   "context": "About You redesign (owner, 2026-12-03): onboarding title, live preview, field prompts, line starters, progress. fr-CA draft, PENDING the owner's end-of-project review.",
+   "en": "How you’ll appear",
+   "fr": "Votre aperçu",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:profileContinue",
+   "surface": "app",
+   "context": "About You redesign (owner, 2026-12-03): onboarding title, live preview, field prompts, line starters, progress. fr-CA draft, PENDING the owner's end-of-project review.",
+   "en": "Continue",
+   "fr": "Continuer",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:profileStepOf",
+   "surface": "app",
+   "context": "About You redesign (owner, 2026-12-03): onboarding title, live preview, field prompts, line starters, progress. fr-CA draft, PENDING the owner's end-of-project review.",
+   "en": "Step {step} of {total}",
+   "fr": "Étape {step} sur {total}",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:interestsIntro",
+   "surface": "app",
+   "context": "Interests redesign (owner, 2026-12-03). fr-CA draft, PENDING the owner's end-of-project review.",
+   "en": "Pick a few ({min} – {max}) to show what you’re into.",
+   "fr": "Choisissez-en quelques-uns ({min} – {max}) pour montrer ce qui vous plaît.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:interestsSelected",
+   "surface": "app",
+   "context": "Interests redesign (owner, 2026-12-03). fr-CA draft, PENDING the owner's end-of-project review.",
+   "en": "{count, plural, =0{No interests selected} =1{1 interest selected} other{{count} interests selected}}",
+   "fr": "{count, plural, =0{Aucun intérêt choisi} =1{1 intérêt choisi} other{{count} intérêts choisis}}",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:youEditStoryCard",
+   "surface": "app",
+   "context": "Unified profile redesign (owner, 2026-12-05). You tab: the primary destination.",
+   "en": "Edit your story",
+   "fr": "Modifier votre histoire",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:youEditStoryCardDetail",
+   "surface": "app",
+   "context": "Unified profile redesign (owner, 2026-12-05). You tab card detail.",
+   "en": "Photos, questions, about you and your Secret Spark",
+   "fr": "Photos, questions, à propos de vous et votre Secret Spark",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:youSafetyPrivacyCard",
+   "surface": "app",
+   "context": "Unified profile redesign (owner, 2026-12-05). You tab destination.",
+   "en": "Safety & privacy",
+   "fr": "Sécurité et confidentialité",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:youSafetyPrivacyCardDetail",
+   "surface": "app",
+   "context": "Unified profile redesign (owner, 2026-12-05). You tab card detail.",
+   "en": "Verification, blocked accounts, safety and your account",
+   "fr": "Vérification, comptes bloqués, sécurité et votre compte",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:youMembershipCard",
+   "surface": "app",
+   "context": "Unified profile redesign (owner, 2026-12-05). You tab destination. 'Connect Minutes' is a product name.",
+   "en": "Membership & Connect Minutes",
+   "fr": "Abonnement et minutes Connect",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:youMembershipCardDetail",
+   "surface": "app",
+   "context": "Unified profile redesign (owner, 2026-12-05). You tab card detail.",
+   "en": "Your plan and what's included",
+   "fr": "Votre forfait et ce qu'il comprend",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:editStoryTitle",
+   "surface": "app",
+   "context": "Unified profile redesign (owner, 2026-12-05). The unified editor's title.",
+   "en": "Edit your story",
+   "fr": "Modifier votre histoire",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:editStoryDone",
+   "surface": "app",
+   "context": "Unified profile redesign (owner, 2026-12-05). Leaves the editor; every change is already saved.",
+   "en": "Done",
+   "fr": "Terminé",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:editStoryTabEdit",
+   "surface": "app",
+   "context": "Unified profile redesign (owner, 2026-12-05). Tab.",
+   "en": "Build",
+   "fr": "Créer",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:editStoryTabPreview",
+   "surface": "app",
+   "context": "Unified profile redesign (owner, 2026-12-05). Tab.",
+   "en": "Preview",
+   "fr": "Aperçu",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:editStoryPhotosTitle",
+   "surface": "app",
+   "context": "Unified profile redesign (owner, 2026-12-05). Section.",
+   "en": "Your Scenes",
+   "fr": "Vos scènes",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:editStoryPhotosHint",
+   "surface": "app",
+   "context": "Unified profile redesign (owner, 2026-12-05). Section hint; a suggestion only.",
+   "en": "Your first photo is your main photo. Your profile needs six.",
+   "fr": "Votre première photo est votre photo principale. Votre profil en a besoin de six.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:editStoryQuestionsTitle",
+   "surface": "app",
+   "context": "Unified profile redesign (owner, 2026-12-05). Section.",
+   "en": "Your Moments",
+   "fr": "Vos moments",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:editStoryQuestionsHint",
+   "surface": "app",
+   "context": "Unified profile redesign (owner, 2026-12-05). Section hint; a suggestion only.",
+   "en": "Answer in your own words. Your profile needs three answers.",
+   "fr": "Répondez dans vos propres mots. Votre profil a besoin de trois réponses.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:editStoryAddAnswer",
+   "surface": "app",
+   "context": "Unified profile redesign (owner, 2026-12-05). Opens the question editor.",
+   "en": "Add an answer",
+   "fr": "Ajouter une réponse",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:editStoryEditAnswers",
+   "surface": "app",
+   "context": "Unified profile redesign (owner, 2026-12-05). Opens the question editor.",
+   "en": "Edit, reorder or remove answers",
+   "fr": "Modifier, réordonner ou retirer des réponses",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:editStoryAboutTitle",
+   "surface": "app",
+   "context": "Unified profile redesign (owner, 2026-12-05). Section.",
+   "en": "About you",
+   "fr": "À propos de vous",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:editStoryGroupIdentity",
+   "surface": "app",
+   "context": "Unified profile redesign (owner, 2026-12-05). Group.",
+   "en": "Identity & preferences",
+   "fr": "Identité et préférences",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:editStoryGroupLifestyle",
+   "surface": "app",
+   "context": "Unified profile redesign (owner, 2026-12-05). Group.",
+   "en": "Lifestyle & background",
+   "fr": "Mode de vie et parcours",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:editStoryGroupDetails",
+   "surface": "app",
+   "context": "Unified profile redesign (owner, 2026-12-05). Group.",
+   "en": "Personal details",
+   "fr": "Renseignements personnels",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:editStoryRowName",
+   "surface": "app",
+   "context": "Unified profile redesign (owner, 2026-12-05). Row.",
+   "en": "Name",
+   "fr": "Nom",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:editStoryRowAge",
+   "surface": "app",
+   "context": "Unified profile redesign (owner, 2026-12-05). Row (read-only: the server computes it).",
+   "en": "Age",
+   "fr": "Âge",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:editStoryAgeValue",
+   "surface": "app",
+   "context": "Unified profile redesign (owner, 2026-12-05). Age row value: it cannot be edited here.",
+   "en": "From your date of birth",
+   "fr": "Selon votre date de naissance",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:editStoryRowBio",
+   "surface": "app",
+   "context": "Unified profile redesign (owner, 2026-12-05). Row.",
+   "en": "About me",
+   "fr": "À propos de moi",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:editStoryRowGender",
+   "surface": "app",
+   "context": "Unified profile redesign (owner, 2026-12-05). Row.",
+   "en": "Gender",
+   "fr": "Genre",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:editStoryRowPreferences",
+   "surface": "app",
+   "context": "Unified profile redesign (owner, 2026-12-05). Row: who you'd like to meet, ages and distance.",
+   "en": "Dating preferences",
+   "fr": "Préférences de rencontre",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:editStoryRowComfort",
+   "surface": "app",
+   "context": "Unified profile redesign (owner, 2026-12-05). Row: the game intensity ceiling.",
+   "en": "Comfort level",
+   "fr": "Niveau de confort",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:editStoryRowInterests",
+   "surface": "app",
+   "context": "Unified profile redesign (owner, 2026-12-05). Row.",
+   "en": "Interests",
+   "fr": "Centres d'intérêt",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:editStoryRowDistance",
+   "surface": "app",
+   "context": "Unified profile redesign (owner, 2026-12-05). Row: shown as a band, or hidden in preferences.",
+   "en": "Approximate distance",
+   "fr": "Distance approximative",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:editStoryNotSet",
+   "surface": "app",
+   "context": "Unified profile redesign (owner, 2026-12-05). Row value.",
+   "en": "Not set",
+   "fr": "Non défini",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:editStoryInterestsCount",
+   "surface": "app",
+   "context": "Unified profile redesign (owner, 2026-12-05). Row value.",
+   "en": "{count, plural, =0{None chosen} =1{1 chosen} other{{count} chosen}}",
+   "fr": "{count, plural, =0{Aucun choisi} =1{1 choisi} other{{count} choisis}}",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:editStoryShown",
+   "surface": "app",
+   "context": "Unified profile redesign (owner, 2026-12-05). Visibility: the server serves this to people you're shown to.",
+   "en": "Shown on your story",
+   "fr": "Visible dans votre histoire",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:editStoryPrivate",
+   "surface": "app",
+   "context": "Unified profile redesign (owner, 2026-12-05). Visibility: never shown to anyone.",
+   "en": "Private — used for matching",
+   "fr": "Privé — sert au jumelage",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:editStoryDistanceVisibility",
+   "surface": "app",
+   "context": "Unified profile redesign (owner, 2026-12-05). Visibility for distance (rule 43).",
+   "en": "Shown as a distance range, never a location. You can hide it.",
+   "fr": "Affichée sous forme d'intervalle, jamais comme un lieu. Vous pouvez la masquer.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:editStoryPreviewWaiting",
+   "surface": "app",
+   "context": "Unified profile redesign (owner, 2026-12-05). Preview: only photos others can actually be shown appear.",
+   "en": "{count, plural, =1{One photo waiting for review isn't shown here.} other{{count} photos waiting for review aren't shown here.}}",
+   "fr": "{count, plural, =1{Une photo en attente de vérification n'est pas affichée ici.} other{{count} photos en attente de vérification ne sont pas affichées ici.}}",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:photoActionView",
+   "surface": "app",
+   "context": "Unified profile redesign (owner, 2026-12-05). Photo action.",
+   "en": "View photo",
+   "fr": "Voir la photo",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:photoUpdateTitle",
+   "surface": "app",
+   "context": "Unified profile redesign (owner, 2026-12-05). Owner copy: the replace/remove dialog.",
+   "en": "Update your photo?",
+   "fr": "Mettre à jour votre photo?",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:photoUpdateBody",
+   "surface": "app",
+   "context": "Unified profile redesign (owner, 2026-12-05). Owner copy. 'Chemistry Story' is a feature name.",
+   "en": "Choose how you'd like to update your Chemistry Story.",
+   "fr": "Choisissez comment mettre à jour votre Chemistry Story.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:photoUpdateCancel",
+   "surface": "app",
+   "context": "Unified profile redesign (owner, 2026-12-05). Dialog action.",
+   "en": "Cancel",
+   "fr": "Annuler",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:photoUpdateLastApproved",
+   "surface": "app",
+   "context": "Unified profile redesign (owner, 2026-12-05). The consequence of removing the last approved photo (readiness needs one approved photo).",
+   "en": "This is your only approved photo. Until another one is approved, your profile won't be shown in Discover.",
+   "fr": "C'est votre seule photo approuvée. Tant qu'une autre ne l'est pas, votre profil ne sera pas affiché dans Explorer.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:safetyPrivacyTitle",
+   "surface": "app",
+   "context": "Unified profile redesign (owner, 2026-12-05). Screen title.",
+   "en": "Safety & privacy",
+   "fr": "Sécurité et confidentialité",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:safetyPrivacyVerification",
+   "surface": "app",
+   "context": "Unified profile redesign (owner, 2026-12-05). Group.",
+   "en": "Verification",
+   "fr": "Vérification",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:safetyPrivacySafety",
+   "surface": "app",
+   "context": "Unified profile redesign (owner, 2026-12-05). Group.",
+   "en": "Safety",
+   "fr": "Sécurité",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:safetyPrivacyAccount",
+   "surface": "app",
+   "context": "Unified profile redesign (owner, 2026-12-05). Group.",
+   "en": "Account",
+   "fr": "Compte",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:membershipTitle",
+   "surface": "app",
+   "context": "Unified profile redesign (owner, 2026-12-05). Screen title.",
+   "en": "Membership & Connect Minutes",
+   "fr": "Abonnement et minutes Connect",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:membershipPlanLabel",
+   "surface": "app",
+   "context": "Unified profile redesign (owner, 2026-12-05). Label.",
+   "en": "Your plan",
+   "fr": "Votre forfait",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:membershipFree",
+   "surface": "app",
+   "context": "Unified profile redesign (owner, 2026-12-05). The plan when the server reports no entitlement.",
+   "en": "Free",
+   "fr": "Gratuit",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:membershipActive",
+   "surface": "app",
+   "context": "Unified profile redesign (owner, 2026-12-05). The plan when the server reports an entitlement (keys are opaque).",
+   "en": "Membership active",
+   "fr": "Abonnement actif",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:membershipLoadFailed",
+   "surface": "app",
+   "context": "Unified profile redesign (owner, 2026-12-05). Never a guessed plan.",
+   "en": "We couldn't load your plan. Try again later.",
+   "fr": "Nous n'avons pas pu charger votre forfait. Réessayez plus tard.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:membershipIncluded",
+   "surface": "app",
+   "context": "Unified profile redesign (owner, 2026-12-05). Heading.",
+   "en": "Included for everyone",
+   "fr": "Inclus pour tout le monde",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:membershipGames",
+   "surface": "app",
+   "context": "Unified profile redesign (owner, 2026-12-05). Included item.",
+   "en": "Compatibility games",
+   "fr": "Jeux de compatibilité",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:membershipChat",
+   "surface": "app",
+   "context": "Unified profile redesign (owner, 2026-12-05). Included item. 'Keep Talking' is the game's mutual decision.",
+   "en": "Text chat after you both choose Keep Talking",
+   "fr": "Clavardage après que vous ayez tous deux choisi de continuer",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:membershipCalls",
+   "surface": "app",
+   "context": "Unified profile redesign (owner, 2026-12-05). Included item — true today; calls are not charged.",
+   "en": "Voice and video calls with your connections",
+   "fr": "Appels vocaux et vidéo avec vos connexions",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:membershipPremium",
+   "surface": "app",
+   "context": "Unified profile redesign (owner, 2026-12-05). The one optional subscription (not offered yet).",
+   "en": "Premium",
+   "fr": "Premium",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:membershipPremiumNote",
+   "surface": "app",
+   "context": "Unified profile redesign (owner, 2026-12-05). Never a price, never a countdown.",
+   "en": "One optional subscription. It isn't offered yet.",
+   "fr": "Un abonnement facultatif. Il n'est pas encore offert.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:membershipMinutes",
+   "surface": "app",
+   "context": "Unified profile redesign (owner, 2026-12-05). Product name.",
+   "en": "Connect Minutes",
+   "fr": "Minutes Connect",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:membershipMinutesNote",
+   "surface": "app",
+   "context": "Unified profile redesign (owner, 2026-12-05). Never a fabricated balance.",
+   "en": "Your balance will appear here once they're available.",
+   "fr": "Votre solde s'affichera ici lorsqu'elles seront offertes.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:membershipNotYet",
+   "surface": "app",
+   "context": "Unified profile redesign (owner, 2026-12-05). Status pill.",
+   "en": "Not available yet",
+   "fr": "Pas encore offert",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:requirementsPhotos",
+   "surface": "app",
+   "context": "CR-075: profile minimums (six public photos, three answers).",
+   "en": "Photos: {count}/{total}",
+   "fr": "Photos : {count}/{total}",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:requirementsQuestions",
+   "surface": "app",
+   "context": "CR-075: profile minimums (six public photos, three answers).",
+   "en": "Questions: {count}/{total}",
+   "fr": "Questions : {count}/{total}",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:requirementsChecking",
+   "surface": "app",
+   "context": "CR-075: profile minimums (six public photos, three answers).",
+   "en": "Checking your profile…",
+   "fr": "Vérification de votre profil…",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:requirementsComplete",
+   "surface": "app",
+   "context": "CR-075: profile minimums (six public photos, three answers).",
+   "en": "Your profile is complete.",
+   "fr": "Votre profil est complet.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:requirementsNeeded",
+   "surface": "app",
+   "context": "CR-075: profile minimums (six public photos, three answers).",
+   "en": "Add {photos} photos and answer {questions} questions to finish your profile.",
+   "fr": "Ajoutez {photos} photos et répondez à {questions} questions pour terminer votre profil.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:requirementsWaiting",
+   "surface": "app",
+   "context": "CR-075: profile minimums (six public photos, three answers).",
+   "en": "Your photos count now. You'll appear in Discover once all {photos} are approved.",
+   "fr": "Vos photos comptent déjà. Vous apparaîtrez dans Explorer quand les {photos} seront approuvées.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:requirementsHidden",
+   "surface": "app",
+   "context": "CR-075: profile minimums (six public photos, three answers).",
+   "en": "Your profile is hidden from Discover until it has {photos} approved photos and {questions} answers.",
+   "fr": "Votre profil est masqué dans Explorer tant qu'il n'a pas {photos} photos approuvées et {questions} réponses.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:requirementsPhotosStep",
+   "surface": "app",
+   "context": "CR-075: profile minimums (six public photos, three answers).",
+   "en": "Add {count} photos to continue. You can change them any time.",
+   "fr": "Ajoutez {count} photos pour continuer. Vous pourrez les changer en tout temps.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:photoUpdateRequired",
+   "surface": "app",
+   "context": "CR-075: profile minimums (six public photos, three answers).",
+   "en": "Your profile needs {count} photos. Add a replacement to stay in Discover.",
+   "fr": "Votre profil a besoin de {count} photos. Ajoutez-en une autre pour rester dans Explorer.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:promptsRequired",
+   "surface": "app",
+   "context": "CR-075: profile minimums (six public photos, three answers).",
+   "en": "Your profile needs {count} answers. Choose a replacement to stay in Discover.",
+   "fr": "Votre profil a besoin de {count} réponses. Choisissez-en une autre pour rester dans Explorer.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:finishProfileTitle",
+   "surface": "app",
+   "context": "CR-075: profile minimums (six public photos, three answers).",
+   "en": "Finish your profile",
+   "fr": "Terminez votre profil",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:finishProfileAction",
+   "surface": "app",
+   "context": "CR-075: profile minimums (six public photos, three answers).",
+   "en": "Finish your story",
+   "fr": "Terminer votre histoire",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:welcomeSupporting",
+   "surface": "app",
+   "context": "CR-076 Chemistry Theatre (owner, 2026-12-05).",
+   "en": "Meet through games, discover your chemistry, and connect when it feels right.",
+   "fr": "Rencontrez-vous par le jeu, découvrez votre complicité et connectez-vous quand le moment est venu.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:authStartTitle",
+   "surface": "app",
+   "context": "CR-076 Chemistry Theatre (owner, 2026-12-05).",
+   "en": "Start your story.",
+   "fr": "Commencez votre histoire.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:authStartSubtitle",
+   "surface": "app",
+   "context": "CR-076 Chemistry Theatre (owner, 2026-12-05).",
+   "en": "Choose a secure way to continue.",
+   "fr": "Choisissez une façon sécuritaire de continuer.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:authPhonePrivate",
+   "surface": "app",
+   "context": "CR-076 Chemistry Theatre (owner, 2026-12-05).",
+   "en": "We text a code to verify it. Your number is never shown to other members.",
+   "fr": "Nous envoyons un code par texto pour la vérifier. Votre numéro n’est jamais montré aux autres membres.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:authCodeTitle",
+   "surface": "app",
+   "context": "CR-076 Chemistry Theatre (owner, 2026-12-05).",
+   "en": "Check your phone.",
+   "fr": "Vérifiez votre téléphone.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:authCodePrivate",
+   "surface": "app",
+   "context": "CR-076 Chemistry Theatre (owner, 2026-12-05).",
+   "en": "The code only confirms this number is yours. It is never shared.",
+   "fr": "Le code confirme seulement que ce numéro est le vôtre. Il n’est jamais partagé.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:authDobTitle",
+   "surface": "app",
+   "context": "CR-076 Chemistry Theatre (owner, 2026-12-05).",
+   "en": "When’s your birthday?",
+   "fr": "Quelle est votre date de naissance?",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:storyOverviewTitle",
+   "surface": "app",
+   "context": "CR-076 Chemistry Theatre (owner, 2026-12-05).",
+   "en": "Build your story.",
+   "fr": "Créez votre histoire.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:storyOverviewBody",
+   "surface": "app",
+   "context": "CR-076 Chemistry Theatre (owner, 2026-12-05).",
+   "en": "People discover you as a story: your photos, with your answers in between. Three parts, a few minutes.",
+   "fr": "Les gens vous découvrent comme une histoire : vos photos, avec vos réponses entre elles. Trois parties, quelques minutes.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:storyOverviewScenes",
+   "surface": "app",
+   "context": "CR-076 Chemistry Theatre (owner, 2026-12-05).",
+   "en": "Your Scenes",
+   "fr": "Vos scènes",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:storyOverviewScenesBody",
+   "surface": "app",
+   "context": "CR-076 Chemistry Theatre (owner, 2026-12-05).",
+   "en": "Six photos. The first is your opening scene.",
+   "fr": "Six photos. La première est votre scène d’ouverture.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:storyOverviewMoments",
+   "surface": "app",
+   "context": "CR-076 Chemistry Theatre (owner, 2026-12-05).",
+   "en": "Your Moments",
+   "fr": "Vos moments",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:storyOverviewMomentsBody",
+   "surface": "app",
+   "context": "CR-076 Chemistry Theatre (owner, 2026-12-05).",
+   "en": "Three answers that give people something worth asking about.",
+   "fr": "Trois réponses qui donnent envie de vous poser des questions.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:storyOverviewPreview",
+   "surface": "app",
+   "context": "CR-076 Chemistry Theatre (owner, 2026-12-05).",
+   "en": "Your Preview",
+   "fr": "Votre aperçu",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:storyOverviewPreviewBody",
+   "surface": "app",
+   "context": "CR-076 Chemistry Theatre (owner, 2026-12-05).",
+   "en": "See your story exactly as others will.",
+   "fr": "Voyez votre histoire exactement comme les autres la verront.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:storyOverviewStart",
+   "surface": "app",
+   "context": "CR-076 Chemistry Theatre (owner, 2026-12-05).",
+   "en": "Start building",
+   "fr": "Commencer",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:scenesTitle",
+   "surface": "app",
+   "context": "CR-076 Chemistry Theatre (owner, 2026-12-05).",
+   "en": "Your Scenes",
+   "fr": "Vos scènes",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:scenesIntro",
+   "surface": "app",
+   "context": "CR-076 Chemistry Theatre (owner, 2026-12-05).",
+   "en": "Arrange the moments people discover. Your first photo is your opening scene.",
+   "fr": "Disposez les moments que les gens découvriront. Votre première photo est votre scène d’ouverture.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:scenesAdd",
+   "surface": "app",
+   "context": "CR-076 Chemistry Theatre (owner, 2026-12-05).",
+   "en": "Add scene",
+   "fr": "Ajouter une scène",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:scenesContinue",
+   "surface": "app",
+   "context": "CR-076 Chemistry Theatre (owner, 2026-12-05).",
+   "en": "Continue building",
+   "fr": "Continuer",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:editStoryLookingTitle",
+   "surface": "app",
+   "context": "CR-076 Chemistry Theatre (owner, 2026-12-05).",
+   "en": "What You’re Looking For",
+   "fr": "Ce que vous recherchez",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:editStoryLookingSummary",
+   "surface": "app",
+   "context": "CR-076 Chemistry Theatre (owner, 2026-12-05).",
+   "en": "Who, how far, and your comfort level — private",
+   "fr": "Qui, à quelle distance et votre niveau de confort — privé",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:editStoryOrderTitle",
+   "surface": "app",
+   "context": "CR-076 Chemistry Theatre (owner, 2026-12-05).",
+   "en": "Story Order",
+   "fr": "Ordre de l’histoire",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:editStoryOrderSummary",
+   "surface": "app",
+   "context": "CR-076 Chemistry Theatre (owner, 2026-12-05).",
+   "en": "How people discover you, scene by scene",
+   "fr": "Comment les gens vous découvrent, scène par scène",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:editStoryOrderBody",
+   "surface": "app",
+   "context": "CR-076 Chemistry Theatre (owner, 2026-12-05).",
+   "en": "Your opening scene comes first, then your first answer, your second scene, your other two answers, and the rest of your scenes. Reorder your scenes and answers above to change it.",
+   "fr": "Votre scène d’ouverture vient en premier, puis votre première réponse, votre deuxième scène, vos deux autres réponses et le reste de vos scènes. Réordonnez vos scènes et vos réponses ci-dessus pour la changer.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:coverOpenStory",
+   "surface": "app",
+   "context": "CR-076 Chemistry Theatre (owner, 2026-12-05).",
+   "en": "Open Story",
+   "fr": "Ouvrir l’histoire",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:coverMoreInterests",
+   "surface": "app",
+   "context": "CR-076 Chemistry Theatre (owner, 2026-12-05).",
+   "en": "+{count} more",
+   "fr": "+{count} de plus",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:sparkSheetTitle",
+   "surface": "app",
+   "context": "CR-076 Chemistry Theatre (owner, 2026-12-05).",
+   "en": "Send a Spark?",
+   "fr": "Envoyer une étincelle?",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:sparkSheetBody",
+   "surface": "app",
+   "context": "CR-076 Chemistry Theatre (owner, 2026-12-05).",
+   "en": "A Spark tells {name} this caught your attention. It doesn’t open a chat — if you both spark, you’ll play together first.",
+   "fr": "Une étincelle dit à {name} que ceci a retenu votre attention. Elle n’ouvre pas de conversation — si vous vous envoyez tous les deux une étincelle, vous jouerez d’abord ensemble.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:sparkSheetSend",
+   "surface": "app",
+   "context": "CR-076 Chemistry Theatre (owner, 2026-12-05).",
+   "en": "Send Spark",
+   "fr": "Envoyer l’étincelle",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:sparkSheetCancel",
+   "surface": "app",
+   "context": "CR-076 Chemistry Theatre (owner, 2026-12-05).",
+   "en": "Cancel",
+   "fr": "Annuler",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:matchSparkedTitle",
+   "surface": "app",
+   "context": "CR-076 Chemistry Theatre (owner, 2026-12-05).",
+   "en": "You both sparked.",
+   "fr": "Vous avez tous les deux envoyé une étincelle.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:matchSparkedBody",
+   "surface": "app",
+   "context": "CR-076 Chemistry Theatre (owner, 2026-12-05).",
+   "en": "Now discover how you connect.",
+   "fr": "Découvrez maintenant votre complicité.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:matchFirstGame",
+   "surface": "app",
+   "context": "CR-076 Chemistry Theatre (owner, 2026-12-05).",
+   "en": "Choose your first game",
+   "fr": "Choisissez votre premier jeu",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:matchNotNow",
+   "surface": "app",
+   "context": "CR-076 Chemistry Theatre (owner, 2026-12-05).",
+   "en": "Not now",
+   "fr": "Pas maintenant",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:matchYourPhoto",
+   "surface": "app",
+   "context": "CR-076 Chemistry Theatre (owner, 2026-12-05).",
+   "en": "Your photo",
+   "fr": "Votre photo",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:matchTheirPhoto",
+   "surface": "app",
+   "context": "CR-076 Chemistry Theatre (owner, 2026-12-05).",
+   "en": "{name}’s photo",
+   "fr": "Photo de {name}",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:playSectionChoose",
+   "surface": "app",
+   "context": "CR-076 Chemistry Theatre (owner, 2026-12-05).",
+   "en": "Choose a game",
+   "fr": "Choisir un jeu",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:duoYou",
+   "surface": "app",
+   "context": "CR-076 Chemistry Theatre (owner, 2026-12-05).",
+   "en": "You",
+   "fr": "Vous",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:secretTeaserHeadline",
+   "surface": "app",
+   "context": "CR-076 Chemistry Theatre (owner, 2026-12-05).",
+   "en": "A little more, shared by choice.",
+   "fr": "Un peu plus, partagé par choix.",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
+   "id": "app:youPreviewStory",
+   "surface": "app",
+   "context": "CR-076 Chemistry Theatre (owner, 2026-12-05).",
+   "en": "Preview story",
+   "fr": "Aperçu de l’histoire",
+   "flags": [],
+   "status": "unreviewed"
+  },
+  {
    "id": "admin:title",
    "surface": "admin",
    "context": "internal operations tool (operators, not consumers)",
    "en": "Twinnin operations",
    "fr": "Opérations Twinnin",
+   "flags": [],
+   "status": "reviewed"
+  },
+  {
+   "id": "admin:navUsers",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Users",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:navPhotos",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Photo review",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:photosTitle",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Photo review",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:guidePhotosWhat",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Every profile photo waits here until a person looks at it. Nobody else can see a photo until it is approved.",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:guidePhotosDo",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Approve a photo that is fine to show. Reject one that is not, with a short reason: the photo is deleted. Every decision is recorded with your name.",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:photosRefresh",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Refresh",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:photosWaiting",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "{n} waiting for review (oldest first).",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:photosNone",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "No photos are waiting for review.",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:photosNoName",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "No name yet",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:photosSecretSpark",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Secret Spark (private — non-explicit rule applies)",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:photosRereview",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Published automatically, then the person was reported — visible now; Reject takes it down",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:photosAlt",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Photo {n} uploaded by {name}",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:photosNoImage",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "The image could not be loaded. Refresh to try again.",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:photosSlot",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "photo",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:photosApprove",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Approve",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:photosReject",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Reject and delete",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:photosReason",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Reason (needed to reject)",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:photosReasonNeeded",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Type a reason before rejecting.",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:photosRejectConfirm",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Reject this photo? It will be deleted and cannot be restored.",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:photosApproved",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Approved {name}'s photo.",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:photosRejected",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Rejected and deleted {name}'s photo.",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:photosDeleteFailed",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "The decision is recorded, but the file could not be deleted yet.",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:errNotReviewable",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "That photo has already been decided. The list has been refreshed.",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:usersTitle",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Users",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:guideUsersWhat",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Look up any account to see who it is, check its details and fix problems.",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:guideUsersDo",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Search by email, phone number, user ID or the start of a name, and give a reason. Open an account to see its login, status and profile. You can fix the name, shorten or clear the bio, change the language, take down a photo or ask for a new age check. Every search and change is recorded.",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:usersQuery",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Email, phone, user ID or name",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:usersReason",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Reason for looking (recorded)",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:usersSearch",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Search",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:usersShowAll",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Show all users",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:usersReasonHint",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Needed for a search. Optional for Show all users.",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:sortAsc",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "sorted ascending, select to sort descending",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:sortDesc",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "sorted descending, select to sort ascending",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:sortNone",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "select to sort",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:usersPage",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Showing {from}–{to} of {total}",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:usersPrev",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Previous",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:usersNext",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Next",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:colActions2",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Actions",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:userEdit",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Edit",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:userDeleteRow",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Delete",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:userRealAccount",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Real account",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:usersNone",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "No account matches.",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:colName",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Name",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:colLogin",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Login",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:colAgeState",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Age status",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:colCreated",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Created",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:backToUsers",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Back to search",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:userViewedNotice",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Opening this account was recorded in the audit ledger.",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:userLoginTitle",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Login",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:userAccountTitle",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Account",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:userProfileTitle",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Profile",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:userPhotosTitle",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Photos",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:userRestrictionsTitle",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Restrictions",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:userActivityTitle",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Activity",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:userSupportTitle",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Support requests",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:userFixTitle",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Fix something",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:userField",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "What to change",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:userValue",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "New value",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:userChangeReason",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Reason for the change (recorded)",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:userSave",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Save change",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:userSaved",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Saved.",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:userTakeDown",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Take down",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:userAgeCheck",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Require a new age check",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:userAgeCheckHint",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Takes away age eligibility until the person passes a new check. You can't make an account eligible from here.",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:userDeleteTitle",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Delete",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:userDeleteTest",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Delete test account",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:userDeleteConfirm",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Delete this test account and all its data? This can't be undone.",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:userDeleted",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Account deleted.",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:userDeleteReal",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Real accounts are deleted through a data-rights request in Support. That process stays switched off until retention periods are decided.",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:factEmail",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Email",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:factPhone",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Phone",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:factLastSignIn",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Last sign-in",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:factCreated",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Created",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:factLastActive",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Last active",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:factJurisdiction",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Province or state",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:factLanguage",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Language",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:factAgeState",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Age status",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:factAgeBand",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Age range",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:factVerified",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Contact confirmed",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:factTest",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Test account",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:factName",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Name",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:factBio",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Bio",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:factInterests",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Interests",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:factReportsMade",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Reports made",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:factReportsReceived",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Reports received",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:factMatches",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Matches",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:factConnections",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Connections",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:yes",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Yes",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:no",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "No",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:none",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "None",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:errQuery",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Type at least 2 characters.",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:errBioRewrite",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "You can only shorten or clear a bio, not write new text.",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:errValue",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Check the value.",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:errNotTestAccount",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Only test accounts can be deleted here.",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:errDevOnly",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Test-account deletion works only on DEV.",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:errTransition",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "That age change isn't possible from the account's current status.",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:userFieldNames.display_name",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Name",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:userFieldNames.bio",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Bio (shorten or clear only)",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:userFieldNames.locale",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Language (en-CA, en-US or fr-CA)",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:ageStates.unknown",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Not checked yet",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:ageStates.eligible",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Eligible",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:ageStates.ineligible",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Not eligible",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:ageStates.additional_required",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "New check required",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:photoStates.pending_review",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Waiting for review",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:photoStates.approved",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Approved",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:photoStates.rejected",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Taken down",
+   "fr": null,
+   "flags": [],
+   "status": "missing"
+  },
+  {
+   "id": "admin:guideSummary",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "What this tab is for",
+   "fr": "À quoi sert cet onglet",
+   "flags": [],
+   "status": "reviewed"
+  },
+  {
+   "id": "admin:guideReportsWhat",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "When someone in the app reports another person, the report lands here. This is where you decide whether a rule was broken.",
+   "fr": "Quand une personne signale quelqu’un dans l’application, le signalement arrive ici. C’est ici que vous décidez si une règle a été enfreinte.",
+   "flags": [],
+   "status": "reviewed"
+  },
+  {
+   "id": "admin:guideReportsDo",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Open a report, read what the reporter wrote, and pick a decision. If a rule was broken, you can restrict the reported account (for example, a 30-day suspension). The person who was reported never sees who reported them or what you wrote.",
+   "fr": "Ouvrez un signalement, lisez ce que la personne a écrit et choisissez une décision. Si une règle a été enfreinte, vous pouvez restreindre le compte visé (par exemple, une suspension de 30 jours). La personne visée ne voit jamais qui l’a signalée ni ce que vous avez écrit.",
+   "flags": [],
+   "status": "reviewed"
+  },
+  {
+   "id": "admin:guideAnalyticsWhat",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "A weekly summary of how the app is being used: sign-ups, matches, games played, messages, calls, dates, blocks and reports.",
+   "fr": "Un résumé hebdomadaire de l’utilisation de l’application : inscriptions, jumelages, parties jouées, messages, appels, rendez-vous, blocages et signalements.",
+   "flags": [],
+   "status": "reviewed"
+  },
+  {
+   "id": "admin:guideAnalyticsDo",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Pick a period to see the counts. Numbers are grouped by province or state and by language, never by person. Very small numbers are hidden to protect privacy. This tab is for looking only: nothing here changes the app.",
+   "fr": "Choisissez une période pour voir les décomptes. Les chiffres sont regroupés par province ou État et par langue, jamais par personne. Les très petits nombres sont masqués pour protéger la vie privée. Cet onglet sert seulement à consulter : rien ici ne modifie l’application.",
+   "flags": [],
+   "status": "reviewed"
+  },
+  {
+   "id": "admin:guideFlagsWhat",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "A way to try two versions of something small, like a wording or a layout, with part of your users to see which works better.",
+   "fr": "Une façon d’essayer deux versions d’un petit élément, comme un libellé ou une mise en page, auprès d’une partie des utilisateurs pour voir laquelle fonctionne le mieux.",
+   "flags": [],
+   "status": "reviewed"
+  },
+  {
+   "id": "admin:guideFlagsDo",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Create a flag as a draft, choose the versions and the split (for example 50 / 50), then start it. Stop it when you are done. A flag can never touch safety, age checks, consent, moderation, pricing or location. If you are not running a test, you can ignore this tab.",
+   "fr": "Créez un indicateur à l’état de brouillon, choisissez les versions et la répartition (par exemple 50 / 50), puis lancez-le. Arrêtez-le quand vous avez terminé. Un indicateur ne peut jamais toucher la sécurité, la vérification de l’âge, le consentement, la modération, les prix ni la localisation. Si vous ne faites pas de test, vous pouvez ignorer cet onglet.",
+   "flags": [],
+   "status": "reviewed"
+  },
+  {
+   "id": "admin:guideSupportWhat",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Help requests people send from the app's Help screen, including appeals against a restriction.",
+   "fr": "Les demandes d’aide envoyées depuis l’écran Aide de l’application, y compris les appels contre une restriction.",
+   "flags": [],
+   "status": "reviewed"
+  },
+  {
+   "id": "admin:guideSupportDo",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "Open a request, take it, and reply. Replies are signed \"Twinnin support\". Appeals arrive here too: you choose to uphold or lift the restriction. You can only reach a person through a request they opened; there is no search.",
+   "fr": "Ouvrez une demande, prenez-la en charge et répondez. Les réponses sont signées « Soutien Twinnin ». Les appels arrivent aussi ici : vous choisissez de maintenir ou de lever la restriction. Vous ne pouvez joindre une personne que par une demande qu’elle a ouverte; il n’y a pas de recherche.",
    "flags": [],
    "status": "reviewed"
   },
@@ -7298,6 +10709,15 @@
    "context": "internal operations tool (operators, not consumers)",
    "en": "You applied this restriction, so another safety lead must decide the appeal.",
    "fr": "Vous avez appliqué cette restriction : un autre responsable de la sécurité doit trancher l'appel.",
+   "flags": [],
+   "status": "reviewed"
+  },
+  {
+   "id": "admin:appealSelfReview",
+   "surface": "admin",
+   "context": "internal operations tool (operators, not consumers)",
+   "en": "You applied this restriction. Your decision will be recorded as not independent.",
+   "fr": "Vous avez appliqué cette restriction. Votre décision sera consignée comme non indépendante.",
    "flags": [],
    "status": "reviewed"
   },
@@ -7946,186 +11366,6 @@
    "context": "internal operations tool (operators, not consumers)",
    "en": "No export link can be issued right now.",
    "fr": "Aucun lien d’exportation ne peut être émis pour le moment.",
-   "flags": [],
-   "status": "reviewed"
-  },
-  {
-   "id": "admin:errInvitationRefused",
-   "surface": "admin",
-   "context": "internal operations tool (operators, not consumers)",
-   "en": "The invitation was refused. Check the jurisdiction and the expiry.",
-   "fr": "L’invitation a été refusée. Vérifiez la juridiction et l’expiration.",
-   "flags": [],
-   "status": "reviewed"
-  },
-  {
-   "id": "admin:navInvitations",
-   "surface": "admin",
-   "context": "internal operations tool (operators, not consumers)",
-   "en": "Invitations",
-   "fr": "Invitations",
-   "flags": [],
-   "status": "reviewed"
-  },
-  {
-   "id": "admin:invTitle",
-   "surface": "admin",
-   "context": "internal operations tool (operators, not consumers)",
-   "en": "Closed-beta invitations",
-   "fr": "Invitations à la bêta fermée",
-   "flags": [],
-   "status": "reviewed"
-  },
-  {
-   "id": "admin:invIntro",
-   "surface": "admin",
-   "context": "internal operations tool (operators, not consumers)",
-   "en": "Each invitation admits one person to one jurisdiction. Its link is shown ONCE, when issued: send it to that person only, through an approved channel, and never paste it into a case, a ticket or a log.",
-   "fr": "Chaque invitation donne accès à une seule personne dans une seule juridiction. Son lien n’est affiché qu’une seule fois, au moment de sa création : envoyez-le uniquement à cette personne par un canal approuvé et ne le copiez jamais dans une demande, un billet ou un journal.",
-   "flags": [],
-   "status": "reviewed"
-  },
-  {
-   "id": "admin:invIssueTitle",
-   "surface": "admin",
-   "context": "internal operations tool (operators, not consumers)",
-   "en": "Issue an invitation",
-   "fr": "Émettre une invitation",
-   "flags": [],
-   "status": "reviewed"
-  },
-  {
-   "id": "admin:invJurisdiction",
-   "surface": "admin",
-   "context": "internal operations tool (operators, not consumers)",
-   "en": "Jurisdiction",
-   "fr": "Juridiction",
-   "flags": [],
-   "status": "reviewed"
-  },
-  {
-   "id": "admin:invExpires",
-   "surface": "admin",
-   "context": "internal operations tool (operators, not consumers)",
-   "en": "Expires",
-   "fr": "Expiration",
-   "flags": [],
-   "status": "reviewed"
-  },
-  {
-   "id": "admin:invDecision",
-   "surface": "admin",
-   "context": "internal operations tool (operators, not consumers)",
-   "en": "Decision reference",
-   "fr": "Référence de la décision",
-   "flags": [],
-   "status": "reviewed"
-  },
-  {
-   "id": "admin:invIssue",
-   "surface": "admin",
-   "context": "internal operations tool (operators, not consumers)",
-   "en": "Issue invitation",
-   "fr": "Émettre l’invitation",
-   "flags": [],
-   "status": "reviewed"
-  },
-  {
-   "id": "admin:invIssued",
-   "surface": "admin",
-   "context": "internal operations tool (operators, not consumers)",
-   "en": "Invitation link path (shown once; add the deployment's invitation host):",
-   "fr": "Chemin du lien d’invitation (affiché une seule fois; ajoutez l’hôte d’invitation du déploiement) :",
-   "flags": [],
-   "status": "reviewed"
-  },
-  {
-   "id": "admin:invNone",
-   "surface": "admin",
-   "context": "internal operations tool (operators, not consumers)",
-   "en": "No invitations yet.",
-   "fr": "Aucune invitation pour l’instant.",
-   "flags": [],
-   "status": "reviewed"
-  },
-  {
-   "id": "admin:colJurisdiction",
-   "surface": "admin",
-   "context": "internal operations tool (operators, not consumers)",
-   "en": "Jurisdiction",
-   "fr": "Juridiction",
-   "flags": [],
-   "status": "reviewed"
-  },
-  {
-   "id": "admin:colExpires",
-   "surface": "admin",
-   "context": "internal operations tool (operators, not consumers)",
-   "en": "Expires",
-   "fr": "Expiration",
-   "flags": [],
-   "status": "reviewed"
-  },
-  {
-   "id": "admin:colInvState",
-   "surface": "admin",
-   "context": "internal operations tool (operators, not consumers)",
-   "en": "State",
-   "fr": "État",
-   "flags": [],
-   "status": "reviewed"
-  },
-  {
-   "id": "admin:invStates.active",
-   "surface": "admin",
-   "context": "internal operations tool (operators, not consumers)",
-   "en": "Active",
-   "fr": "Active",
-   "flags": [],
-   "status": "reviewed"
-  },
-  {
-   "id": "admin:invStates.revoked",
-   "surface": "admin",
-   "context": "internal operations tool (operators, not consumers)",
-   "en": "Revoked",
-   "fr": "Révoquée",
-   "flags": [],
-   "status": "reviewed"
-  },
-  {
-   "id": "admin:invStates.redeemed",
-   "surface": "admin",
-   "context": "internal operations tool (operators, not consumers)",
-   "en": "Used",
-   "fr": "Utilisée",
-   "flags": [],
-   "status": "reviewed"
-  },
-  {
-   "id": "admin:invStates.expired",
-   "surface": "admin",
-   "context": "internal operations tool (operators, not consumers)",
-   "en": "Expired",
-   "fr": "Expirée",
-   "flags": [],
-   "status": "reviewed"
-  },
-  {
-   "id": "admin:invRevoke",
-   "surface": "admin",
-   "context": "internal operations tool (operators, not consumers)",
-   "en": "Revoke",
-   "fr": "Révoquer",
-   "flags": [],
-   "status": "reviewed"
-  },
-  {
-   "id": "admin:invRevokeReason",
-   "surface": "admin",
-   "context": "internal operations tool (operators, not consumers)",
-   "en": "Reason for revoking (operators only)",
-   "fr": "Motif de la révocation (opérateurs seulement)",
    "flags": [],
    "status": "reviewed"
   },

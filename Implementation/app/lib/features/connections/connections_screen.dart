@@ -170,9 +170,12 @@ class _ConnectionRow extends StatelessWidget {
         child: _Panel(
           child: Row(
             children: [
-              PersonAvatar(
-                userId: connection.counterpartyId,
-                name: connection.displayName,
+              _Constellation(
+                unlocked: true,
+                avatar: PersonAvatar(
+                  userId: connection.counterpartyId,
+                  name: connection.displayName,
+                ),
               ),
               const SizedBox(width: Space.s4),
               Expanded(
@@ -224,10 +227,13 @@ class _Row extends StatelessWidget {
           children: [
             // CN-03: 70% opacity on a matched-not-connected row. One of two
             // signals, the other being the Play pill — never opacity alone.
-            PersonAvatar(
-              userId: match.counterpartyId,
-              name: match.displayName,
-              dimmed: !match.connected,
+            _Constellation(
+              unlocked: match.connected,
+              avatar: PersonAvatar(
+                userId: match.counterpartyId,
+                name: match.displayName,
+                dimmed: !match.connected,
+              ),
             ),
             const SizedBox(width: Space.s4),
             Expanded(
@@ -270,6 +276,54 @@ class _Row extends StatelessWidget {
       ),
     );
   }
+}
+
+/// CHEMISTRY THEATRE (2026-12-05, page 18): a connection as two points joined by a line — you, a small gold point,
+/// and them. The LINE carries the real state: solid gold once chat is unlocked (a persistent connection), dashed
+/// champagne while you are matched and still to play. Only the states the server reports; never an invented one.
+/// Decorative — the row's words say the state, so the line is never the sole carrier of meaning.
+class _Constellation extends StatelessWidget {
+  const _Constellation({required this.unlocked, required this.avatar});
+
+  final bool unlocked;
+  final Widget avatar;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      ExcludeSemantics(
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 12,
+              height: 12,
+              decoration: const BoxDecoration(shape: BoxShape.circle, gradient: BrandGold.sheen),
+            ),
+            SizedBox(
+              width: 22,
+              height: 2,
+              child: unlocked
+                  ? const DecoratedBox(decoration: BoxDecoration(gradient: BrandGold.sheen))
+                  : Row(
+                      children: [
+                        for (var i = 0; i < 3; i++)
+                          Container(
+                            width: 4,
+                            height: 1.4,
+                            margin: const EdgeInsets.only(right: 3),
+                            color: BrandGold.champagneSolid.withValues(alpha: 0.6),
+                          ),
+                      ],
+                    ),
+            ),
+          ],
+        ),
+      ),
+      avatar,
+    ],
+  );
 }
 
 class _Empty extends StatelessWidget {

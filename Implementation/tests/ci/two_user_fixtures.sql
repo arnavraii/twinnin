@@ -13,6 +13,24 @@ begin;
 
 create schema if not exists fixtures;
 
+-- CR-075: a FINISHED profile is six approved photos and three answers, through the same domain functions a person's
+-- would use. Every suite that needs a discoverable fixture calls this rather than restating it.
+create schema if not exists fixtures;
+create or replace function fixtures.finish_profile(p_user uuid)
+returns void language plpgsql as $$
+declare v_media uuid;
+begin
+  perform app.set_profile_interests(p_user, array['hiking', 'cooking', 'wine']);
+  for i in 1 .. 6 loop
+    select id into v_media from app.claim_media_slot(
+      p_user, p_user::text || '/fixture-' || i || '.jpg', 'image/jpeg', 1000);
+    perform app.confirm_media_upload(p_user, v_media);
+    perform app.review_media(v_media, true, 'fixtures');
+  end loop;
+  perform app.set_profile_prompts(p_user, '[{"question":"ideal_sunday","answer":"A long walk."},
+    {"question":"ask_me_about","answer":"Sourdough."},{"question":"small_joy","answer":"Fresh snow."}]'::jsonb);
+end $$;
+
 create or replace function fixtures.seed_policy(
   p_jurisdiction text,
   p_ceiling app.intensity_level default 'flirty',
@@ -105,17 +123,8 @@ begin
   -- requirement is the product's, and the fixtures move to meet it rather than
   -- the assertions moving to accommodate them (rule 58).
   if p_complete then
-    perform app.set_profile_interests(v_id, array['hiking', 'cooking', 'wine']);
-    declare
-      v_media uuid;
-    begin
-      select id into v_media from app.claim_media_slot(
-        v_id, v_id::text || '/fixture.jpg', 'image/jpeg', 1000);
-      perform app.confirm_media_upload(v_id, v_media);
-      -- Reviewed by a named fixture reviewer, through the same function a real
-      -- reviewer uses. No fixture sets `state` directly.
-      perform app.review_media(v_media, true, 'fixtures');
-    end;
+    -- CR-075: six approved photos and three answers (rule 58: the fixture moves to meet the product).
+    perform fixtures.finish_profile(v_id);
   end if;
 
   return v_id;

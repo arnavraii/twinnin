@@ -123,16 +123,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       _identity != null &&
       (_identity != 'self_describe' || _describe.text.trim().isNotEmpty);
 
-  String _label(L10n l10n, String code) => switch (code) {
-    'woman' => l10n.identityWoman,
-    'man' => l10n.identityMan,
-    'non_binary' => l10n.identityNonBinary,
-    'agender' => l10n.identityAgender,
-    'genderfluid' => l10n.identityGenderfluid,
-    'two_spirit' => l10n.identityTwoSpirit,
-    'self_describe' => l10n.identitySelfDescribe,
-    _ => l10n.identityPreferNotToSay,
-  };
+  String _label(L10n l10n, String code) => identityLabel(l10n, code);
 
   /// A starter puts its OPENING PHRASE into the line for the person to finish — never a written biography. It is
   /// added after anything already there, never replacing it, and only while it fits the limit.
@@ -867,3 +858,15 @@ class _IdentityOption extends StatelessWidget {
     ),
   );
 }
+
+/// The localized label for a stored gender-identity code — one mapping, shared with Edit Your Story.
+String identityLabel(L10n l10n, String code) => switch (code) {
+  'woman' => l10n.identityWoman,
+  'man' => l10n.identityMan,
+  'non_binary' => l10n.identityNonBinary,
+  'agender' => l10n.identityAgender,
+  'genderfluid' => l10n.identityGenderfluid,
+  'two_spirit' => l10n.identityTwoSpirit,
+  'self_describe' => l10n.identitySelfDescribe,
+  _ => l10n.identityPreferNotToSay,
+};

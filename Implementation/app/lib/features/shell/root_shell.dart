@@ -51,6 +51,7 @@ import '../../design/components/screen.dart';
 import '../../design/components/text.dart';
 import '../../design/surface.dart';
 import '../../design/tokens/colours.dart';
+import '../../design/components/brand_gold.dart';
 import '../../design/tokens/typography.dart';
 import '../../design/theme.dart';
 import '../../design/tokens/motion.dart';
@@ -62,6 +63,7 @@ import '../../domain/eligibility.dart';
 import '../../domain/result.dart';
 import '../../l10n/app_localizations.dart';
 import '../account/notification_settings_screen.dart';
+import '../account/membership_screen.dart';
 import '../account/verification_status_screen.dart';
 import '../account/you_header.dart';
 import '../call/call_screen.dart';
@@ -430,8 +432,13 @@ class _RootShellState extends State<RootShell> {
       // back control — the two pills are the routes out.
       final matched = widget.discovery.justMatched;
       if (matched != null) {
+        final theirs = widget.discovery.photosOf(matched.id);
+        final mine = AccountScope.maybeOf(context)?.profile?.photos
+            .where((p) => p.state == MediaState.approved);
         return MatchScreen(
           counterpartyName: matched.displayName,
+          theirPhoto: theirs == null || theirs.isEmpty ? null : theirs.first.url,
+          myPhoto: mine == null || mine.isEmpty ? null : mine.first.url,
           onPlayNow: _closeMatch,
           onKeepLooking: _closeMatch,
         );
@@ -702,7 +709,10 @@ class _TabBody extends StatelessWidget {
     }
 
     return switch (tab) {
-      RootTab.discover => _DiscoverTab(discovery: discovery),
+      RootTab.discover => _FinishProfile(
+        discovery: discovery,
+        child: _DiscoverTab(discovery: discovery),
+      ),
       // M7. The lobby; the stage replaces the whole shell once a round is in
       // hand, so it is not rendered inside a tab.
       RootTab.play => PlayTab(
@@ -761,26 +771,48 @@ class _TabBody extends StatelessWidget {
           : YouProfileHeader(
               loadSettings: account.settings,
               loadPhotos: profile.ownPhotos,
+              // CHEMISTRY THEATRE (page 21): the real story completion and a direct way to preview it.
+              requirements: profile.requirements,
+              onPreview: !eligible
+                  ? null
+                  : () => openStory(
+                      context,
+                      account,
+                      profile,
+                      onPreferences: () => openPreferences(context, discovery),
+                      onComfort: () => openComfort(context, account),
+                      initialTab: 1,
+                    ),
               onEdit: !eligible
                   ? null
-                  : () => openEditProfile(context, account, profile),
+                  : () => openStory(
+                      context,
+                      account,
+                      profile,
+                      onPreferences: () => openPreferences(context, discovery),
+                      onComfort: () => openComfort(context, account),
+                    ),
             ),
-      onEditProfile: account == null || profile == null || !eligible
+      // Unified profile redesign (2026-12-05): ONE editor for photos, questions, about you and the Secret Spark.
+      onEditStory: account == null || profile == null || !eligible
           ? null
-          : () => openEditProfile(context, account, profile),
-      onInterests: profile == null || !eligible
+          : () => openStory(
+              context,
+              account,
+              profile,
+              onPreferences: () => openPreferences(context, discovery),
+              onComfort: () => openComfort(context, account),
+            ),
+      onMembership: scope?.entitlements == null
           ? null
-          : () => openInterests(context, profile),
-      onPhotos: profile == null || !eligible
-          ? null
-          : () => openPhotos(context, profile),
-      onPrompts: account == null || profile == null || !eligible
-          ? null
-          : () => openStory(context, account, profile),
-      onPreferences: account == null || !eligible
-          ? null
-          : () => openPreferences(context, discovery),
-      onComfort: account == null ? null : () => openComfort(context, account),
+          : () => Navigator.of(context).push(
+              PageRouteBuilder<void>(
+                pageBuilder: (routeContext, _, _) => MembershipScreen(
+                  load: scope!.entitlements!.mine,
+                  onBack: () => Navigator.of(routeContext).maybePop(),
+                ),
+              ),
+            ),
       onLanguage: account == null || scope == null
           ? null
           : () => openLanguage(context, account, scope.locale),
@@ -904,6 +936,97 @@ void _openSafetyResources(
 /// labels away (icons stay, every tab still one tap and still named for assistive technology); scrolling up, or
 /// leaving Discover, brings them back. Presentation only — it changes no state and no navigation.
 final _discoverNavCompact = ValueNotifier<bool>(false);
+
+/// CR-075: a profile that finished onboarding but is below the minimums (one that predates the rule, or one that
+/// dropped below it) is OUT of Discover — the server decides that. This says so above the feed and opens Edit Your
+/// Story, which shows "Photos: X/6" and "Questions: X/3". Never shown without the server's answer.
+class _FinishProfile extends StatelessWidget {
+  const _FinishProfile({required this.discovery, required this.child});
+
+  final DiscoveryController discovery;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final scope = AccountScope.maybeOf(context);
+    final profile = scope?.profile;
+    final account = scope?.client;
+    if (profile == null || account == null) return child;
+    return ListenableBuilder(
+      listenable: profile,
+      builder: (context, _) {
+        final r = profile.requirements;
+        if (r == null || r.discoverMet || !r.onboardingCompleted) return child;
+        final l10n = L10n.of(context);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SafeArea(
+              bottom: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  Layout.gutter,
+                  Space.s3,
+                  Layout.gutter,
+                  Space.s2,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    BrandText(
+                      l10n.finishProfileTitle,
+                      TypeScale.title,
+                      BrandGold.textPrimary,
+                      header: true,
+                    ),
+                    const SizedBox(height: Space.s1),
+                    BrandText(
+                      r.onboardingMet
+                          ? l10n.requirementsWaiting(r.minPhotos)
+                          : l10n.requirementsHidden(r.minPhotos, r.minAnswers),
+                      TypeScale.body,
+                      BrandGold.textSecondary,
+                    ),
+                    const SizedBox(height: Space.s1),
+                    BrandText(
+                      '${l10n.requirementsPhotos(r.photosCounted, r.minPhotos)}  ·  '
+                      '${l10n.requirementsQuestions(r.answers, r.minAnswers)}',
+                      TypeScale.caption,
+                      BrandGold.textSecondary,
+                    ),
+                    if (!r.onboardingMet) ...[
+                      const SizedBox(height: Space.s3),
+                      BrandButton(
+                        // Outlined: Discover keeps its one accent-filled element (rule 22).
+                        kind: BrandButtonKind.outline,
+                        label: l10n.finishProfileAction,
+                        onPressed: () => openStory(
+                          context,
+                          account,
+                          profile,
+                          onPreferences: () =>
+                              openPreferences(context, discovery),
+                          onComfort: () => openComfort(context, account),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+            Expanded(
+              child: MediaQuery.removePadding(
+                context: context,
+                removeTop: true,
+                child: child,
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
 
 class _DiscoverTab extends StatelessWidget {
   const _DiscoverTab({required this.discovery});

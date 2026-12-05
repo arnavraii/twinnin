@@ -400,4 +400,21 @@ abstract final class BrandGold {
   /// TWINNIN UI redesign §3.1: the dark veil behind a control that floats on a photograph (black at 55%), so the
   /// control stays legible whatever the photo is.
   static const veil = Color(0x8C090909);
+
+  // ---------------------------------------------------------------- CHEMISTRY THEATRE (owner's design spec, 2026-12-05)
+  /// Obsidian and charcoal: the structure. Gold stays an accent, never the default for text or borders.
+  static const obsidian = Color(0xFF070708);
+  static const charcoal = Color(0xFF151517);
+  static const charcoalHigh = Color(0xFF202023);
+  static const bronze = Color(0xFF8C6400);
+  static const brightGold = Color(0xFFF0C94A);
+  static const champagneSolid = Color(0xFFF5E5AE);
+  static const textMuted = Color(0xFF7D776D);
+
+  /// The two people's ENERGY: one rose, one teal. Used ONLY where two people or their connection are represented —
+  /// never as a state colour (a mismatch is never red, rule 24), never as a button fill.
+  static const roseDeep = Color(0xFF7D164A);
+  static const rose = Color(0xFFB42A68);
+  static const tealDeep = Color(0xFF0D6971);
+  static const teal = Color(0xFF18A0A3);
 }

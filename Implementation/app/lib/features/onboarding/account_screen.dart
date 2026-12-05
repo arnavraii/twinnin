@@ -21,14 +21,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../design/components/brand_gold.dart';
+import '../../design/components/brand_step.dart';
 import 'jurisdiction_screen.dart' show CountryFlag;
 
-import '../../design/components/back.dart';
-import '../../design/components/pill.dart';
-import '../../design/components/screen.dart';
-import '../../design/components/text.dart';
 import '../../design/surface.dart';
-import '../../design/theme.dart';
 import '../../design/tokens/shape.dart';
 import '../../design/tokens/space.dart';
 import '../../design/tokens/typography.dart';
@@ -106,14 +102,22 @@ class _AccountContactScreenState extends State<AccountContactScreen> {
     // The owner's mockup (2026-12-03): the black-and-gold frame with ruby waves, the logo header, a two-tone title,
     // the provider(s), "or", the phone number with its flag and +1, and the screen's ONE gold fill, "Send me a code".
     return BrandFrame(
-      waves: true,
+      scene: TheatreScene.opening, // CHEMISTRY THEATRE (2026-12-05)
       child: ListView(
         padding: const EdgeInsets.symmetric(horizontal: Space.s6),
         children: [
           BrandLogoHeader(onBack: widget.onBack),
           const SizedBox(height: Space.s10),
-          BrandTwoToneTitle(l10n.accountHeadline, breakBeforeGold: true),
-          const SizedBox(height: Space.s4),
+          // CHEMISTRY THEATRE (2026-12-05): "Start your story." / "Choose a secure way to continue."
+          BrandTwoToneTitle(l10n.authStartTitle, goldWords: 1),
+          const SizedBox(height: Space.s2),
+          BrandText(
+            l10n.authStartSubtitle,
+            TypeScale.bodyL,
+            BrandGold.textPrimary,
+            align: TextAlign.center,
+          ),
+          const SizedBox(height: Space.s3),
           // Concept 2 is not concept 1, said where the person is deciding (rule 64): the body says it for every way in.
           BrandText(
             l10n.accountBody,
@@ -125,28 +129,24 @@ class _AccountContactScreenState extends State<AccountContactScreen> {
 
           // THE PROVIDERS FIRST, never filled gold. Google's mark is its official file (owner approved the download,
           // 2026-12-03); Apple's is not added until Sign in with Apple exists.
-          if (widget.onGoogle != null) ...[
-            BrandButton(
+          // THE PROVIDERS FIRST, as elegant horizontal rows (spec §3) — never filled gold. Google's mark is its official
+          // file (owner approved the download, 2026-12-03); Apple's is not added until Sign in with Apple exists.
+          if (widget.onGoogle != null)
+            _MethodRow(
               label: l10n.accountGoogle,
-              onPressed: widget.busy ? null : widget.onGoogle,
-              kind: BrandButtonKind.provider,
-              // Google's official "G" (assets/images/icons/google/README.md), 20 dp beside the words.
+              onTap: widget.busy ? null : widget.onGoogle,
               leading: const Image(
                 image: AssetImage('assets/images/icons/google/google_g.png'),
-                width: 26,
-                height: 26,
+                width: 24,
+                height: 24,
               ),
             ),
-            const SizedBox(height: Space.s3),
-          ],
-          if (widget.onApple != null) ...[
-            BrandButton(
+          if (widget.onApple != null)
+            _MethodRow(
               label: l10n.accountApple,
-              onPressed: widget.busy ? null : widget.onApple,
-              kind: BrandButtonKind.provider,
+              onTap: widget.busy ? null : widget.onApple,
+              leading: const Icon(Icons.apple, size: 26, color: BrandGold.textPrimary),
             ),
-            const SizedBox(height: Space.s3),
-          ],
           if (widget.onGoogle != null || widget.onApple != null) ...[
             const SizedBox(height: Space.s3),
             _OrDivider(l10n.accountOrDivider),
@@ -179,6 +179,23 @@ class _AccountContactScreenState extends State<AccountContactScreen> {
             hint: l10n.accountPhoneFieldLabel,
             flag: CountryFlag.of(widget.country),
           ),
+          const SizedBox(height: Space.s3),
+          // A private key into Twinnin: the lock and the verification note.
+          Row(
+            children: [
+              const ExcludeSemantics(
+                child: Icon(Icons.lock_outline, size: 18, color: BrandGold.champagneSolid),
+              ),
+              const SizedBox(width: Space.s2),
+              Expanded(
+                child: BrandText(
+                  l10n.authPhonePrivate,
+                  TypeScale.caption,
+                  BrandGold.textSecondary,
+                ),
+              ),
+            ],
+          ),
           const SizedBox(height: Space.s8),
           BrandButton(
             label: l10n.accountSendCode,
@@ -191,6 +208,42 @@ class _AccountContactScreenState extends State<AccountContactScreen> {
       ),
     );
   }
+}
+
+/// One way in, as an editorial row: the mark, the words, a quiet chevron, a hairline beneath. 56 dp tall.
+class _MethodRow extends StatelessWidget {
+  const _MethodRow({required this.label, required this.onTap, required this.leading});
+
+  final String label;
+  final VoidCallback? onTap;
+  final Widget leading;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    enabled: onTap != null,
+    label: label,
+    excludeSemantics: true,
+    child: BrandTap(
+      radius: BorderRadius.circular(12),
+      onTap: onTap,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 60),
+        decoration: const BoxDecoration(
+          border: Border(bottom: BorderSide(color: BrandGold.cardEdge)),
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: Space.s2),
+        child: Row(
+          children: [
+            SizedBox(width: 32, child: Center(child: leading)),
+            const SizedBox(width: Space.s4),
+            Expanded(child: BrandText(label, TypeScale.bodyL, BrandGold.textPrimary)),
+            const Icon(Icons.chevron_right, color: BrandGold.mid),
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 /// "or" between two hairlines.
@@ -460,76 +513,68 @@ class _AccountCodeScreenState extends State<AccountCodeScreen> {
     final length = _controller.text.length;
     final complete = length >= _minCodeLength && length <= _maxCodeLength;
 
-    return TwinninScreen(
-      surfaceClass: SurfaceClass.workshop,
-      chrome: widget.onBack == null ? null : BackChrome(onBack: widget.onBack),
-      child: PillAccentScope(
-        screenName: 'ON-06 Verification code',
-        child: ContentColumn(
-          child: ListView(
-            children: [
-              const SizedBox(height: Space.s6),
-              TwinninText.displayL(l10n.accountCodeHeadline),
-              const SizedBox(height: Space.s4),
-              TwinninText.bodyL(
-                l10n.accountCodeSentTo(widget.contact),
-                ink: InkLevel.mid,
-              ),
-
-              const SizedBox(height: Space.s8),
-              // EXCLUDED FROM SEMANTICS, not hidden. The field below now
-              // carries this text as its own accessibility label, so leaving
-              // the caption in the tree would read it out twice — and would
-              // put two nodes with the same words on one screen, which is how
-              // a harness taps the caption instead of the field.
-              ExcludeSemantics(
-                child: TwinninText.caption(
-                  l10n.accountCodeLabel.toUpperCase(),
-                  ink: InkLevel.lo,
-                ),
-              ),
-              const SizedBox(height: Space.s2),
-              TextLine(
-                semanticLabel: l10n.accountCodeLabel,
-                controller: _controller,
-                focusNode: _focus,
-                keyboardType: TextInputType.number,
-                align: TextAlign.center,
-                inputFormatters: [
-                  FilteringTextInputFormatter.digitsOnly,
-                  LengthLimitingTextInputFormatter(_maxCodeLength),
-                ],
-              ),
-
-              if (widget.invalid) ...[
-                const SizedBox(height: Space.s3),
-                // A rejected code is a fact, not an accusation. It takes
-                // `state.caution`-weight copy, no shake and no error sound —
-                // the same posture as a game mismatch, for the same reason.
-                TwinninText.caption(l10n.accountCodeInvalid),
-              ],
-
-              const SizedBox(height: Space.s14),
-              Pill(
-                label: l10n.accountCodeConfirm,
-                onPressed: complete && !widget.busy
-                    ? () => widget.onConfirm(_controller.text)
-                    : null,
-                emphasis: PillEmphasis.filled,
-                expand: true,
-              ),
-              const SizedBox(height: Space.s3),
-              Pill(
-                label: l10n.accountCodeResend,
-                onPressed: widget.busy ? null : widget.onResend,
-                emphasis: PillEmphasis.quiet,
-                expand: true,
-              ),
-              const SizedBox(height: Space.s10),
-            ],
+    // CHEMISTRY THEATRE (2026-12-05): complete the connection — six faint gold points, one lit per digit entered.
+    // The code's LENGTH stays the server's (6-10): the points are decoration, never a cell count the field enforces.
+    final phone = widget.contact.startsWith('+');
+    return BrandStepScreen(
+      title: phone ? l10n.authCodeTitle : l10n.accountCodeHeadline,
+      goldWords: 2,
+      intro: l10n.accountCodeSentTo(widget.contact),
+      onBack: widget.onBack,
+      scene: TheatreScene.points,
+      sceneLit: length.clamp(0, 6),
+      action: BrandButton(
+        label: l10n.accountCodeConfirm,
+        onPressed: complete && !widget.busy
+            ? () => widget.onConfirm(_controller.text)
+            : null,
+      ),
+      children: [
+        // EXCLUDED FROM SEMANTICS, not hidden: the field carries this text as its own accessibility label, so leaving
+        // the caption in the tree would read it out twice.
+        ExcludeSemantics(
+          child: BrandText(
+            l10n.accountCodeLabel.toUpperCase(),
+            TypeScale.label.copyWith(letterSpacing: 1.4),
+            BrandGold.brightGold,
           ),
         ),
-      ),
+        const SizedBox(height: Space.s2),
+        TextLine(
+          semanticLabel: l10n.accountCodeLabel,
+          controller: _controller,
+          focusNode: _focus,
+          keyboardType: TextInputType.number,
+          align: TextAlign.center,
+          inputFormatters: [
+            FilteringTextInputFormatter.digitsOnly,
+            LengthLimitingTextInputFormatter(_maxCodeLength),
+          ],
+        ),
+        if (widget.invalid) ...[
+          const SizedBox(height: Space.s3),
+          // A rejected code is a fact, not an accusation: no shake, no error sound, no red.
+          BrandText(l10n.accountCodeInvalid, TypeScale.caption, BrandGold.textSecondary),
+        ],
+        const SizedBox(height: Space.s4),
+        Row(
+          children: [
+            const ExcludeSemantics(
+              child: Icon(Icons.lock_outline, size: 18, color: BrandGold.champagneSolid),
+            ),
+            const SizedBox(width: Space.s2),
+            Expanded(
+              child: BrandText(l10n.authCodePrivate, TypeScale.caption, BrandGold.textSecondary),
+            ),
+          ],
+        ),
+        const SizedBox(height: Space.s6),
+        BrandButton(
+          label: l10n.accountCodeResend,
+          onPressed: widget.busy ? null : widget.onResend,
+          kind: BrandButtonKind.outline,
+        ),
+      ],
     );
   }
 }

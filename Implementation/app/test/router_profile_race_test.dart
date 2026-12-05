@@ -42,6 +42,17 @@ class _Gated implements ProfileClient {
         pendingMedia: 0,
         hasLocation: true,
         isComplete: true,
+        // CR-075 (rule 58): a finished profile, as the server now records it.
+        requirements: ProfileRequirements(
+          photosCounted: 6,
+          photosApproved: 6,
+          answers: 3,
+          minPhotos: 6,
+          minAnswers: 3,
+          onboardingMet: true,
+          discoverMet: true,
+          onboardingCompleted: true,
+        ),
       ),
     );
   }

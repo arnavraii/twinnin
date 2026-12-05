@@ -15,6 +15,11 @@ touched) and its own synthetic account with two photos waiting for review (rule 
   * teardown deletes the synthetic account and deactivates the run's operator.
 """
 
+# Rule 58 (2026-12-05, CR-070): DEV now publishes a synthetic account's CLEAR upload on confirmation. This suite tests
+# the HUMAN-REVIEW path, so its uploads ask for review (`hold_for_review`), exactly as a PhotoGuard-flagged photo does.
+# What it asserts is unchanged. Publication itself is covered by photo_publication_e2e.py.
+
+
 import json
 import sys
 import urllib.request
@@ -60,7 +65,7 @@ def pending_photo(a):
     status, _ = base.http("PUT", slot["upload_url"],
                           {"content-type": "image/png", "authorization": "Bearer " + a["token"], "x-upsert": "true"},
                           raw=base.tiny_png())
-    status2, out = a["call"]("media-confirm", {"media_id": slot["media_id"]})
+    status2, out = a["call"]("media-confirm", {"media_id": slot["media_id"], "hold_for_review": True})
     return slot["media_id"] if status in (200, 201) and status2 == 200 else None
 
 

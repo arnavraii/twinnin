@@ -19,6 +19,9 @@
 #
 # Rule 50: no code, token or signed URL is printed, and none is captured in a
 # frame — the verification screen is photographed BEFORE the code is typed.
+# Rule 58 (2026-12-05, CR-070): DEV now publishes a synthetic account's CLEAR upload on confirmation. This suite tests
+# the HUMAN-REVIEW path, so its uploads ask for review (`hold_for_review`), exactly as a PhotoGuard-flagged photo does.
+# What it asserts is unchanged. Publication itself is covered by photo_publication_e2e.py.
 set -u
 cd "$(dirname "$0")/../.."
 set -a; . ./.env; set +a
@@ -449,7 +452,7 @@ png = (b"\x89PNG\r\n\x1a\n"
 slot = post(f"{api}/functions/v1/media-slot", H,
             {"content_type": "image/png", "byte_size": len(png)})
 post(slot["upload_url"], {"content-type": "image/png"}, raw=png)
-post(f"{api}/functions/v1/media-confirm", H, {"media_id": slot["media_id"]})
+post(f"{api}/functions/v1/media-confirm", H, {"media_id": slot["media_id"], "hold_for_review": True})
 print("uploaded")
 PY
 sleep 3

@@ -399,7 +399,9 @@ These come from M0 and apply from M1 onward.
     checked against `app.verification_transitions`, which also names the actor types
     permitted to cause each edge. A transition absent from the table is refused. **A user
     may never verify themselves, and an unattended job may never cause a transition into
-    `verified`** — nothing unattended grants access.
+    `verified`** — nothing unattended grants access. (This rule governs VERIFICATION, not photos. Photo publication is
+    governed by **CR-070/CR-071**: ordinary photos are published by policy without a human, ONLY in a database marked
+    `dev`; held and reported photos go to a human; production auto-publication stays disabled.)
 
 56. **An assurance outcome is never taken from a request body** (TDD F5). It is read back
     from the provider by reference; the user and method class come from the recorded
@@ -934,16 +936,56 @@ These come from M0 and apply from M1 onward.
     `app.delete_test_account` is DEV-only (the endpoint checks the project) and SYNTHETIC-only, and it is the ONE
     exception to append-only age evidence (0119). Never widen that exception to a real account.**
     **CR-066 (approved 2026-11-28): PHOTO REVIEW in the admin portal — `media.review` is OWNER ONLY (trigger); the
-    queue and every decision are AUDITED; decisions go only through `app.review_media`; images reach the page only as
+    queue and every decision are AUDITED; human decisions go only through `app.review_media` (or the CR-070 re-review); images reach the page only as
     short-lived SIGNED links and the storage path never leaves the server; a rejection deletes the object and the
     delete's own outcome is reported, never assumed. Storage DELETEs carry NO content-type (a body-less JSON DELETE is
     refused — it silently broke every object delete before CR-066).** **CR-067 is a DRAFT: signed personal media was
     observed served from the CDN cache (rule 47 deviation) — nothing is changed until it is approved.**
-    **CR-068 (approved 2026-12-01): PhotoGuard's moderation model runs ON THE DEVICE, ADVISORY ONLY — a flagged photo is
-    held with a neutral note and the person may still use it; the score is never sent, stored or logged and never
-    approves, rejects or reorders anything; every photo still waits for a named human. `tflite_flutter` is imported only
-    by `lib/domain/tflite_photo_screening.dart`. The weights' commercial redistribution licence is UNCONFIRMED — DEV only
-    until it is. Photo verification / face matching stay blocked (rules 12, 64, 65).**
+    **CR-073 (product owner, 2026-12-05): PHOTOGUARD IS REMOVED FROM THE APP — no on-device model, no TFLite runtime,
+    no warning screen, no thresholds, no "Use this photo" override, and the app sends NO `hold_for_review`. CR-068's
+    on-device screening and CR-072's bands are SUPERSEDED (their records stay). Photo moderation is SERVER-SIDE ONLY:
+    the publication policy decides (outside DEV every photo waits for a named human; DEV is `dev_all_auto`), plus
+    reports (open report = no auto-publish; a report re-queues policy-published photos), blocks and admin removal.
+    Never reintroduce client-side screening as an approval signal (rule 6); re-adding PhotoGuard needs a new CR.
+    `tools/photoguard/` (export, calibrate) stays OUTSIDE the app build; `test/photoguard_removed_test.dart` fails if
+    a model, the runtime or screening code returns.**
+    **CR-070 (approved 2026-12-05): photo publication is VERSIONED, APPEND-ONLY policy data
+    (`policy.photo_publication`) with exactly two modes — `human_review` (the default) and `synthetic_auto`, which
+    publishes on upload ONLY for a synthetic account (`app.is_synthetic_account`), with no open report about the person,
+    and no client hold (the app no longer sends one — CR-073). There is NO mode that auto-publishes a real person — adding one needs a new CR naming a
+    trustworthy SERVER-side moderation mechanism. The server still accepts `hold_for_review` (it only ADDS review;
+    the hosted suites use it to exercise the human path); the app sends none since CR-073. A report re-queues the
+    person's policy-published photos for a human. Every policy publication records its version and is audited. DEV is
+    `synthetic_auto`; never widen `is_synthetic_account` to make a real account publish.**
+    **CR-071 (owner's FINAL decision, 2026-12-05) supersedes CR-070's DEV setting: NO MANDATORY HUMAN APPROVAL OF
+    ORDINARY PHOTOS on DEV, for EVERY account type and for Secret Spark too (approved means SHAREABLE, never visible —
+    a per-connection share after chat unlock is still the only way anyone sees a Secret Spark). The mode is
+    `dev_all_auto`, refused unless the database is marked `dev` in `policy.environment` (append-only, set by hand, NEVER
+    by a migration; unmarked = not dev) and re-checked at every publication, so re-marking a database stops it.
+    Reported (open report) and re-reported photos still go to a human. Since CR-073 nothing screens a photo before it
+    is published on DEV — the documented residual risk. "Pending review" shows only for a photo genuinely waiting. PRODUCTION AUTO-PUBLICATION STAYS DISABLED until the
+    safeguards listed in CR-071 exist; never mark a beta or production database `dev`.**
+    **Photo verification / face matching stay blocked (rules 12, 64, 65).**
+    **CR-074 (2026-12-05): the You tab is THREE destinations — Edit your story (ONE editor for photos, answers, about
+    you, Secret Spark and a Preview built from APPROVED photos only; its minimums are CR-075's), Safety & privacy (the CR-063 banner and statuses,
+    safety, privacy and account rows) and Membership & Connect Minutes (the SERVER's plan; Premium and Connect Minutes
+    "Not available yet" — no price, purchase, balance or Boost until the pricing gate opens; the brief's Connect Minutes
+    model vs the draft's Boosts is an OPEN owner decision). Photo editing is ONE component (`PhotoGridEditor`); About you
+    lists only fields the server stores, each labelled by what `discovery-feed` actually serves.**
+    **CR-076 (owner, 2026-12-05): CHEMISTRY THEATRE is the visual direction** (`TWINNIN_CHEMISTRY_THEATRE_DESIGN.md`).
+    Backdrops are PAINTED layers (`theatre_backdrop.dart`) that never carry text, controls, logos or data; ROSE and TEAL
+    mean two people and are never a state colour or a fill; gold stays an accent. Discover opens on a person's COVER and
+    the story opens in place; a Spark is confirmed on an opaque sheet that says it does not open chat. The duo stage
+    shows who is playing and NEVER whether the other has answered (rule 29); renderers keep their own composition (rule
+    79). No verified badge, no invented chemistry data or connection states. CR-076 supersedes CR-069's removed Welcome line.
+    **CR-075 (owner's APPROVED decision, 2026-12-05): EVERY PROFILE NEEDS SIX PUBLIC PHOTOS AND THREE ANSWERED
+    QUESTIONS.** The minimums are VERSIONED, APPEND-ONLY policy data (`policy.profile_requirements`), never compiled in.
+    Discover and Game Now need them with APPROVED photos only, through the ONE definition `app.profile_completeness` —
+    never restate it. Onboarding counts approved + uploaded waiting photos (a claimed slot with no upload is not a photo);
+    the SERVER records the finish (`app.complete_onboarding`) and never un-records it: a profile that later drops below
+    leaves Discover and is DIRECTED to Edit Your Story, never sent back through onboarding. Removing required content is
+    EXPLAINED, never blocked. A Secret Spark never counts. The app shows the server's counts and decides nothing;
+    without them nothing counts as met. Supersedes CR-074's "completion is a suggestion".
     **CR-063 (approved 2026-11-27) amends rules 64, 22 and 71 for the person's OWN You tab ONLY: a combined
     account-status banner ("Partially verified" / "Not finished yet", DERIVED from the separate statuses, which stay
     separate below it), bordered rounded status cards and setting rows, and the `YouPalette` tints. Never show that

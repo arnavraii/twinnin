@@ -25,6 +25,7 @@ import 'package:flutter/material.dart' show Icons;
 import 'package:flutter/widgets.dart';
 
 import '../../design/components/brand_gold.dart';
+import '../../design/components/theatre.dart';
 import '../../design/tokens/shape.dart';
 
 import '../../design/components/text.dart';
@@ -187,72 +188,81 @@ class _PlayTabState extends State<PlayTab> {
     // TOP-ALIGNED. The shell's AnimatedSwitcher centres its child, and a scroll view shorter than the screen
     // shrinks to its content — so a lobby with little in it floated to the middle of the screen (seen on the
     // emulator, 2026-12-02). The lobby reads from the top, whatever it holds.
-    return Align(
-      alignment: Alignment.topCenter,
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(
-          Layout.gutter,
-          Space.s6,
-          Layout.gutter,
-          Space.s10,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Never "Five games" — the catalogue size is not in consumer copy
-            // (rule 34, FDD C4).
-            TwinninText.displayL(l10n.playTitle),
-            const SizedBox(height: Space.s2),
-            TwinninText.body(l10n.playIntro),
-            const SizedBox(height: Space.s6),
+    // CHEMISTRY THEATRE (2026-12-05, page 15): the Stage — rose light from one side, teal from the other.
+    return Stack(
+      children: [
+        const Positioned.fill(child: TheatreBackdrop(TheatreScene.stage)),
+        Align(
+          alignment: Alignment.topCenter,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(
+              Layout.gutter,
+              Space.s6,
+              Layout.gutter,
+              Space.s10,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Never "Five games" — the catalogue size is not in consumer copy
+                // (rule 34, FDD C4).
+                TwinninText.displayL(l10n.playTitle),
+                const SizedBox(height: Space.s2),
+                TwinninText.body(l10n.playIntro),
+                const SizedBox(height: Space.s6),
 
-            // PL-01 -> PL-04: Game Now, when there is no session in hand. Absent in a build with no server.
-            if (gameNow != null) ...[
-              _GameNowHero(onFind: () => _openGameNow(context, gameNow)),
-              const SizedBox(height: Space.s6),
-            ],
+                // PL-01 -> PL-04: Game Now, when there is no session in hand. Absent in a build with no server.
+                if (gameNow != null) ...[
+                  _GameNowHero(onFind: () => _openGameNow(context, gameNow)),
+                  const SizedBox(height: Space.s6),
+                ],
 
-            if (c.phase == PlayPhase.resuming || c.session != null)
-              _SessionRow(controller: c),
+                if (c.phase == PlayPhase.resuming || c.session != null)
+                  _SessionRow(controller: c),
 
-            for (final invite in c.invitations)
-              _InvitationRow(invitation: invite, controller: c),
+                for (final invite in c.invitations)
+                  _InvitationRow(invitation: invite, controller: c),
 
-            if (_loading)
-              Padding(
-                padding: const EdgeInsets.only(top: Space.s4),
-                child: TwinninText.caption(l10n.playLoadingMatches),
-              )
-            else if (_error != null)
-              _Retry(onRetry: _load)
-            else if (_matches.isEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: Space.s4),
-                child: TwinninText.caption(l10n.playNoMatches),
-              )
-            else ...[
-              _SectionLabel(l10n.playYourMatches),
-              // One group per match: who, then the games as tiles. Never a count
-              // of the games (rule 34) — the names are shown, the catalogue size
-              // is not stated anywhere a user can read it.
-              for (final m in _matches) ...[
-                const SizedBox(height: Space.s4),
-                _MatchGames(
-                  match: m,
-                  busy: c.busy,
-                  onInvite: (g) => c.invite(m, g),
-                ),
+                if (_loading)
+                  Padding(
+                    padding: const EdgeInsets.only(top: Space.s4),
+                    child: TwinninText.caption(l10n.playLoadingMatches),
+                  )
+                else if (_error != null)
+                  _Retry(onRetry: _load)
+                else if (_matches.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: Space.s4),
+                    child: TwinninText.caption(l10n.playNoMatches),
+                  )
+                else ...[
+                  const SizedBox(height: Space.s4),
+                  TheatreSectionLabel(l10n.playSectionChoose),
+                  const SizedBox(height: Space.s1),
+                  _SectionLabel(l10n.playYourMatches),
+                  // One group per match: who, then the games as tiles. Never a count
+                  // of the games (rule 34) — the names are shown, the catalogue size
+                  // is not stated anywhere a user can read it.
+                  for (final m in _matches) ...[
+                    const SizedBox(height: Space.s4),
+                    _MatchGames(
+                      match: m,
+                      busy: c.busy,
+                      onInvite: (g) => c.invite(m, g),
+                    ),
+                  ],
+                ],
+
+                if (c.notice != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: Space.s6),
+                    child: TwinninText.caption(playNoticeText(l10n, c.notice!)),
+                  ),
               ],
-            ],
-
-            if (c.notice != null)
-              Padding(
-                padding: const EdgeInsets.only(top: Space.s6),
-                child: TwinninText.caption(playNoticeText(l10n, c.notice!)),
-              ),
-          ],
+            ),
+          ),
         ),
-      ),
+      ],
     );
   }
 
@@ -306,7 +316,8 @@ class _SessionRow extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _SectionLabel(l10n.playInProgress),
+          TheatreSectionLabel(l10n.playInProgress),
+          const SizedBox(height: Space.s2),
           _PanelRow(
             glyph: gameGlyph(s.game),
             // The SESSION's game, not the last one this client invited — the
@@ -502,32 +513,158 @@ class _GameTile extends StatelessWidget {
     label: '$title. $action',
     excludeSemantics: true,
     child: BrandTap(
-      radius: BorderRadius.circular(Radii.object),
+      radius: BorderRadius.circular(16),
       onTap: onTap,
       child: Opacity(
         opacity: onTap == null ? 0.55 : 1,
+        // CHEMISTRY THEATRE: a game as a THEATRE TICKET (page 15) — notched sides, a perforated stub with the action.
         child: Container(
-          width: 148,
-          constraints: const BoxConstraints(minHeight: 132),
-          padding: const EdgeInsets.all(Space.s4),
-          decoration: BoxDecoration(
-            color: BrandGold.card,
-            borderRadius: BorderRadius.circular(Radii.object),
-            border: Border.all(color: BrandGold.cardEdge),
+          width: 156,
+          decoration: const ShapeDecoration(
+            shape: TicketBorder(side: BorderSide(color: BrandGold.ring)),
+            gradient: BrandGold.heroPanel,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _Glyph(icon: glyph, size: 36),
-              const SizedBox(height: Space.s3),
-              BrandText(title, TypeScale.label, BrandGold.textPrimary),
-              const SizedBox(height: Space.s1),
-              BrandText(action, TypeScale.caption, BrandGold.light),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  Space.s4,
+                  Space.s4,
+                  Space.s4,
+                  Space.s3,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _Glyph(icon: glyph, size: 36),
+                    const SizedBox(height: Space.s3),
+                    BrandText(
+                      title,
+                      TypeScale.label.copyWith(fontWeight: FontWeight.w600),
+                      BrandGold.textPrimary,
+                    ),
+                  ],
+                ),
+              ),
+              const _Perforation(),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  Space.s4,
+                  Space.s2,
+                  Space.s4,
+                  Space.s3,
+                ),
+                child: BrandText(action, TypeScale.caption, BrandGold.light),
+              ),
             ],
           ),
         ),
       ),
     ),
+  );
+}
+
+/// The dashed line between a ticket's face and its stub.
+class _Perforation extends StatelessWidget {
+  const _Perforation();
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: Space.s3),
+    child: LayoutBuilder(
+      builder: (context, box) => Row(
+        children: [
+          for (var i = 0; i < (box.maxWidth / 8).floor(); i++)
+            Container(
+              width: 4,
+              height: 1,
+              margin: const EdgeInsets.only(right: 4),
+              color: BrandGold.cardEdge,
+            ),
+        ],
+      ),
+    ),
+  );
+}
+
+/// A ticket's outline: rounded corners and a semicircular notch on each side, level with the perforation.
+class TicketBorder extends ShapeBorder {
+  const TicketBorder({
+    this.side = BorderSide.none,
+    this.radius = 16,
+    this.notch = 8,
+    this.notchAt = 0.66,
+  });
+
+  final BorderSide side;
+  final double radius;
+  final double notch;
+
+  /// Where the notches sit, as a fraction of the height.
+  final double notchAt;
+
+  @override
+  EdgeInsetsGeometry get dimensions => EdgeInsets.all(side.width);
+
+  Path _path(Rect r) {
+    final y = r.top + r.height * notchAt;
+    return Path()
+      ..moveTo(r.left + radius, r.top)
+      ..lineTo(r.right - radius, r.top)
+      ..arcToPoint(
+        Offset(r.right, r.top + radius),
+        radius: Radius.circular(radius),
+      )
+      ..lineTo(r.right, y - notch)
+      ..arcToPoint(
+        Offset(r.right, y + notch),
+        radius: Radius.circular(notch),
+        clockwise: false,
+      )
+      ..lineTo(r.right, r.bottom - radius)
+      ..arcToPoint(
+        Offset(r.right - radius, r.bottom),
+        radius: Radius.circular(radius),
+      )
+      ..lineTo(r.left + radius, r.bottom)
+      ..arcToPoint(
+        Offset(r.left, r.bottom - radius),
+        radius: Radius.circular(radius),
+      )
+      ..lineTo(r.left, y + notch)
+      ..arcToPoint(
+        Offset(r.left, y - notch),
+        radius: Radius.circular(notch),
+        clockwise: false,
+      )
+      ..lineTo(r.left, r.top + radius)
+      ..arcToPoint(
+        Offset(r.left + radius, r.top),
+        radius: Radius.circular(radius),
+      )
+      ..close();
+  }
+
+  @override
+  Path getInnerPath(Rect rect, {TextDirection? textDirection}) =>
+      _path(rect.deflate(side.width));
+
+  @override
+  Path getOuterPath(Rect rect, {TextDirection? textDirection}) => _path(rect);
+
+  @override
+  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {
+    if (side.style == BorderStyle.none) return;
+    canvas.drawPath(_path(rect.deflate(side.width / 2)), side.toPaint());
+  }
+
+  @override
+  ShapeBorder scale(double t) => TicketBorder(
+    side: side.scale(t),
+    radius: radius * t,
+    notch: notch * t,
+    notchAt: notchAt,
   );
 }
 

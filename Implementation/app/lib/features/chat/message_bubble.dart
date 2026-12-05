@@ -73,9 +73,18 @@ class MessageBubble extends StatelessWidget {
           decoration: BoxDecoration(
             // CR-065 app-wide: on dark, MY bubble is a warm gold-tinted charcoal with a faint gold edge; theirs stays
             // charcoal. Side and shape still carry who said it — the tint is not the only signal.
-            color: isMine
-                ? (surface.isDark ? BrandGold.mineBubble : surface.floating)
-                : surface.raised,
+            // CHEMISTRY THEATRE: MY bubble is a RESTRAINED metallic-gold gradient — deep bronze into the warm
+            // charcoal — so cream text keeps its contrast; theirs is charcoal.
+            color: isMine && surface.isDark
+                ? null
+                : (isMine ? surface.floating : surface.raised),
+            gradient: isMine && surface.isDark
+                ? const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [Color(0xFF3D3013), BrandGold.mineBubble],
+                  )
+                : null,
             border: isMine && surface.isDark
                 ? Border.all(color: BrandGold.cardEdge)
                 : null,

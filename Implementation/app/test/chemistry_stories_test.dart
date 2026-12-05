@@ -48,6 +48,13 @@ Future<void> _pump(
     ),
   );
   await t.pumpAndSettle();
+  // Rule 58, CR-076 (Chemistry Theatre, owner 2026-12-05): Discover now opens on a person's COVER; "Open Story"
+  // shows the story these tests read. The story itself is unchanged, so every assertion below stands as written.
+  final open = find.byKey(const ValueKey('discover-open-story'));
+  if (open.evaluate().isNotEmpty) {
+    await t.tap(open.first);
+    await t.pumpAndSettle();
+  }
 }
 
 double _top(WidgetTester t, Finder f) => t.getTopLeft(f).dy;
@@ -68,22 +75,28 @@ void main() {
       ),
     );
     final order = [
-      find.text('FIRST IMPRESSION'),
+      find.textContaining('FIRST IMPRESSION'),
       find.bySemanticsLabel('Photo 1 of 4'),
       find.text('Answer one'),
-      find.text('BEYOND THE PHOTO'),
+      find.textContaining('BEYOND THE PHOTO'),
       find.bySemanticsLabel('Photo 2 of 4'),
       find.text('Answer two'),
       find.text('Answer three'),
       find.bySemanticsLabel('Photo 3 of 4'),
       find.bySemanticsLabel('Photo 4 of 4'),
-      find.text("LET'S CONNECT"),
+      find.textContaining("LET'S CONNECT"),
       find.text('Secret Spark'),
       find.text('Spark and invite to play'),
     ];
+    // Rule 58, CR-076 (2026-12-05): scenes 3 and 4 are now a two-frame composition, SIDE BY SIDE — the same top,
+    // with 3 on the left. Every other item is still strictly below the one before it.
     for (var i = 1; i < order.length; i++) {
+      final paired = order[i - 1] == order.firstWhere((f) => f.toString().contains('Photo 3 of 4'));
       expect(
-        _top(t, order[i - 1]) < _top(t, order[i]),
+        paired
+            ? _top(t, order[i - 1]) == _top(t, order[i]) &&
+                  t.getTopLeft(order[i - 1]).dx < t.getTopLeft(order[i]).dx
+            : _top(t, order[i - 1]) < _top(t, order[i]),
         isTrue,
         reason: 'item $i out of order',
       );
@@ -159,6 +172,10 @@ void main() {
         ),
       );
       await t.tap(find.bySemanticsLabel('Send Rae a Spark').first);
+      // Rule 58, CR-076: a Spark is confirmed on the "Send a Spark?" sheet; only "Send Spark" sends the same Like.
+      await t.pumpAndSettle();
+      await t.tap(find.text('Send Spark'));
+      await t.pumpAndSettle();
       await t.tap(find.text('Spark and invite to play'));
       await t.tap(find.bySemanticsLabel('Pass'));
       expect(chose, [

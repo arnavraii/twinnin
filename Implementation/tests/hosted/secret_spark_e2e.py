@@ -71,7 +71,10 @@ def main():
         if status != 200:
             return None, status
         put, _ = http("PUT", slot["upload_url"], {"content-type": "image/png"}, raw=h.png(shade))
-        status, _ = alice("secret-spark-confirm", {"media_id": slot["media_id"]})
+        # Rule 58 (2026-12-05, CR-071): DEV now approves a CLEAR Secret Spark upload at once. This suite tests the
+        # human-review path, so it asks for review (`hold_for_review`), as a PhotoGuard-flagged pick does. What it
+        # asserts is unchanged; approval-on-upload is covered by photo_publication_e2e.py.
+        status, _ = alice("secret-spark-confirm", {"media_id": slot["media_id"], "hold_for_review": True})
         return slot["media_id"], status
 
     def bob_view():

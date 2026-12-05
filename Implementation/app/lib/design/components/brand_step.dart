@@ -28,8 +28,16 @@ class BrandStepScreen extends StatelessWidget {
     this.step,
     this.onBack,
     this.action,
+    this.scene = TheatreScene.trail,
+    this.sceneLit = 0,
     super.key,
   });
+
+  /// [TheatreScene.points] only: how many points are lit.
+  final int sceneLit;
+
+  /// CHEMISTRY THEATRE (2026-12-05): the backdrop this step stands on (spec §4). Replaces the ruby waves.
+  final TheatreScene scene;
 
   final String title;
   final int goldWords;
@@ -64,7 +72,8 @@ class BrandStepScreen extends StatelessWidget {
       child: Material(
         type: MaterialType.transparency,
         child: BrandFrame(
-          waves: true,
+          scene: scene,
+          sceneLit: sceneLit,
           child: Padding(
             // No Scaffold: the keyboard inset is applied here, so the action stays above it and the content scrolls.
             padding: EdgeInsets.only(
@@ -116,7 +125,8 @@ class BrandStepScreen extends StatelessWidget {
                       Layout.gutter,
                       Space.s4,
                     ),
-                    child: action,
+                    // Full width: the step's one primary action spans the gutter-to-gutter line.
+                    child: SizedBox(width: double.infinity, child: action),
                   ),
               ],
             ),

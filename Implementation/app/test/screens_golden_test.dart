@@ -40,7 +40,9 @@ import 'package:twinnin/features/onboarding/welcome_screen.dart';
 import 'package:twinnin/features/onboarding/jurisdiction_screen.dart';
 import 'package:twinnin/domain/profile.dart';
 import 'package:twinnin/features/account/my_photos_screen.dart';
-import 'package:twinnin/features/account/story_editor_screen.dart';
+import 'package:twinnin/features/account/edit_story_screen.dart';
+import 'package:twinnin/features/account/membership_screen.dart';
+import 'package:twinnin/domain/entitlements.dart';
 import 'package:twinnin/features/connections/secret_spark_viewer.dart';
 import 'package:twinnin/domain/secret_spark.dart';
 import 'package:twinnin/features/account/profile_prompts_screen.dart';
@@ -80,6 +82,7 @@ import 'package:twinnin/features/connections/connections_screen.dart';
 import 'package:twinnin/features/play/session_outcome_screen.dart';
 import 'package:twinnin/features/discovery/discover_screen.dart';
 import 'package:twinnin/features/discovery/match_screen.dart';
+import 'package:twinnin/features/onboarding/scenes_screen.dart';
 import 'package:twinnin/features/discovery/preferences_screen.dart';
 import 'package:twinnin/features/shell/root_shell.dart';
 import 'package:twinnin/observability/analytics.dart';
@@ -89,6 +92,77 @@ import 'package:twinnin/l10n/app_localizations.dart';
 const _phone = Size(390, 844);
 
 void main() {
+
+  // CHEMISTRY THEATRE (owner's design spec, 2026-12-05): the new screens, for review.
+  group('Chemistry Theatre', () {
+    const req = ProfileRequirements(
+      photosCounted: 3,
+      photosApproved: 2,
+      answers: 1,
+      minPhotos: 6,
+      minAnswers: 3,
+      onboardingMet: false,
+      discoverMet: false,
+    );
+    testWidgets('page 7 Build your story', (tester) async {
+      await _pump(
+        tester,
+        Brightness.dark,
+        StoryOverviewScreen(onStart: () {}, requirements: req, step: (3, 5), onBack: () {}),
+      );
+      await _expectGolden(tester, 'theatre-07-build-story');
+    });
+    testWidgets('page 8 Your Scenes', (tester) async {
+      await _pump(
+        tester,
+        Brightness.dark,
+        ScenesScreen(
+          photos: const [
+            ProfilePhoto(id: 'a', slot: 0, url: 'https://example.invalid/a', state: MediaState.approved),
+            ProfilePhoto(id: 'b', slot: 1, url: 'https://example.invalid/b', state: MediaState.approved),
+            ProfilePhoto(id: 'c', slot: 2, url: 'https://example.invalid/c', state: MediaState.pendingReview),
+          ],
+          onAdd: () {},
+          onRemove: (_) {},
+          onReplace: (_) {},
+          onReorder: (_) {},
+          onContinue: () {},
+          requirements: req,
+          step: (3, 5),
+          onBack: () {},
+        ),
+      );
+      await _expectGolden(tester, 'theatre-08-scenes');
+    });
+    testWidgets('page 13 Send a Spark?', (tester) async {
+      await _pump(
+        tester,
+        Brightness.dark,
+        Align(
+          alignment: Alignment.bottomCenter,
+          child: SparkSheet(
+            name: 'Rae',
+            preview: const SparkPreview(
+              question: "A game I'd beat you at",
+              answer: 'Cribbage. I learned from my grandmother.',
+            ),
+            onSend: () {},
+            onCancel: () {},
+          ),
+        ),
+      );
+      await _expectGolden(tester, 'theatre-13-spark-sheet');
+    });
+    testWidgets('page 14 You both sparked', (tester) async {
+      await _pump(
+        tester,
+        Brightness.dark,
+        MatchScreen(counterpartyName: 'Rae', onPlayNow: () {}, onKeepLooking: () {}),
+      );
+      await tester.pumpAndSettle();
+      await _expectGolden(tester, 'theatre-14-match');
+    });
+  });
   setUp(() {
     // Fonts declared in pubspec are loaded by the test harness, so Fraunces and
     // Instrument Sans render for real rather than as Ahem boxes.
@@ -1002,39 +1076,8 @@ void main() {
     });
 
     // TWINNIN UI redesign §3.4 (2026-12-01): the You tab as grouped sections, every row wired.
-    testWidgets('You tab — grouped sections', (tester) async {
-      void noop() {}
-      await _pump(
-        tester,
-        Brightness.dark,
-        VerificationStatusScreen(
-          status: const EligibilityStatus(
-            ageEligibility: AgeEligibilityState.eligible,
-            accountVerified: true,
-            photoVerification: Capability.unavailable('not_implemented_in_mvp'),
-            identityVerification: Capability.unavailable(
-              'not_implemented_in_mvp',
-            ),
-          ),
-          onEditProfile: noop,
-          onPhotos: noop,
-          onInterests: noop,
-          onPreferences: noop,
-          onComfort: noop,
-          onNotifications: noop,
-          onLanguage: noop,
-          languageLabel: 'English (Canada)',
-          onRegion: noop,
-          onBlocked: noop,
-          onSafetyResources: noop,
-          onPrivacy: noop,
-          onSignOut: noop,
-          onHelp: noop,
-        ),
-      );
-      await _expectGolden(tester, 'you-tab-grouped-dark');
-    });
-
+    // Rule 58 (2026-12-05): the grouped-sections You tab golden was replaced by the unified profile redesign's
+    // 'profile-01-you-tab' (below): the tab is now three destinations.
     // TWINNIN UI redesign §3.5 (2026-12-02): the Safety Centre, every path wired.
     testWidgets('Safety Centre', (tester) async {
       void noop() {}
@@ -1264,7 +1307,17 @@ void main() {
         onDone: () {},
         onReplace: (_) {},
         onBack: () {},
-        step: (3, 4),
+        step: (3, 5),
+        // CR-075: one of six — the count shows and the action adds a photo.
+        requirements: const ProfileRequirements(
+          photosCounted: 1,
+          photosApproved: 0,
+          answers: 0,
+          minPhotos: 6,
+          minAnswers: 3,
+          onboardingMet: false,
+          discoverMet: false,
+        ),
       ),
     );
     await _expectGolden(tester, 'pb-photos-added-brand');
@@ -1312,7 +1365,10 @@ void main() {
   // Owner, 2026-12-04: the Discover profile story, for review at three scroll positions — the feed as it opens, the
   // middle of the story (their words, photos, the game passage) and its end. Synthetic person; test images cannot
   // load, so every photo shows the warm stand-in field.
+  // Rule 58, CR-076 (Chemistry Theatre, 2026-12-05): Discover opens on the person's COVER; 'cover' captures it, and
+  // every other position opens the story first.
   for (final (name, offset) in const [
+    ('cover', 0.0),
     ('top', 0.0),
     ('middle', 520.0),
     ('lower', 1500.0),
@@ -1338,6 +1394,10 @@ void main() {
           onFilters: () {},
         ),
       );
+      if (name != 'cover') {
+        await tester.tap(find.byKey(const ValueKey('discover-open-story')));
+        await tester.pumpAndSettle();
+      }
       if (name == 'end') {
         // The list is LAZY, so its length is only known as it is built: scroll until the invitation exists.
         await tester.scrollUntilVisible(
@@ -1345,7 +1405,10 @@ void main() {
           400,
           scrollable: find.byType(Scrollable).first,
         );
-        await tester.drag(find.byType(Scrollable).first, const Offset(0, -2000));
+        await tester.drag(
+          find.byType(Scrollable).first,
+          const Offset(0, -2000),
+        );
         await tester.pumpAndSettle();
       } else if (offset > 0) {
         await tester.drag(find.byType(Scrollable).first, Offset(0, -offset));
@@ -1394,53 +1457,235 @@ void main() {
     await _expectGolden(tester, 'profile-prompts-brand');
   });
 
-  // README §8 evidence: the story builder, the preview, the authorised reveal, a small viewport and large text.
-  testWidgets('Story editor with Secret Spark (Chemistry Stories)', (
-    tester,
-  ) async {
-    await withLogo(
-      tester,
-      StoryEditorScreen(
-        photos: const [
-          ProfilePhoto(
-            id: 'a',
-            slot: 0,
-            url: 'https://example.invalid/a',
-            state: MediaState.approved,
-          ),
-          ProfilePhoto(
-            id: 'b',
-            slot: 1,
-            url: 'https://example.invalid/b',
-            state: MediaState.pendingReview,
-          ),
-        ],
-        answers: const [
-          PromptAnswer(
-            question: 'ask_me_about',
-            answer: 'The sourdough starter I keep alive.',
-          ),
-          PromptAnswer(question: 'beat_you_at', answer: 'Cribbage.'),
-        ],
-        questionText: (c) =>
-            c == 'ask_me_about' ? 'Ask me about' : "A game I'd beat you at",
-        onEditPhotos: () {},
-        onEditAnswers: () {},
-        onPreview: () {},
-        secret: const SecretSparkStatus(
-          state: SecretSparkState.approved,
-          shares: [SecretSparkShare(connectionId: 'c1', displayName: 'Rae')],
-        ),
-        onSecretAdd: () {},
-        onSecretRemove: () {},
-        onSecretWithdraw: (_) {},
-        onBack: () {},
+  // Rule 58 (2026-12-05): the Build Your Story editor goldens (story-editor-brand, story-editor-secret-brand) were
+  // replaced by the unified Edit Your Story screen's goldens (profile-02 … profile-07).
+  // UNIFIED PROFILE REDESIGN (owner, 2026-12-05) — the nine screenshots the brief asks for. Network photos cannot load
+  // in a widget test, so photos render as the gold-edged placeholder fill; every layout, label and state is real.
+  group('Unified profile redesign', () {
+    const photos = [
+      ProfilePhoto(
+        id: 'a',
+        slot: 0,
+        url: 'https://example.invalid/a',
+        state: MediaState.approved,
       ),
+      ProfilePhoto(
+        id: 'b',
+        slot: 1,
+        url: 'https://example.invalid/b',
+        state: MediaState.approved,
+      ),
+      ProfilePhoto(
+        id: 'c',
+        slot: 2,
+        url: 'https://example.invalid/c',
+        state: MediaState.pendingReview,
+      ),
+    ];
+    const answers = [
+      PromptAnswer(
+        question: 'ask_me_about',
+        answer: 'The sourdough starter I keep alive against all odds.',
+      ),
+      PromptAnswer(question: 'beat_you_at', answer: 'Cribbage.'),
+    ];
+    String q(String c) =>
+        c == 'ask_me_about' ? 'Ask me about' : "A game I'd beat you at";
+
+    Widget editor({int tab = 0}) => EditStoryScreen(
+      // CR-075: the server's counts — below the minimums, so the counts and the Discover line show.
+      requirements: ProfileRequirements(
+        photosCounted: photos.length,
+        photosApproved: photos
+            .where((p) => p.state == MediaState.approved)
+            .length,
+        answers: answers.length,
+        minPhotos: 6,
+        minAnswers: 3,
+        onboardingMet: false,
+        discoverMet: false,
+        onboardingCompleted: true,
+      ),
+      photos: photos,
+      answers: answers,
+      questionText: q,
+      onAddPhoto: () {},
+      onReplacePhoto: (_) {},
+      onRemovePhoto: (_) {},
+      onReorderPhotos: (_) {},
+      onEditAnswers: () {},
+      about: const StoryAbout(
+        name: 'Alice',
+        bio: 'Maps the city by its coffee.',
+        gender: 'Woman',
+        interestCount: 4,
+      ),
+      onEditAbout: () {},
+      onInterests: () {},
+      onPreferences: () {},
+      onComfort: () {},
+      secret: const SecretSparkStatus(
+        state: SecretSparkState.approved,
+        shares: [SecretSparkShare(connectionId: 'c1', displayName: 'Rae')],
+      ),
+      onSecretAdd: () {},
+      onSecretRemove: () {},
+      onSecretWithdraw: (_) {},
+      preview: (_) => DiscoverScreen(
+        candidate: const Candidate(
+          id: 'preview',
+          displayName: 'Alice',
+          age: 0,
+          bio: 'Maps the city by its coffee.',
+          effectiveCeiling: IntensityLevel.icebreaker,
+          interests: [
+            CandidateInterest(code: 'hiking', label: 'Hiking'),
+            CandidateInterest(code: 'coffee', label: 'Coffee'),
+          ],
+          prompts: [
+            CandidatePrompt(
+              question: 'Ask me about',
+              answer: 'The sourdough starter I keep alive against all odds.',
+            ),
+            CandidatePrompt(
+              question: "A game I'd beat you at",
+              answer: 'Cribbage.',
+            ),
+          ],
+          secretSpark: true,
+        ),
+        photos: const [
+          'https://example.invalid/a',
+          'https://example.invalid/b',
+        ],
+        preview: true,
+        embedded: true,
+        onDecide: (_) {},
+      ),
+      onBack: () {},
+      onDone: () {},
+      initialTab: tab,
     );
-    await _expectGolden(tester, 'story-editor-brand');
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, -900));
-    await tester.pumpAndSettle();
-    await _expectGolden(tester, 'story-editor-secret-brand');
+
+    Future<void> scrollTo(WidgetTester tester, String text) async {
+      await tester.scrollUntilVisible(
+        find.text(text),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('1 You tab', (tester) async {
+      void noop() {}
+      await _pump(
+        tester,
+        Brightness.dark,
+        VerificationStatusScreen(
+          status: const EligibilityStatus(
+            ageEligibility: AgeEligibilityState.eligible,
+            accountVerified: true,
+            photoVerification: Capability.unavailable('not_implemented_in_mvp'),
+            identityVerification: Capability.unavailable(
+              'not_implemented_in_mvp',
+            ),
+          ),
+          onEditStory: noop,
+          onMembership: noop,
+          onNotifications: noop,
+          onLanguage: noop,
+          languageLabel: 'English (Canada)',
+          onRegion: noop,
+          onBlocked: noop,
+          onSafetyResources: noop,
+          onPrivacy: noop,
+          onSignOut: noop,
+          onHelp: noop,
+        ),
+      );
+      await _expectGolden(tester, 'profile-01-you-tab');
+    });
+
+    testWidgets('2 Edit your story — photos', (tester) async {
+      await _pump(tester, Brightness.dark, editor());
+      await _expectGolden(tester, 'profile-02-edit-photos');
+    });
+
+    testWidgets('3 Edit your story — questions', (tester) async {
+      await _pump(tester, Brightness.dark, editor());
+      await scrollTo(tester, 'YOUR MOMENTS'); // CR-076: "Questions" is now "Your Moments"
+      await _expectGolden(tester, 'profile-03-edit-questions');
+    });
+
+    testWidgets('4 Edit your story — about you', (tester) async {
+      await _pump(tester, Brightness.dark, editor());
+      // CR-076: About You is an expandable chapter — opened, then shown.
+      await scrollTo(tester, 'ABOUT YOU');
+      await tester.tap(find.text('ABOUT YOU'));
+      await tester.pumpAndSettle();
+      await scrollTo(tester, 'ABOUT YOU');
+      await _expectGolden(tester, 'profile-04-edit-about');
+    });
+
+    testWidgets('5 Edit your story — preview', (tester) async {
+      await _pump(tester, Brightness.dark, editor(tab: 1));
+      await _expectGolden(tester, 'profile-05-preview');
+    });
+
+    testWidgets('6 Update your photo? dialog', (tester) async {
+      await _pump(tester, Brightness.dark, editor());
+      await tester.tap(find.bySemanticsLabel(RegExp(r'^Photo 3\.')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Remove'));
+      await tester.pumpAndSettle();
+      await _expectGolden(tester, 'profile-06-photo-dialog');
+    });
+
+    testWidgets('7 Edit your story — Secret Spark', (tester) async {
+      await _pump(tester, Brightness.dark, editor());
+      await scrollTo(tester, 'SHARED WITH');
+      await _expectGolden(tester, 'profile-07-secret-spark');
+    });
+
+    testWidgets('8 Safety & privacy', (tester) async {
+      void noop() {}
+      await _pump(
+        tester,
+        Brightness.dark,
+        SafetyPrivacyScreen(
+          status: const EligibilityStatus(
+            ageEligibility: AgeEligibilityState.eligible,
+            accountVerified: true,
+            photoVerification: Capability.unavailable('not_implemented_in_mvp'),
+            identityVerification: Capability.unavailable(
+              'not_implemented_in_mvp',
+            ),
+          ),
+          onBack: noop,
+          onSafetyCentre: noop,
+          onBlocked: noop,
+          onPrivacy: noop,
+          onNotifications: noop,
+          onLanguage: noop,
+          languageLabel: 'English (Canada)',
+          onRegion: noop,
+          onSignOut: noop,
+        ),
+      );
+      await _expectGolden(tester, 'profile-08-safety-privacy');
+    });
+
+    testWidgets('9 Membership & Connect Minutes', (tester) async {
+      await _pump(
+        tester,
+        Brightness.dark,
+        MembershipScreen(
+          load: () async => const Result.ok(<Entitlement>[]),
+          onBack: () {},
+        ),
+      );
+      await _expectGolden(tester, 'profile-09-membership');
+    });
   });
 
   testWidgets('Story preview — pending photo marked (Chemistry Stories)', (

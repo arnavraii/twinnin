@@ -15,7 +15,7 @@ import '../../l10n/app_localizations.dart';
 import '../account/you_routes.dart' show storyEditorFor;
 import 'interests_screen.dart';
 import 'location_screen.dart';
-import 'photos_screen.dart';
+import 'scenes_screen.dart';
 import 'profile_controller.dart';
 import 'profile_screen.dart';
 
@@ -107,7 +107,7 @@ class _ProfileFlowState extends State<ProfileFlow> {
         );
 
       case ProfileStep.story:
-        // BUILD YOUR STORY (README §4): optional; Continue moves on whatever is filled in.
+        // BUILD YOUR STORY (README §4). CR-075: Continue waits for six photos and three answers (the server's count).
         return storyEditorFor(
           context,
           c,
@@ -129,21 +129,28 @@ class _ProfileFlowState extends State<ProfileFlow> {
         );
 
       case ProfileStep.photos:
-        return PhotosScreen(
+        // CHEMISTRY THEATRE (2026-12-05): "Build your story." once, before any photo exists; then Your Scenes.
+        if (!c.overviewSeen && c.photos.isEmpty) {
+          return StoryOverviewScreen(
+            onStart: c.startBuilding,
+            requirements: c.requirements,
+            step: c.position,
+            onBack: back,
+          );
+        }
+        return ScenesScreen(
           photos: c.photos,
+          notApproved: c.notApproved,
           busy: c.busy,
           failure: c.failure == null ? null : l10n.profileFlowFailed,
-          onAdd: c.addPhoto,
-          heldPhoto: c.heldPhoto?.bytes,
-          onChooseAnother: c.chooseAnotherPhoto,
-          onUseHeld: c.useHeldPhoto,
-          onRemove: c.removePhoto,
-          notApproved: c.notApproved,
-          featuredId: c.featuredId,
-          onFeature: c.featurePhoto,
-          onReplace: c.replacePhoto,
           replaceFailed: c.replaceFailed,
-          onDone: c.finishPhotos,
+          orderFailed: c.orderFailed,
+          onAdd: c.addPhoto,
+          onRemove: c.removePhoto,
+          onReplace: c.replacePhoto,
+          onReorder: c.reorderPhotos,
+          onContinue: c.finishPhotos,
+          requirements: c.requirements,
           step: c.position,
           onBack: back,
         );

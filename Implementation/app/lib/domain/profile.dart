@@ -178,6 +178,7 @@ class ProfileReadiness {
     required this.pendingMedia,
     required this.hasLocation,
     required this.isComplete,
+    this.requirements,
   });
 
   final bool hasProfile;
@@ -199,6 +200,65 @@ class ProfileReadiness {
 
   /// **The server's answer**, not a local calculation.
   final bool isComplete;
+
+  /// CR-075: the minimums and this person's progress, as the SERVER counts them. Null where the server did not say
+  /// (an older server, a test double) — then nothing is treated as met (fail closed).
+  final ProfileRequirements? requirements;
+}
+
+/// CR-075 (product owner, 2026-12-05): every profile needs six public photos and three answered questions. The
+/// minimums are server policy and the counts are the server's: the app shows them and never decides them (rule 6).
+class ProfileRequirements {
+  const ProfileRequirements({
+    required this.photosCounted,
+    required this.photosApproved,
+    required this.answers,
+    required this.minPhotos,
+    required this.minAnswers,
+    required this.onboardingMet,
+    required this.discoverMet,
+    this.onboardingCompleted = false,
+  });
+
+  /// Approved + waiting photos: what finishing onboarding counts. Never rejected or removed ones.
+  final int photosCounted;
+
+  /// Approved photos only: what Discover counts.
+  final int photosApproved;
+  final int answers;
+  final int minPhotos;
+  final int minAnswers;
+
+  /// Enough to finish onboarding (waiting photos count).
+  final bool onboardingMet;
+
+  /// Enough to appear in Discover (approved photos only).
+  final bool discoverMet;
+
+  /// The SERVER's record that this person finished onboarding. Once true it stays true: dropping below the minimums
+  /// later takes the profile out of Discover and directs the person to Edit Your Story — never back through onboarding.
+  final bool onboardingCompleted;
+
+  bool get photosMet => photosCounted >= minPhotos;
+  bool get answersMet => answers >= minAnswers;
+
+  /// Null when the server did not send the minimums: never invent them (fail closed).
+  static ProfileRequirements? fromJson(Object? json) {
+    if (json is! Map<String, dynamic>) return null;
+    final minPhotos = json['min_public_photos'];
+    final minAnswers = json['min_answers'];
+    if (minPhotos is! int || minAnswers is! int) return null;
+    return ProfileRequirements(
+      photosCounted: json['photos_counted'] as int? ?? 0,
+      photosApproved: json['photos_approved'] as int? ?? 0,
+      answers: json['answers'] as int? ?? 0,
+      minPhotos: minPhotos,
+      minAnswers: minAnswers,
+      onboardingMet: json['onboarding_met'] as bool? ?? false,
+      discoverMet: json['discover_met'] as bool? ?? false,
+      onboardingCompleted: json['onboarding_completed'] as bool? ?? false,
+    );
+  }
 }
 
 /// A photo chosen on the device, before it is anywhere else.
@@ -369,6 +429,16 @@ class ProfileClient {
     return res.map((json) => json['count'] as int? ?? 0);
   }
 
+  /// Asks the server to record that onboarding is finished (CR-075). Refused (`profile_incomplete`) unless the
+  /// minimums are met; the server decides, never this client.
+  Future<Result<void>> completeOnboarding() async {
+    final res = await _transport.callFunction(
+      'profile-onboarding-complete',
+      body: const {},
+    );
+    return res.map((_) {});
+  }
+
   Future<Result<ProfileReadiness>> readiness() async {
     final res = await _transport.callFunction(
       'profile-readiness',
@@ -382,6 +452,7 @@ class ProfileClient {
         pendingMedia: json['pending_media'] as int? ?? 0,
         hasLocation: json['has_location'] as bool? ?? false,
         isComplete: json['profile_complete'] as bool? ?? false,
+        requirements: ProfileRequirements.fromJson(json['requirements']),
       ),
     );
   }
@@ -425,8 +496,11 @@ class ProfileClient {
   /// Three steps rather than one multipart call because each is a different
   /// authority: the server decides whether a slot may exist, the storage
   /// service accepts the bytes against a signature scoped to that one object,
-  /// and the server records that they arrived. The photo is `pending_review`
-  /// throughout — **uploading is not publishing.**
+  /// and the server records that they arrived. **Uploading is not publishing:** whether the photo is published at
+  /// once is decided by the server's photo publication policy (CR-070) — on DEV, a synthetic test account's photo is;
+  /// a real person's photo waits for a human.
+  ///
+  /// The client sends no screening signal (CR-073: PhotoGuard removed from the app); moderation is the server's.
   ///
   /// With [replaces] (owner, 2026-12-04) the upload REPLACES that photo of the person's own, which must be waiting for
   /// review or not approved. The server swaps them only when the bytes have arrived, in one transaction; until then,

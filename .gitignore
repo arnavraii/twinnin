@@ -35,3 +35,6 @@ local.properties
 # Kept IN the private repo by owner decision (2026-12-05): the Firebase client config and the
 # PhotoGuard weights. The weights' commercial redistribution licence is still UNCONFIRMED (CR-068):
 # never make this repository public or ship the weights outside DEV until it is.
+
+# Golden-test failure artefacts (regenerated on every failing run)
+**/test/failures/

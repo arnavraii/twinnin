@@ -72,8 +72,10 @@ class SecretSparkClient {
     );
   }
 
-  /// Claims an upload into the PRIVATE bucket, PUTs the bytes, confirms. The image then waits for a human; a previous
-  /// one is retired and every share of it revoked by the server, in one transaction.
+  /// Claims an upload into the PRIVATE bucket, PUTs the bytes, confirms. The server's photo publication policy decides
+  /// whether it is approved at once (CR-071) — approved means SHAREABLE, never visible: nobody sees it without a share
+  /// after chat unlock. The client sends no screening signal (CR-073). A previous image is retired and every share of
+  /// it revoked by the server, in one transaction.
   Future<Result<void>> upload(PickedPhoto photo) async {
     final claim = await _transport.callFunction(
       'secret-spark-slot',

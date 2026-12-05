@@ -85,6 +85,8 @@ class WelcomeScreen extends StatelessWidget {
     // BrandFrame: light status-bar icons, a text-style root, and the three layers (backdrop, overlay, foreground).
     return BrandFrame(
       backdrop: backdrop,
+      // CHEMISTRY THEATRE (2026-12-05): two paths about to meet — painted, replaceable by approved artwork.
+      scene: art ? null : TheatreScene.paths,
       overlayOpacity: overlayOpacity,
       child: LayoutBuilder(
         builder: (context, constraints) => SingleChildScrollView(
@@ -119,7 +121,15 @@ class WelcomeScreen extends StatelessWidget {
                     less: l10n.welcomeHeadlineLess,
                     more: l10n.welcomeHeadlineMore,
                   ),
-                  // CR-069 (owner, 2026-12-02): no sub-headline. `welcomeDescription` stays in the catalogue, unused.
+                  // CR-076 (Chemistry Theatre, owner 2026-12-05) brings back ONE supporting line, superseding
+                  // CR-069's removal: "Meet through games, discover your chemistry, and connect when it feels right."
+                  const SizedBox(height: Space.s4),
+                  BrandText(
+                    l10n.welcomeSupporting,
+                    TypeScale.body,
+                    BrandGold.textSecondary,
+                    align: TextAlign.center,
+                  ),
                   Spacer(flex: art ? 2 : 3),
                   BrandButton(
                     label: l10n.welcomeCreateAccount,
