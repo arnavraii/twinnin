@@ -1,0 +1,10 @@
+{
+  "@@locale": "fr_CA",
+
+  "_comment": "fr-CA est la locale exigée (règle 9). La traduction intégrale vit dans app_fr.arb, parce que gen-l10n exige un fichier de langue de base dès qu'une locale précise un pays; ce fichier n'en porte que les différences propres au Canada. Le français d'app_fr.arb est déjà rédigé en français canadien, donc il n'y a rien à redresser ici pour l'instant.",
+
+  "accountBody": "Nous envoyons un code pour confirmer que nous pouvons vraiment vous joindre. C'est distinct de votre âge — l'un ne remplace pas l'autre. Vos données de compte sont conservées au Canada.",
+  "@accountBody": {
+    "description": "Région de données primaire canadienne (M0 C8 / CR-004). N'affirme PAS que l'hébergement au Canada élimine l'évaluation de la protection des renseignements personnels (C8a) : l'obligation de la Loi 25 se rattache au transfert hors du Québec, non hors du Canada."
+  }
+}

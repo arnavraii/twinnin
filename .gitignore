@@ -1,0 +1,41 @@
+# Secrets — tier 1. NEVER committed, never logged (rule 50, M5 secrets strategy).
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+**/service_role*
+# Secret VALUES only. (A blanket *secret* pattern would drop the Secret Spark feature code.)
+**/*.secret
+**/*.secrets
+**/secrets.json
+**/client_secret*.json
+
+# Hosted verification evidence may contain project identifiers and configuration.
+# Keep it deliberately, but review before sharing.
+hosted-evidence/
+*.dump
+
+# Local / tooling
+.DS_Store
+Thumbs.db
+node_modules/
+.supabase/
+build/
+.dart_tool/
+*.log
+
+# Build outputs and binaries (APKs exceed GitHub's file limit)
+*.apk
+*.aab
+.gradle/
+local.properties
+*.iml
+
+# Firebase client config — kept out of the repository
+google-services.json
+GoogleService-Info.plist
+
+# PhotoGuard weights: commercial redistribution licence UNCONFIRMED (CR-068).
+# Regenerate with Implementation/tools/photoguard/export_tflite.py.
+*.tflite

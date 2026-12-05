@@ -1,0 +1,36 @@
+probe user and session established
+
+=== A. the Data API does not publish the domain schemas ===
+PASS  NEGATIVE/transport: 'app' is not served by the Data API (HTTP 406, PGRST106)
+PASS  NEGATIVE/transport: 'policy' is not served by the Data API (HTTP 406, PGRST106)
+PASS  POSITIVE/transport: the Data API is live and serving 'public' (HTTP 404, PGRST205)
+
+=== B. grants and RLS refuse, with the schema in hand ===
+    (run as the authenticated role directly against the database, so
+     nothing here can pass because something was unreachable)
+PASS  NEGATIVE/authz: authenticated has no EXECUTE on app.record_discovery_decision
+PASS  NEGATIVE/authz: authenticated has no EXECUTE on app.discovery_feed
+PASS  NEGATIVE/authz: authenticated has no EXECUTE on app.list_matches
+PASS  NEGATIVE/authz: authenticated has no EXECUTE on app.set_age_eligibility_state
+PASS  NEGATIVE/authz: authenticated has no EXECUTE on app.mark_account_verified
+PASS  NEGATIVE/authz: authenticated has no EXECUTE on app.evaluate_age_eligibility
+PASS  NEGATIVE/authz: authenticated has no EXECUTE on app.set_user_location
+PASS  NEGATIVE/authz: a direct INSERT into app.matches is refused (permission denied for table matches)
+PASS  NEGATIVE/authz: a direct UPDATE of app.users.age_eligibility_state is refused
+PASS  NEGATIVE/authz: policy.versions is not readable by the authenticated role
+PASS  POSITIVE/authz: the authenticated role reads its own app.users row (1 row)
+PASS  NEGATIVE/authz: the same read returns no other user's row (RLS, not grants)
+
+=== C. service-role capability is not reachable from the client ===
+PASS  NEGATIVE: an admin endpoint refuses the anon key and a user JWT (HTTP 403)
+PASS  NEGATIVE: the client never reads or carries a service-role credential
+PASS  POSITIVE: the client refuses to start if handed a service-role key
+
+=== teardown ===
+PASS  TEARDOWN: the probe user and its application row are removed
+
+================================================================
+19 pass, 0 fail
+Each negative above is paired with a positive, and the authorization
+negatives were run WITH the schema in hand, so none of them can have
+passed because something was unreachable.

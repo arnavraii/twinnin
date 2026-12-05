@@ -1,0 +1,26 @@
+00:00 +0: loading D:/Narrate D & C/Implementation/app/test_e2e/matching_e2e_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: 1 — two synthetic users sign in through the real auth path
+info api.completed {endpoint: auth.verify, status: 200, correlation_id: fd6bb168d56076ab}
+info api.completed {endpoint: age-eligibility-status, status: 200, correlation_id: ddd2bf1ef1fb5ccd}
+info api.completed {endpoint: auth.verify, status: 200, correlation_id: 2a33d8072e3d1545}
+info api.completed {endpoint: age-eligibility-status, status: 200, correlation_id: 421ac5798917a9f0}
+00:01 +1: 2, 3 — A likes B, and no match is created
+info api.completed {endpoint: discovery-feed, status: 200, correlation_id: a1f431bb1cae147b}
+info api.completed {endpoint: discovery-decide, status: 200, correlation_id: 473a73a31a3ffb98}
+00:03 +2: 4, 5 — B likes A, and exactly one match exists
+info api.completed {endpoint: discovery-decide, status: 200, correlation_id: 15d2618cf4381686}
+00:04 +3: 6, 7, 8 — both clients see the same match, and it is not a connection
+info api.completed {endpoint: matches-list, status: 200, correlation_id: d70abae02c0a5dd5}
+info api.completed {endpoint: matches-list, status: 200, correlation_id: b2d3aa07504f06bb}
+00:05 +4: 9 — the audit row was written in the same transaction
+00:07 +5: 10 — repeating the decisions is inert
+info api.completed {endpoint: discovery-decide, status: 200, correlation_id: 2f0286d21442e529}
+info api.completed {endpoint: discovery-decide, status: 200, correlation_id: 49e3ac65cb4f9b99}
+info api.completed {endpoint: discovery-decide, status: 200, correlation_id: 94abe3418a5ccdfc}
+info api.completed {endpoint: discovery-decide, status: 200, correlation_id: 5f5edfaf47d2ae8f}
+info api.completed {endpoint: matches-list, status: 200, correlation_id: 2cdf2b322a34202d}
+info api.completed {endpoint: matches-list, status: 200, correlation_id: 23e8b6115b5f16e3}
+00:11 +6: the client cannot write a protected table with the key it holds
+00:11 +7: (tearDownAll)
+00:11 +7: All tests passed!

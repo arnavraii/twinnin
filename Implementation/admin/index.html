@@ -1,0 +1,382 @@
+<!doctype html>
+<!--
+  Twinnin — internal operations tool (M10-B moderation; M10-C analytics and flags). DEV ONLY.
+
+  A SEPARATE web app: nothing here ships in, or is reachable from, the consumer Twinnin app
+  (product owner, 2026-11-18). It calls `admin-moderation`, `admin-analytics` and `admin-support` only, with a
+  short-lived operator session; every permission is decided server-side on every call. It
+  holds no service key and has no database access.
+
+  Run locally, on the loopback interface only:
+      python -I tests/hosted/admin_dev.py --config      # writes admin/config.local.js (public URL + publishable key)
+      python -m http.server 8787 --bind 127.0.0.1 --directory admin
+  then open http://127.0.0.1:8787/ — the only origin `admin-moderation` answers CORS for.
+  (`http://127.0.0.1:8788` in connect-src is the LOCAL fixture server used to exercise the page
+  without a credential leaving the machine — tests/hosted/admin_fixture_server.py.)
+
+  No third-party script, no CDN, no framework: the page is small, and every dependency here
+  would be code with access to report narratives.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://*.supabase.co http://127.0.0.1:8788; img-src 'self' https://*.supabase.co; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Twinnin operations (DEV)</title>
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <header class="bar">
+    <span class="brand" data-t="title"></span>
+    <span class="env">DEV</span>
+    <span id="who" class="who" aria-live="polite"></span>
+    <button id="lang" type="button" class="quiet"></button>
+    <button id="signout" type="button" class="quiet" hidden data-t="signOut"></button>
+  </header>
+
+  <nav id="nav" class="nav" hidden aria-label="Sections">
+    <button id="nav-reports" type="button" class="quiet" data-t="navReports" hidden></button>
+    <button id="nav-analytics" type="button" class="quiet" data-t="navAnalytics" hidden></button>
+    <button id="nav-flags" type="button" class="quiet" data-t="navFlags" hidden></button>
+    <button id="nav-support" type="button" class="quiet" data-t="navSupport" hidden></button>
+    <button id="nav-users" lang="en" type="button" class="quiet" data-t="navUsers" hidden></button>
+    <button id="nav-photos" lang="en" type="button" class="quiet" data-t="navPhotos" hidden></button>
+  </nav>
+
+  <main id="main">
+    <section id="signin" aria-labelledby="signin-h">
+      <h1 id="signin-h" data-t="signInTitle"></h1>
+      <p data-t="signInIntro"></p>
+      <form id="signin-form" novalidate>
+        <label for="email" data-t="email"></label>
+        <input id="email" type="email" autocomplete="username" required>
+        <label for="password" data-t="password"></label>
+        <input id="password" type="password" autocomplete="current-password" required>
+        <button type="submit" class="primary" data-t="signIn"></button>
+      </form>
+      <p id="signin-error" class="error" role="alert"></p>
+    </section>
+
+    <section id="queue" hidden aria-labelledby="queue-h">
+      <h1 id="queue-h" data-t="queueTitle"></h1>
+      <details class="guide" open><summary data-t="guideSummary"></summary><p data-t="guideReportsWhat"></p><p data-t="guideReportsDo"></p></details>
+      <label class="inline"><input id="show-reviewed" type="checkbox"> <span data-t="showReviewed"></span></label>
+      <p id="queue-empty" hidden data-t="queueEmpty"></p>
+      <table id="queue-table">
+        <thead><tr>
+          <th scope="col" data-t="colReason"></th>
+          <th scope="col" data-t="colReceived"></th>
+          <th scope="col" data-t="colJurisdictions"></th>
+          <th scope="col" data-t="colPrior"></th>
+          <th scope="col" data-t="colStatus"></th>
+          <th scope="col"><span class="sr" data-t="colOpen"></span></th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section id="detail" hidden aria-labelledby="detail-h">
+      <button id="back" type="button" class="quiet" data-t="back"></button>
+      <h1 id="detail-h"></h1>
+      <p class="notice" data-t="viewedNotice"></p>
+      <dl id="facts"></dl>
+      <p id="crossborder" class="notice strong" hidden data-t="crossBorder"></p>
+      <h2 data-t="narrativeTitle"></h2>
+      <p class="hint" data-t="narrativeHint"></p>
+      <pre id="narrative" class="narrative"></pre>
+      <h2 data-t="additionsTitle"></h2>
+      <ol id="additions"></ol>
+      <h2 data-t="historyTitle"></h2>
+      <ol id="history"></ol>
+
+      <form id="review-form" novalidate>
+        <fieldset>
+          <legend data-t="decisionTitle"></legend>
+          <div id="outcomes"></div>
+        </fieldset>
+        <label for="note" data-t="noteLabel"></label>
+        <textarea id="note" maxlength="1000" rows="3"></textarea>
+        <p class="hint" data-t="noteHint"></p>
+        <button type="submit" class="primary" data-t="submitDecision"></button>
+      </form>
+
+      <!-- M11-A (CR-047): enforcement, after a review that found a violation. -->
+      <section id="enforcement" hidden aria-labelledby="enf-h">
+        <h2 id="enf-h" data-t="enfTitle"></h2>
+        <p class="hint" data-t="enfHint"></p>
+        <ol id="enf-list"></ol>
+        <form id="enf-form" novalidate>
+          <label for="enf-kind" data-t="enfKind"></label>
+          <select id="enf-kind"></select>
+          <label for="enf-category" data-t="enfCategory"></label>
+          <select id="enf-category"></select>
+          <label for="enf-days" data-t="enfDays"></label>
+          <input id="enf-days" type="text" inputmode="numeric" maxlength="3">
+          <label for="enf-rationale" data-t="enfRationale"></label>
+          <textarea id="enf-rationale" maxlength="1000" rows="3"></textarea>
+          <p class="hint" data-t="enfRationaleHint"></p>
+          <button type="submit" data-t="enfApply"></button>
+        </form>
+        <label for="enf-lift-reason" data-t="enfLiftReason"></label>
+        <input id="enf-lift-reason" type="text" maxlength="300">
+      </section>
+
+      <form id="reopen-form" hidden novalidate>
+        <label for="reopen-reason" data-t="reopenLabel"></label>
+        <input id="reopen-reason" type="text" maxlength="300">
+        <button type="submit" data-t="reopen"></button>
+      </form>
+      <p id="detail-error" class="error" role="alert"></p>
+    </section>
+
+    <section id="analytics" hidden aria-labelledby="analytics-h">
+      <h1 id="analytics-h" data-t="analyticsTitle"></h1>
+      <details class="guide" open><summary data-t="guideSummary"></summary><p data-t="guideAnalyticsWhat"></p><p data-t="guideAnalyticsDo"></p></details>
+      <p class="hint" data-t="analyticsIntro"></p>
+      <label for="range" data-t="rangeLabel"></label>
+      <select id="range">
+        <option value="1" data-t="range1w"></option>
+        <option value="4" data-t="range4w"></option>
+        <option value="13" data-t="range13w"></option>
+      </select>
+      <p id="analytics-range" class="hint" aria-live="polite"></p>
+      <p id="analytics-empty" hidden data-t="analyticsEmpty"></p>
+      <table id="analytics-table">
+        <thead><tr>
+          <th scope="col" data-t="colMetric"></th>
+          <th scope="col" data-t="colWeek"></th>
+          <th scope="col" data-t="colSegment"></th>
+          <th scope="col" data-t="colValue"></th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+      <p id="analytics-error" class="error" role="alert"></p>
+    </section>
+
+    <section id="flags" hidden aria-labelledby="flags-h">
+      <h1 id="flags-h" data-t="flagsTitle"></h1>
+      <details class="guide" open><summary data-t="guideSummary"></summary><p data-t="guideFlagsWhat"></p><p data-t="guideFlagsDo"></p></details>
+      <p class="hint" data-t="flagsIntro"></p>
+      <p id="flags-empty" hidden data-t="flagsEmpty"></p>
+      <table id="flags-table">
+        <thead><tr>
+          <th scope="col" data-t="colFlag"></th>
+          <th scope="col" data-t="colState"></th>
+          <th scope="col" data-t="colVariants"></th>
+          <th scope="col" data-t="colScope"></th>
+          <th scope="col"><span class="sr" data-t="colActions"></span></th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+      <label for="flag-reason" data-t="flagReasonLabel"></label>
+      <input id="flag-reason" type="text" maxlength="300">
+      <p class="hint" data-t="flagReasonHint"></p>
+
+      <form id="flag-form" hidden novalidate>
+        <h2 data-t="flagCreateTitle"></h2>
+        <label for="f-key" data-t="flagKey"></label>
+        <input id="f-key" type="text" maxlength="64" placeholder="discover.feed_intro">
+        <p class="hint" data-t="flagKeyHint"></p>
+        <label for="f-desc" data-t="flagDesc"></label>
+        <input id="f-desc" type="text" maxlength="300">
+        <label for="f-variants" data-t="flagVariants"></label>
+        <input id="f-variants" type="text" placeholder="control, variant_a">
+        <label for="f-weights" data-t="flagWeights"></label>
+        <input id="f-weights" type="text" placeholder="50, 50">
+        <label for="f-scope" data-t="flagScope"></label>
+        <input id="f-scope" type="text" placeholder="CA-ON, CA-QC">
+        <button type="submit" class="primary" data-t="flagCreate"></button>
+      </form>
+      <p id="flags-error" class="error" role="alert"></p>
+    </section>
+
+    <section id="support" hidden aria-labelledby="support-h">
+      <h1 id="support-h" data-t="supportTitle"></h1>
+      <details class="guide" open><summary data-t="guideSummary"></summary><p data-t="guideSupportWhat"></p><p data-t="guideSupportDo"></p></details>
+      <p class="notice" data-t="supportIntro"></p>
+      <label class="inline"><input id="show-resolved" type="checkbox"> <span data-t="showResolved"></span></label>
+      <p id="support-empty" hidden data-t="supportEmpty"></p>
+      <table id="support-table">
+        <thead><tr>
+          <th scope="col" data-t="colCategory"></th>
+          <th scope="col" data-t="colStatus"></th>
+          <th scope="col" data-t="colDue"></th>
+          <th scope="col" data-t="colSegment"></th>
+          <th scope="col" data-t="colAssigned"></th>
+          <th scope="col"><span class="sr" data-t="colOpen"></span></th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+      <p id="support-error" class="error" role="alert"></p>
+    </section>
+
+    <!-- CR-062 (2026-11-27): the user directory. Owner only (users.* permissions, checked server-side on every call).
+         Every search and every record opened is AUDITED with the reason typed here. -->
+    <section id="users" lang="en" hidden aria-labelledby="users-h">
+      <h1 id="users-h" data-t="usersTitle"></h1>
+      <details class="guide" open><summary data-t="guideSummary"></summary><p data-t="guideUsersWhat"></p><p data-t="guideUsersDo"></p></details>
+      <form id="users-form" novalidate>
+        <label for="users-query" data-t="usersQuery"></label>
+        <input id="users-query" type="text" maxlength="200" spellcheck="false" autocomplete="off">
+        <label for="users-reason" data-t="usersReason"></label>
+        <p class="hint" data-t="usersReasonHint"></p>
+        <input id="users-reason" type="text" maxlength="300">
+        <div class="actions"><button type="submit" class="primary" data-t="usersSearch"></button>
+          <button id="users-all" type="button" data-t="usersShowAll"></button></div>
+      </form>
+      <p id="users-page" class="hint" aria-live="polite" hidden></p>
+      <p id="users-empty" hidden data-t="usersNone"></p>
+      <table id="users-table" hidden>
+        <thead><tr>
+          <th scope="col" data-t="colName"></th>
+          <th scope="col" id="th-login"><button id="sort-login" type="button" class="sort" data-sort="login"></button></th>
+          <th scope="col" data-t="factJurisdiction"></th>
+          <th scope="col" data-t="colAgeState"></th>
+          <th scope="col" id="th-created"><button id="sort-created" type="button" class="sort" data-sort="created"></button></th>
+          <th scope="col" data-t="colActions2"></th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+      <div id="users-pager" class="actions" hidden>
+        <button id="users-prev" type="button" data-t="usersPrev"></button>
+        <button id="users-next" type="button" data-t="usersNext"></button>
+      </div>
+      <p id="users-error" class="error" role="alert"></p>
+    </section>
+
+    <!-- CR-066 (2026-11-28): photo review. Owner only; every queue opened and every decision is audited server-side.
+         Images arrive as 5-minute signed links and are never stored by this page. -->
+    <section id="photos" lang="en" hidden aria-labelledby="photos-h">
+      <h1 id="photos-h" data-t="photosTitle"></h1>
+      <details class="guide" open><summary data-t="guideSummary"></summary><p data-t="guidePhotosWhat"></p><p data-t="guidePhotosDo"></p></details>
+      <div class="actions"><button id="photos-refresh" type="button" data-t="photosRefresh"></button></div>
+      <p id="photos-count" class="hint" aria-live="polite"></p>
+      <p id="photos-empty" hidden data-t="photosNone"></p>
+      <ul id="photos-list" class="photo-grid"></ul>
+      <p id="photos-result" class="hint" role="status" aria-live="polite"></p>
+      <p id="photos-error" class="error" role="alert"></p>
+    </section>
+
+    <section id="user" lang="en" hidden aria-labelledby="user-h">
+      <button id="user-back" type="button" class="quiet" data-t="backToUsers"></button>
+      <h1 id="user-h"></h1>
+      <p class="notice" data-t="userViewedNotice"></p>
+      <h2 data-t="userLoginTitle"></h2>
+      <dl id="user-login"></dl>
+      <h2 data-t="userAccountTitle"></h2>
+      <dl id="user-account"></dl>
+      <h2 data-t="userProfileTitle"></h2>
+      <dl id="user-profile"></dl>
+      <h2 data-t="userPhotosTitle"></h2>
+      <ol id="user-photos"></ol>
+      <h2 data-t="userRestrictionsTitle"></h2>
+      <ol id="user-restrictions"></ol>
+      <h2 data-t="userActivityTitle"></h2>
+      <dl id="user-counts"></dl>
+      <h2 data-t="userSupportTitle"></h2>
+      <ol id="user-cases"></ol>
+
+      <h2 data-t="userFixTitle"></h2>
+      <label for="user-change-reason" data-t="userChangeReason"></label>
+      <input id="user-change-reason" type="text" maxlength="300">
+      <form id="user-fix" novalidate>
+        <label for="user-field" data-t="userField"></label>
+        <select id="user-field"></select>
+        <label for="user-value" data-t="userValue"></label>
+        <input id="user-value" type="text" maxlength="1000">
+        <div class="actions"><button type="submit" data-t="userSave"></button></div>
+      </form>
+      <div class="actions"><button id="user-age-check" type="button" data-t="userAgeCheck"></button></div>
+      <p class="hint" data-t="userAgeCheckHint"></p>
+
+      <h2 data-t="userDeleteTitle"></h2>
+      <div class="actions"><button id="user-delete" type="button" data-t="userDeleteTest" hidden></button></div>
+      <p id="user-delete-real" class="hint" data-t="userDeleteReal" hidden></p>
+      <p id="user-result" class="hint" role="status"></p>
+      <p id="user-error" class="error" role="alert"></p>
+    </section>
+
+    <section id="case" hidden aria-labelledby="case-h">
+      <button id="case-back" type="button" class="quiet" data-t="backToSupport"></button>
+      <h1 id="case-h"></h1>
+      <p class="notice" data-t="caseViewedNotice"></p>
+      <p id="case-escalated" class="notice strong" hidden data-t="caseEscalated"></p>
+      <dl id="case-facts"></dl>
+      <h2 data-t="threadTitle"></h2>
+      <p class="hint" data-t="threadHint"></p>
+      <ol id="case-thread" class="thread"></ol>
+
+      <div class="actions">
+        <button id="case-take" type="button" data-t="take"></button>
+        <button id="case-diag" type="button" data-t="diagnostics"></button>
+        <button id="case-resources" type="button" data-t="resourcesForCase"></button>
+      </div>
+      <dl id="case-diagnostics" hidden></dl>
+      <section id="appeal-panel" hidden>
+        <h2 data-t="appealTitle"></h2>
+        <p class="notice strong" data-t="appealHint"></p>
+        <dl id="appeal-facts"></dl>
+        <!-- CR-060: shown only when the server says this operator applied the restriction (the owner, alone). -->
+        <p id="appeal-self" class="notice strong" data-t="appealSelfReview" hidden></p>
+        <div class="actions">
+          <button id="appeal-uphold" type="button" data-t="appealUphold"></button>
+          <button id="appeal-lift" type="button" data-t="appealLift"></button>
+        </div>
+      </section>
+      <ul id="case-resource-list" hidden></ul>
+
+      <!-- Functional completion (2026-11-25): the data-rights steps an operator takes ON a data_rights case.
+           The SERVER is the authority: each step refuses while its execution switch is off (M11-B) or the
+           operator's role does not hold the permission (data_rights.request_deletion is held by no role). -->
+      <section id="rights-panel" hidden>
+        <h2 data-t="rightsTitle"></h2>
+        <p class="notice strong" data-t="rightsHint"></p>
+        <label for="rights-method" data-t="rightsMethod"></label>
+        <input id="rights-method" type="text" maxlength="200">
+        <label for="rights-evidence" data-t="rightsEvidence"></label>
+        <input id="rights-evidence" type="text" maxlength="300">
+        <div class="actions"><button id="rights-verify" type="button" data-t="rightsVerify"></button></div>
+        <label for="rights-verification" data-t="rightsVerification"></label>
+        <input id="rights-verification" type="text" maxlength="36" spellcheck="false">
+        <div class="actions">
+          <button id="rights-export" type="button" data-t="rightsExport"></button>
+          <button id="rights-delete" type="button" data-t="rightsDelete"></button>
+        </div>
+        <label for="rights-request" data-t="rightsRequest"></label>
+        <input id="rights-request" type="text" maxlength="36" spellcheck="false">
+        <div class="actions"><button id="rights-link" type="button" data-t="rightsLink"></button></div>
+        <p id="rights-result" class="hint" role="status"></p>
+      </section>
+
+      <form id="case-reply-form" novalidate>
+        <label for="case-body" data-t="replyLabel"></label>
+        <textarea id="case-body" maxlength="4000" rows="4"></textarea>
+        <p class="hint" data-t="replyHint"></p>
+        <label class="inline"><input id="case-wait" type="checkbox"> <span data-t="replyWait"></span></label>
+        <div class="actions">
+          <button id="case-send" type="submit" class="primary" data-t="sendReply"></button>
+          <button id="case-note" type="button" data-t="addNote"></button>
+        </div>
+      </form>
+
+      <label for="case-reason" data-t="caseReasonLabel"></label>
+      <input id="case-reason" type="text" maxlength="300">
+      <div class="actions">
+        <button id="case-escalate" type="button" data-t="escalate"></button>
+        <button id="case-deescalate" type="button" data-t="deescalate" hidden></button>
+      </div>
+      <label for="case-resolution" data-t="resolutionLabel"></label>
+      <select id="case-resolution"></select>
+      <div class="actions"><button id="case-resolve" type="button" data-t="resolve"></button></div>
+      <p id="case-error" class="error" role="alert"></p>
+    </section>
+  </main>
+
+  <script src="config.local.js"></script>
+  <script src="i18n.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

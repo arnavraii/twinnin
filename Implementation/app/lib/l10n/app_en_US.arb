@@ -1,0 +1,7 @@
+{
+  "@@locale": "en_US",
+
+  "_comment": "US English inherits app_en.arb. The template is already written in a spelling both share, so at the checkpoint there is nothing to override. This file exists so the locale is registered and so the first genuine divergence has somewhere obvious to go.",
+
+  "dobCheckedDetail": "Where that's available. It never leaves us, and it's never shown to anyone else."
+}

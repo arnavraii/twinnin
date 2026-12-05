@@ -1,0 +1,116 @@
+name: twinnin
+description: >-
+  Twinnin — the Flutter client. Working wordmark only (CR-022); final logo, splash
+  and store assets stay blocked pending CIPO + USPTO clearance (D-M2-37).
+publish_to: "none"
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.12.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  intl: ^0.20.2
+  # The only network dependency. Added at M6 because this is the milestone that
+  # first makes a round trip (Milestones 6: no dependency before the milestone
+  # that requires it). Deliberately not `supabase_flutter`: the client needs an
+  # authenticated POST and nothing else, and that package brings realtime,
+  # storage and a persisted session — three surfaces M6 does not use and one
+  # credential at rest it does not need.
+  http: ^1.6.0
+  # M8-D. The calling provider's Flutter SDK, added at the milestone that
+  # requires it (Milestones 6) and after the provider gate selected LiveKit.
+  #
+  # FIRST-PARTY, which was one of the reasons it was selected: the alternative
+  # under consideration has no maintained Flutter SDK at all, only a
+  # three-year-old community package whose own README says it should not be used
+  # for production. On the most latency-sensitive path in the product, that was
+  # the difference between a dependency and a rewrite.
+  #
+  # IMPORTED BY EXACTLY ONE FILE, lib/domain/livekit_media.dart, which implements
+  # the provider-independent CallMedia boundary. Nothing else in the client knows
+  # the vendor's name, and no provider credential is in this bundle — a join
+  # token is minted per call, server-side, scoped to one room and one
+  # participant, and expires in minutes.
+  livekit_client: ^2.13.2
+  # M8-C. Push, added at the milestone that requires it (Milestones 6) and only
+  # after the Firebase project and its C17 register entry existed — a
+  # subprocessor is a register entry BEFORE it is a dependency.
+  #
+  # EXACTLY TWO FIREBASE PACKAGES, and the boundary is mechanical rather than
+  # remembered: `tests/ci/firebase_allowlist.sh` fails the build on Firestore,
+  # Firebase Auth, Remote Config, Storage or Functions. Firebase Auth would split
+  # identity, Remote Config has no audit trail and would undo jurisdiction-as-data
+  # (rule 7), and Firestore is not the datastore.
+  #
+  # NO PRIVILEGED CREDENTIAL IS IN THIS BUNDLE. `google-services.json` carries a
+  # client API key and the project's ids; the key that can SEND a push is a
+  # Google service-account identity that is never keyed, never downloaded and
+  # never leaves Google (M8-C FCM decision, option B). The client's only
+  # privilege is to receive a token and hand it to our own endpoint, which
+  # decides whether it may be registered at all.
+  firebase_core: ^5.1.0
+  firebase_messaging: ^17.0.1
+  # M9-B. External navigation — a venue's own site, a booking page, directions —
+  # added at the milestone that requires it (Milestones 6).
+  #
+  # IMPORTED BY EXACTLY ONE FILE, lib/domain/url_launcher_links.dart, behind the
+  # `LinkLauncher` interface. Every URL is validated by `ExternalLink.parse`
+  # BEFORE it reaches this package: https only, no credentials in the authority,
+  # no other scheme. A plugin that can open anything is given only what the
+  # product has already decided it is willing to open.
+  url_launcher: ^6.3.3
+  # M9-D. The LAST safety resources served, kept on the device so emergency numbers
+  # still render offline (M1 SF-06/07: "must render offline. Non-negotiable").
+  # IMPORTED BY EXACTLY ONE FILE, lib/domain/resource_store.dart. It holds policy data
+  # only — names and numbers of public services — never anything about the person.
+  shared_preferences: ^2.5.6
+  # CR-068 (product owner, 2026-12-01): PhotoGuard's moderation model ON THE DEVICE — no server, no external AI API.
+  # tflite_flutter: TensorFlow's own plugin (Apache-2.0); Android pulls Google's LiteRT runtime from Maven, iOS the
+  # TensorFlowLiteSwift pod. `image` (MIT): decode/resize/JPEG round trip for PhotoGuard's preprocessing.
+  # IMPORTED BY EXACTLY ONE FILE, lib/domain/tflite_photo_screening.dart. ADVISORY ONLY: the result is never sent,
+  # stored or logged, and every photo still waits for human review (rule 6).
+  tflite_flutter: 0.12.1
+  image: 4.5.4
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  # CR-068: the on-device PhotoGuard measurement (parity, timing, memory) runs on the emulator. SDK package.
+  integration_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  generate: true
+
+  # Backdrop art is SUPPLIED, not designed in code (product owner, 2026-11-11).
+  # One slot per game; see assets/backdrops/README.md. The directory is declared
+  # even while it holds only that README, so a backdrop dropped in later needs no
+  # change here — and a game whose slot is still empty says so on its stage.
+  assets:
+    - assets/backdrops/
+    # App images (owner, 2026-12-02) - see assets/images/README.md.
+    - assets/images/backgrounds/
+    - assets/images/icons/
+    - assets/images/illustrations/
+    - assets/images/logo/
+    # Google's official "G" (sign-in branding assets) — see assets/images/icons/google/README.md.
+    - assets/images/icons/google/
+    # CR-068: PhotoGuard's moderation model, converted unchanged to TFLite (float16) by
+    # tools/photoguard/export_tflite.py. Advisory, on-device only — lib/domain/photo_screening.dart.
+    - assets/models/photoguard_nsfw_f16.tflite
+
+  # M2-Design-Tokens §3.1. Both variable, both SIL OFL 1.1; the licences ship beside
+  # them in assets/fonts/. Inter, Roboto and Arial are excluded by the same section.
+  fonts:
+    - family: Fraunces
+      fonts:
+        - asset: assets/fonts/Fraunces.ttf
+    - family: InstrumentSans
+      fonts:
+        - asset: assets/fonts/InstrumentSans.ttf

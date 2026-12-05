@@ -1,0 +1,10 @@
+{
+  "@@locale": "en_CA",
+
+  "_comment": "Canadian English inherits app_en.arb. Only genuine differences belong here — duplicating the shared strings is how en-CA and en-US drift apart.",
+
+  "accountBody": "We send a code to confirm it's a real way to reach you. This is separate from your age — neither one stands in for the other. Your account data is stored in Canada.",
+  "@accountBody": {
+    "description": "Canadian primary data region (M0 C8 / CR-004). Stated here because it is a real difference a Canadian user is entitled to know at the point they hand over a contact detail. It does NOT claim that Canadian storage removes a privacy assessment (C8a)."
+  }
+}

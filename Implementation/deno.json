@@ -1,0 +1,23 @@
+{
+  "lock": false,
+  "fmt": {
+    "lineWidth": 100,
+    "include": ["supabase/functions"]
+  },
+  "lint": {
+    "include": ["supabase/functions"],
+    "rules": {
+      "tags": ["recommended"],
+      "exclude": ["no-explicit-any"]
+    }
+  },
+  "tasks": {
+    "test": "deno test --allow-env supabase/functions",
+    "check": "deno check supabase/functions/**/*.ts",
+    "verify": "deno fmt --check supabase/functions && deno lint supabase/functions && deno test --allow-env supabase/functions"
+  },
+  "imports": {
+    "@supabase/supabase-js": "jsr:@supabase/supabase-js@2",
+    "@std/assert": "jsr:@std/assert@1"
+  }
+}

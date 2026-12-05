@@ -1,0 +1,163 @@
+# Twinnin — Supabase project configuration.
+#
+# This file configures the LOCAL development stack and the dev project. It is not a
+# production configuration: production provisioning is prohibited (M5 gate approval).
+#
+# Region: ca-central-1. Set at project creation, not here — see
+# Milestones/M5/M5-Dev-Provisioning-Runbook.md.
+
+project_id = "twinnin-dev"
+
+[api]
+enabled = true
+port = 54321
+# Only these schemas are reachable through the API. `app` and `audit` are deliberately
+# absent: authoritative state is written by the domain layer under the service role, and
+# client reads of app tables go through explicitly granted tables under RLS.
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public"]
+max_rows = 200
+
+[db]
+port = 54322
+major_version = 15
+
+[db.migrations]
+enabled = true
+schema_paths = []
+
+[studio]
+enabled = true
+port = 54323
+
+[auth]
+enabled = true
+site_url = "http://127.0.0.1:3000"
+# 18+ only, both countries (M0). Age is established by assurance, never by self-report.
+enable_signup = true
+enable_anonymous_sign_ins = false
+jwt_expiry = 3600
+enable_refresh_token_rotation = true
+
+[auth.email]
+enable_signup = true
+enable_confirmations = true
+
+# All four functions touch personal data, so each is pinned to ca-central-1 at deploy
+# time (D-M5-06). The platform default is GLOBAL execution, so the unsafe option is the
+# default -- the in-code assertRegionPinned() guard additionally refuses to serve from an
+# unexpected region.
+
+# CR-027: the standard MVP onboarding path. No biometric method involved.
+[functions.age-eligibility-submit]
+verify_jwt = true
+
+[functions.age-eligibility-status]
+verify_jwt = true
+
+# Step-up only (CR-027): not part of standard onboarding.
+[functions.assurance-start]
+verify_jwt = true
+
+# Called by the provider, not a user: authenticated by shared secret, and the outcome is
+# read back from the provider rather than taken from the request body (TDD F5).
+[functions.assurance-callback]
+verify_jwt = false
+
+[functions.consent-withdraw]
+verify_jwt = true
+
+# Called by a scheduler, authenticated by shared secret.
+[functions.jobs-maintenance]
+verify_jwt = false
+
+# M11-B: Storage cleanup for account-deletion requests. A job (shared job secret, no user JWT);
+# disabled in the database (`storage_cleanup` switch OFF) — it claims nothing until a decision turns it on.
+[functions.privacy-storage-cleanup]
+verify_jwt = false
+
+# M11-B: data-rights export builder. A job (shared job secret); disabled in the database
+# (`export_execution` OFF, object lifetime undefined).
+[functions.privacy-export]
+verify_jwt = false
+
+# ---------------------------------------------------------------- M6
+# Discovery and matching. All three touch personal data and are pinned to ca-central-1.
+[functions.discovery-feed]
+verify_jwt = true
+
+[functions.discovery-decide]
+verify_jwt = true
+
+[functions.matches-list]
+verify_jwt = true
+
+[functions.preferences-update]
+verify_jwt = true
+
+# ---------------------------------------------------------------- M7
+# The game engine. Every one of these touches personal data -- a game answer is intimate
+# personal data -- so each is pinned to ca-central-1 at deploy time (D-M5-06) and each
+# additionally refuses to serve from an unexpected region in code.
+#
+# verify_jwt = true on all of them, without exception: an unauthenticated caller must not
+# reach the handler at all. There is no shared-secret or provider-callback endpoint in the
+# game path, so there is no reason for any of these to be the one that is false.
+[functions.games-invite]
+verify_jwt = true
+
+[functions.games-invitation-respond]
+verify_jwt = true
+
+[functions.games-ready]
+verify_jwt = true
+
+[functions.games-round]
+verify_jwt = true
+
+[functions.games-answer]
+verify_jwt = true
+
+[functions.games-reveal]
+verify_jwt = true
+
+[functions.games-complete]
+verify_jwt = true
+
+[functions.games-keep-talking]
+verify_jwt = true
+
+# Read-only: this participant's pending invitation and active session, so the renderer can
+# be reached at all. An invitee is never told their invitation's id otherwise.
+[functions.games-state]
+verify_jwt = true
+
+# The exit from a session that can no longer be played. Without it, an open round nobody
+# can answer keeps a session active for ever and blocks the pair from starting another.
+[functions.games-abandon]
+verify_jwt = true
+
+# The presentation gate. Reads only; the client renders what the SERVER decided and never
+# infers eligibility from evidence counts (rule 77).
+[functions.chemistry-summary]
+verify_jwt = true
+
+# CR-035. The PRE-AUTH half of account creation: D-UX-02 puts jurisdiction resolution
+# before account creation, so this runs with no session and no identity. It reads an
+# approved public projection — a display name and two booleans — and never the release
+# state (rule 73). The only unauthenticated function in the product.
+[functions.jurisdiction-resolve]
+verify_jwt = false
+
+# CR-035. The one domain endpoint intentionally callable by a valid Auth user who does not
+# yet have an `app.users` row — it is the endpoint that creates it. `verify_jwt` stays TRUE
+# so the platform rejects an unauthenticated caller before our code runs: the exemption is
+# from the DOMAIN-USER precondition, never from authentication.
+[functions.account-provision]
+verify_jwt = true
+
+[analytics]
+# Platform log and telemetry processing occurs OUTSIDE the primary region (M5 region
+# verification 2.7). Accepted under D-M5-04 with the DPA/SCC basis, a C17 register entry,
+# and the no-personal-data-in-logs rule enforced in code and CI (rule 50).
+enabled = false

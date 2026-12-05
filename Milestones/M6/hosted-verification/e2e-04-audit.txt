@@ -1,0 +1,5 @@
+  event_type   | subject_type |              subject_id              | actor_type | names_policy | policy_version 
+---------------+--------------+--------------------------------------+------------+--------------+----------------
+ match.created | match        | 64e356ab-de69-403d-aae1-c9e313001490 | service    | t            |              1
+(1 row)
+

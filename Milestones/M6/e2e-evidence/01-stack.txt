@@ -1,0 +1,21 @@
+=== 1. postgres ===
+postgres ready on 55433
+platform roles created
+=== 2. gotrue ===
+gotrue ready, auth schema migrated
+=== 3. migrations ===
+NOTICE:  schema "auth" already exists, skipping
+NOTICE:  relation "users" already exists, skipping
+NOTICE:  extension "pgcrypto" already exists, skipping
+NOTICE:  extension "pgcrypto" already exists, skipping
+22 migrations applied
+no blanket service_role grant — local matches the hosted posture
+=== 4. postgrest ===
+postgrest ready on 3001
+=== 5. functions ===
+waiting for function processes to bind...
+6 function containers serving
+=== 6. gateway ===
+gateway ready on 54321
+
+stack up. source /c/Users/arnav/AppData/Local/Temp/claude/d--Narrate-D---C/a102db30-835e-4332-9aa5-b39783b2c398/scratchpad/e2e-runtime/env.sh to drive it; tests/e2e/down.sh to stop.

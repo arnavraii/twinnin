@@ -1,0 +1,5 @@
+  event_type   | subject_type |              subject_id              | actor_type | names_policy | policy_version 
+---------------+--------------+--------------------------------------+------------+--------------+----------------
+ match.created | match        | 9c163ef9-bcdc-42a1-9ade-abac0b139df1 | service    | t            |              1
+(1 row)
+

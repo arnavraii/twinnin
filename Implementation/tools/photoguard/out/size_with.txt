@@ -1,0 +1,85 @@
+Running Gradle task 'assembleRelease'...                        
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::load has been called by net.rubygrapefruit.platform.internal.NativeLibraryLoader in an unnamed module (file:/C:/Users/arnav/.gradle/wrapper/dists/gradle-9.1.0-all/7wzd0jkjit61aq2p43wpjgij9/gradle-9.1.0/lib/native-platform-0.22-milestone-28.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+WARNING: Your app uses the following plugins that apply Kotlin Gradle Plugin (KGP): firebase_core, flutter_webrtc, livekit_client
+Future versions of Flutter will fail to build if your app uses plugins that apply KGP.
+
+Please check the changelogs of these plugins and upgrade to a version that supports Built-in Kotlin.
+If no such version exists, report the issue to the plugin. If necessary, here is a guide on filing 
+an issue against a plugin: https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin/for-app-developers#report-incompatible-kotlin-gradle-plugin-usage-to-plugin-authors
+
+If you are a plugin author, please migrate your plugin to Built-in Kotlin using this guide: https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin/for-plugin-authors
+Font asset "MaterialIcons-Regular.otf" was tree-shaken, reducing it from 1645184 to 5648 bytes (99.7% reduction). Tree-shaking can be disabled by providing the --no-tree-shake-icons flag when building your app.
+Running Gradle task 'assembleRelease'...                           80.8s
+√ Built build\app\outputs\flutter-apk\app-release.apk (84.5MB)
+▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒
+app-release.apk (total compressed)                                         84 MB
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  META-INF/
+    androidx                                                               11 KB
+  assets/
+    flutter_assets                                                         12 MB
+  classes.dex                                                             842 KB
+  lib/
+    arm64-v8a                                                              37 MB
+    Dart AOT symbols accounted decompressed size                            7 MB
+      package:flutter                                                       2 MB
+      package:twinnin                                                       1 MB
+      package:livekit_client                                              529 KB
+      dart:core                                                           302 KB
+      package:image                                                       269 KB
+      dart:mixin_deduplication                                            231 KB
+      dart:ui                                                             220 KB
+      dart:typed_data                                                     217 KB
+      package:protobuf                                                    142 KB
+      dart:async                                                          120 KB
+      dart:io                                                             113 KB
+      dart:collection                                                      96 KB
+      package:flutter_localizations                                        81 KB
+      package:intl                                                         74 KB
+      package:flutter_webrtc                                               73 KB
+      package:material_color_utilities                                     70 KB
+      package:tflite_flutter                                               61 KB
+      dart:convert                                                         59 KB
+      package:jni                                                          52 KB
+      package:source_span                                                  44 KB
+    armeabi-v7a                                                            11 MB
+    x86_64                                                                 24 MB
+  client_analytics.proto                                                    1 KB
+  kotlin/
+    collections                                                             2 KB
+    concurrent                                                              1 KB
+    kotlin.kotlin_builtins                                                  5 KB
+    ranges                                                                  1 KB
+    reflect                                                                 1 KB
+  messaging_event.proto                                                     1 KB
+  AndroidManifest.xml                                                       4 KB
+  res/
+    1I.9.png                                                                2 KB
+    1J.9.png                                                                2 KB
+    G2.9.png                                                                1 KB
+    IX.9.png                                                                2 KB
+    KL.png                                                                  1 KB
+    Li.9.png                                                                2 KB
+    MF.9.png                                                                3 KB
+    NA.9.png                                                                2 KB
+    bn.png                                                                  1 KB
+    color-v23                                                               2 KB
+    dO.xml                                                                  1 KB
+    gK.png                                                                  2 KB
+    h7.9.png                                                                1 KB
+    io.9.png                                                                1 KB
+    nf.png                                                                  1 KB
+    o-.png                                                                  1 KB
+    qD.9.png                                                                3 KB
+    rj.9.png                                                                1 KB
+    zV.9.png                                                                2 KB
+  resources.arsc                                                          213 KB
+▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒
+A summary of your APK analysis can be found at: C:\Users\arnav\.flutter-devtools\apk-code-size-analysis_01.json
+
+To analyze your app size in Dart DevTools, run the following command:
+dart devtools --appSizeBase=C:\Users\arnav\.flutter-devtools\apk-code-size-analysis_01.json

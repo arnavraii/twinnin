@@ -1,0 +1,282 @@
+# CI — verify stage. Runs on every pull request.
+#
+# These jobs exist to make a governance rule mechanical rather than cultural:
+#   firebase-boundary     — rule 3 / TDD Firebase boundary
+#   logging-rule          — rule 50: no personal data in logs
+#   migration-lint        — forward-only migrations, no edits to applied files
+#   schema-qualification  — every function REST call names its schema
+#   rollback-recovery     — migrations are atomic; a logical dump restores
+#   client                — the Flutter client analyses, tests and builds
+#
+# The header previously advertised a `region-pinning` job that did not exist,
+# and omitted three that do. A list of jobs is a claim about what is enforced,
+# so it is kept honest here and checked by tests/ci/harness_integrity.sh.
+#
+# NOTE: this file lives at Implementation/.github/ in the docs repository. It moves to the
+# repository root when the application repository is initialised.
+
+name: verify
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  domain-layer:
+    name: domain layer (deno)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: format
+        run: deno fmt --check supabase/functions
+      - name: lint
+        run: deno lint supabase/functions
+      - name: type check
+        run: deno check supabase/functions/**/*.ts
+      - name: unit tests
+        # --allow-read: restriction_test.ts reads every endpoint to prove each is classified
+        # for the account-restriction check (M11-A).
+        run: deno test --allow-env --allow-read supabase/functions
+
+  database:
+    name: database (migrations + sql tests)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_PASSWORD: postgres
+        options: >-
+          --health-cmd pg_isready --health-interval 10s
+          --health-timeout 5s --health-retries 5
+        ports: ["5432:5432"]
+    env:
+      PGPASSWORD: postgres
+      PGHOST: localhost
+      PGUSER: postgres
+      PGDATABASE: postgres
+    steps:
+      - uses: actions/checkout@v4
+
+      # The platform supplies auth.users and the anon/authenticated roles. CI stands in a
+      # minimal equivalent so migrations and tests run against plain Postgres.
+      - name: platform shim
+        run: psql -v ON_ERROR_STOP=1 -f tests/ci/platform_shim.sql
+
+      # `set -e` does not reach inside a for loop body's exit status: the step's result is
+      # the LAST psql call, so a failure part-way through used to be reported as a pass.
+      # Found 2026-11-01 while adding the CR-033 identity suite, when two suites failed
+      # locally that CI had been reporting green. A verification defect, not a product one
+      # (M6-Harness-Integrity §1), and the same class as rule 74: a gate that cannot fail
+      # proves nothing. Each loop now aborts on the first failure and names the file.
+      - name: apply migrations in order
+        run: |
+          for f in supabase/migrations/*.sql; do
+            echo "-- applying $f"
+            psql -v ON_ERROR_STOP=1 -f "$f" || { echo "::error::migration failed: $f"; exit 1; }
+          done
+
+      # 080 and 090 call fixtures.seed_policy(); without this the fixtures schema does not
+      # exist and both suites error out. They were erroring out, invisibly, for exactly the
+      # reason above. Synthetic fixtures only, never applied to any environment (rule 59).
+      - name: two-user fixtures
+        run: psql -v ON_ERROR_STOP=1 -f tests/ci/two_user_fixtures.sql
+
+      - name: sql tests
+        run: |
+          for f in tests/sql/*.sql; do
+            echo "-- running $f"
+            psql -v ON_ERROR_STOP=1 -f "$f" || { echo "::error::sql suite failed: $f"; exit 1; }
+          done
+
+  firebase-boundary:
+    name: firebase boundary
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: only FCM, Crashlytics and Analytics are permitted
+        run: bash tests/ci/firebase_allowlist.sh
+
+  logging-rule:
+    name: logging rule
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: no personal data in logs
+        run: bash tests/ci/logging_rule.sh
+
+  safety-never-paywalled:
+    name: safety is never paywalled
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # M8-A, a product owner standing instruction made structural rather than
+      # remembered: a premium tier arrives in M10, and the way block and report
+      # would become paywalled is by GENERALISATION — a `requiresEntitlement`
+      # guard added to a shared wrapper — not by anybody intending it.
+      - name: block and report carry no paywall vocabulary
+        run: bash tests/ci/safety_never_paywalled.sh
+
+  flags-never-decide:
+    name: experiment flags never decide a protected outcome
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # M10-C. 0078 refuses a flag NAMED for a protected area; this refuses a protected
+      # function or safety endpoint CONSULTING any flag.
+      - name: protected functions consult no flag
+        run: bash tests/ci/flags_never_decide.sh
+
+  fr-review:
+    name: fr-CA review ledger is honest
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # M11-D. A "reviewed" French string names a registered human reviewer and matches the
+      # exact English + French that ship; an edit after review is STALE and fails. The
+      # unreviewed backlog does not fail here — it is the work, gated at M11-D exit.
+      - name: fr-CA review ledger
+        run: bash tests/ci/fr_review.sh
+
+  notification-payload:
+    name: notification payloads carry no content
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # M8-C, a product owner standing instruction made structural. The way a
+      # message preview reaches a push payload is not a decision: it is somebody
+      # adding one a year from now because every other messaging app has one.
+      - name: no notification path reaches intimate content
+        run: bash tests/ci/notification_payload.sh
+
+  calling-privacy:
+    name: calling privacy defaults hold
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # M8-D. Every MVP calling default — recording off, transcription off, no
+      # egress, no screen share, no data channel, no client-held credential — is
+      # one API call away, and the product owner's instruction is explicit: "do
+      # not add recording/transcription UI or backend capability merely because
+      # LiveKit supports it." The schema half of the control is 0053 and suite
+      # 290 §I; this is the code half.
+      - name: recording, transcription and egress stay unreachable
+        run: bash tests/ci/calling_privacy.sh
+      # M11-E (2026-11-20). The vendor-name check was narrowed so the privacy register may name the
+      # processor. The self-test runs the gate on a copy with real violations injected and fails unless
+      # every one is caught — a narrowed gate that catches nothing must not read as evidence.
+      - name: the narrowed gate still catches real violations
+        run: bash tests/ci/calling_privacy_selftest.sh
+
+  race-regression:
+    name: the concurrent-round regression stays wired
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # M11-F (2026-11-20): 0099 serialised round construction; the hosted race probe must stay in the game regression.
+      - name: race probe wired, strict, lock present
+        run: bash tests/ci/race_regression.sh
+
+  matching-coverage:
+    name: M6 matching requirements keep their hosted checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # M11-E decision 3 (2026-11-20): the legacy hosted matching runner is retired; its replacement
+      # (tests/hosted/new_user_match_e2e.py) needs DEV, so CI holds that every M6 requirement keeps its check.
+      - name: every M6 matching requirement has its named check
+        run: bash tests/ci/matching_coverage.sh
+
+  migration-lint:
+    name: migration lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: forward-only migrations
+        run: bash tests/ci/migration_lint.sh
+
+  schema-qualification:
+    name: schema qualification
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: every function REST call names its schema
+        # supabase-js defaults to `public`; every object we own is in app,
+        # policy or audit. An unqualified call fails at runtime only, which is
+        # how all six M6 endpoints shipped broken until an end-to-end run found
+        # them.
+        run: bash tests/ci/schema_qualification.sh
+
+  rollback-recovery:
+    name: rollback and recovery
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_PASSWORD: postgres
+        options: >-
+          --health-cmd pg_isready --health-interval 10s
+          --health-timeout 5s --health-retries 5
+        ports: ["5432:5432"]
+    env:
+      PGPASSWORD: postgres
+      PGHOST: localhost
+      PGUSER: postgres
+      PGDATABASE: postgres
+    steps:
+      - uses: actions/checkout@v4
+      # The SQL suites run against CI's own postgres service. The container
+      # runner tests/ci/sql_suites_container.sh applies the same migrations and
+      # the same suites on a machine that has no psql, and is what a developer
+      # runs locally.
+      - name: migrations are atomic and a logical dump restores
+        # CI has psql and a postgres service, so the gate runs directly here.
+        # On a developer machine that has neither, the same gate is run through
+        # tests/ci/rollback_recovery_container.sh, which starts a throwaway
+        # postgres container and calls this script inside it. Both paths run the
+        # same assertions; neither is allowed to report a pass it did not get.
+        run: bash tests/ci/rollback_recovery.sh
+
+  client:
+    name: client (flutter)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: dependencies
+        run: flutter pub get
+      - name: analyze
+        run: flutter analyze
+      - name: tests
+        # Includes the goldens, the hit-target audit (CR-031) and the
+        # device-found regressions. None of this ran in CI before.
+        run: flutter test
+      - name: build web
+        run: flutter build web --release
+
+  harness-integrity:
+    name: harness integrity
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: the verification harness checks itself
+        # Nine defects were found in verification code during M6 against six in
+        # the product. This is the bounded, mechanical pass over the properties
+        # that failed; it is static and cheap, so it runs every time rather
+        # than being remembered.
+        run: bash tests/ci/harness_integrity.sh

@@ -1,0 +1,3560 @@
+{
+  "@@locale": "en",
+  "appName": "Twinnin",
+  "@appName": {
+    "description": "Internal working wordmark only (CR-022). Not a branding decision — final logo, splash and store assets stay blocked pending CIPO + USPTO clearance (D-M2-37)."
+  },
+  "workingMark": "working mark",
+  "@workingMark": {
+    "description": "Sits beside the wordmark on the welcome screen so no one mistakes it for a decision (M3-Screen-Designs §2.1)."
+  },
+  "welcomeSignIn": "I already have an account",
+  "dobHeadline": "Let's confirm you're over 18",
+  "@dobHeadline": {
+    "description": "ON-08/ON-13 repurposed by CR-027. This IS the date-of-birth entry screen now. No mention of a scan, a camera or a face."
+  },
+  "dobBody": "Twinnin is for adults. We ask for your date of birth, and we check it — entering a date is not a formality.",
+  "@dobBody": {
+    "description": "CR-027 UX amendment §2.2: must not imply that entering a date proves anything, or that it is a formality."
+  },
+  "dobLabel": "Date of birth",
+  "dobHintDay": "DD",
+  "dobHintMonth": "MM",
+  "dobHintYear": "YYYY",
+  "dobContinue": "Continue",
+  "dobIncomplete": "Enter a complete date to continue.",
+  "dobPrivacyClaim": "Your profile stays private until you're eligible",
+  "@dobPrivacyClaim": {
+    "description": "The progressive-onboarding promise, made where the user is deciding whether to continue (M3 §2.2). Wording follows CR-027: eligibility, not verification."
+  },
+  "dobPrivacyDetail": "No one can see you, like you or message you before then.",
+  "dobKeptClaim": "We keep your date of birth, not a scan of your face",
+  "dobKeptDetail": "Standard sign-up asks for a date and a way to reach you. Nothing else.",
+  "dobCheckedClaim": "We check it against what your device's app store already knows",
+  "dobCheckedDetail": "Where that's available. It never leaves us, and it's never shown to anyone else.",
+  "accountHeadline": "Where can we reach you?",
+  "accountBody": "We send a code to confirm it's a real way to reach you. This is separate from your age — neither one stands in for the other.",
+  "@accountBody": {
+    "description": "FDD G2 / rule 64: five concepts, none implying another. The copy says so rather than leaving the user to assume."
+  },
+  "accountEmailLabel": "Email",
+  "accountPhoneLabel": "Phone",
+  "accountSendCode": "Send me a code",
+  "accountOrDivider": "or",
+  "accountGoogle": "Continue with Google",
+  "accountGoogleNote": "Signing in with Google confirms your email address. It does not confirm your age.",
+  "accountCodeHeadline": "Enter the code",
+  "accountCodeSentTo": "We sent a code to {contact}.",
+  "@accountCodeSentTo": {
+    "placeholders": {
+      "contact": {
+        "type": "String"
+      }
+    },
+    "description": "ON account verification. Deliberately does NOT name a length: the project issues eight-digit codes and this string promised six. A sentence that names a length has to be kept in step with mailer_otp_length, and nothing enforces that."
+  },
+  "accountCodeLabel": "Your code",
+  "@accountCodeLabel": {
+    "description": "The field label on the verification screen. It deliberately does NOT name a length: the one-time code's length is project configuration (6-10), the client accepts any of them, and this DEV project issues eight. The previous copy said 'Six-digit code' while the server sent eight digits."
+  },
+  "accountCodeConfirm": "Confirm",
+  "accountCodeResend": "Send it again",
+  "accountCodeInvalid": "That code didn't match. Check it and try again.",
+  "checkingHeadline": "One moment",
+  "checkingBody": "Setting up your account.",
+  "@checkingBody": {
+    "description": "The eligibility evaluation is a SILENT server step (CR-027 UX amendment §2.1). It has no user-facing step of its own unless it returns additional_required, so this copy says nothing about what is being evaluated."
+  },
+  "under18Headline": "You need to be 18 to use Twinnin",
+  "@under18Headline": {
+    "description": "ON-09. Severity 3, terminal. No retry loop, no waitlist (M0 §4.1)."
+  },
+  "under18Body": "Thanks for your interest. We'll remove the details you entered.",
+  "under18Footnote": "If you believe this is wrong, you can contact support.",
+  "additionalHeadline": "We need one more step",
+  "@additionalHeadline": {
+    "description": "The new severity-2 interstitial. Must NOT read as an accusation or as punishment, and must NOT state why it was triggered where the trigger was a report — disclosing that would identify the reporter and invite retaliation (CR-027 UX amendment §2.9)."
+  },
+  "additionalBody": "Before you can carry on, we need to confirm a couple of things. It usually takes a few minutes.",
+  "additionalContinue": "Show me what's needed",
+  "additionalLater": "Not now",
+  "statusTitle": "Your account",
+  "@statusTitle": {
+    "description": "The verification-status surface. There is NO single verified badge (CR-027 UX amendment §2.6) — each concept is named and reported on its own terms."
+  },
+  "statusAgeEligible": "Age eligibility",
+  "statusAgeEligibleYes": "Confirmed",
+  "statusAgeEligiblePending": "Not yet confirmed",
+  "statusAgeEligibleNote": "This is what lets you see and be seen. It doesn't say who you are.",
+  "@statusAgeEligibleNote": {
+    "description": "Age eligibility NEVER establishes identity (rule 64). The copy states it rather than leaving it to be inferred."
+  },
+  "statusAccountVerified": "Contact details",
+  "statusAccountVerifiedYes": "Confirmed",
+  "statusAccountVerifiedNo": "Not confirmed",
+  "statusAccountVerifiedNote": "Only you can see this.",
+  "@statusAccountVerifiedNote": {
+    "description": "Never shown to other users as a trust signal (CR-027 UX amendment §2.6)."
+  },
+  "statusNotOffered": "Not offered yet",
+  "@statusNotOffered": {
+    "description": "For photo and identity verification, which are absent from MVP. They must NOT render as 'unverified' — an unimplemented capability showing as a negative is a misleading trust signal, which in a dating product is a safety problem."
+  },
+  "statusPhotoVerified": "Photo verification",
+  "statusIdentityVerified": "Identity verification",
+  "statusCapabilityNote": "We don't offer this yet. It isn't something you're missing.",
+  "tabDiscover": "Discover",
+  "tabPlay": "Play",
+  "tabConnections": "Connections",
+  "tabYou": "You",
+  "gateHeadline": "Not quite yet",
+  "gateBody": "Finish setting up and this opens up.",
+  "@gateBody": {
+    "description": "What an age-ineligible account sees in place of a root tab. The account is inert and invisible (rule 63); this is the client telling the user so, while the server is what actually enforces it."
+  },
+  "gateContinueSetup": "Finish setting up",
+  "errorOfflineHeadline": "You're offline",
+  "errorOfflineBody": "Check your connection and try again.",
+  "errorUnavailableHeadline": "That didn't go through",
+  "errorUnavailableBody": "Something on our side. Try again in a moment.",
+  "errorRejectedHeadline": "We couldn't do that",
+  "errorRejectedBody": "Try again, or contact support if it keeps happening.",
+  "errorRetry": "Try again",
+  "reducedMotionReveal": "Both answers are shown at once.",
+  "@reducedMotionReveal": {
+    "description": "Rule 37: under reduced motion, copy inherits the job motion was doing. Where full motion is evocative, reduced motion must be LITERAL — state the answers and the resulting state in words rather than describing the animation."
+  },
+  "back": "Back",
+  "@back": {
+    "description": "Semantic label for the back control. Absent from a severity-3 blocking interstitial by design (D-UX-09): that family has no dismiss, only the stated route."
+  },
+  "discoverPass": "Pass",
+  "@discoverPass": {
+    "description": "DS-01. Carries no negative treatment — no red, no error sound. Declining someone is content, not failure."
+  },
+  "discoverLike": "Like",
+  "discoverInvite": "Invite to play",
+  "@discoverInvite": {
+    "description": "The wider, accent-filled action. Playing is the differentiator, so it is the primary action on this screen."
+  },
+  "discoverEmptyHeadline": "We are widening the search",
+  "@discoverEmptyHeadline": {
+    "description": "DS-06. A quiet room, not a broken screen. Never an error tone."
+  },
+  "discoverEmptyBody": "Nobody within your usual distance just yet, so we are looking further out. We will keep going — check back soon.",
+  "discoverAdjustPreferences": "Adjust preferences",
+  "distanceUnder5": "Nearby",
+  "@distanceUnder5": {
+    "description": "Band key distance.under_5km. A BAND, never a number — the client is never sent a distance (rule 43)."
+  },
+  "distance5to10": "A short trip away",
+  "distance10to25": "Across town",
+  "distance25to50": "Further out",
+  "distanceOver50": "A long way away",
+  "distanceUnknown": "",
+  "@distanceUnknown": {
+    "description": "Rendered for a null band. Deliberately empty: null covers both 'unknown' and 'they hid it' (D-M5-10), and showing different copy for each would turn a privacy control into a visible signal."
+  },
+  "matchHeadline": "You matched",
+  "@matchHeadline": {
+    "description": "The match moment. A match grants PLAY, not chat — the copy must not promise messaging (CN-03, FDD B3)."
+  },
+  "matchBody": "{name} wants to play too.",
+  "@matchBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "matchPlayNow": "Play now",
+  "matchKeepLooking": "Keep looking",
+  "matchCeilingNote": "You'll start at Icebreaker.",
+  "@matchCeilingNote": {
+    "description": "Rule 15: comfort is a ceiling, never a starting level. Every new pairing starts at Icebreaker."
+  },
+  "connectionsTitle": "Connections",
+  "connectionsEmptyHeadline": "Nothing here yet",
+  "connectionsEmptyBody": "Matches show up here. Play a game to turn one into a connection.",
+  "connectionsMatchedNotConnected": "Play",
+  "@connectionsMatchedNotConnected": {
+    "description": "CN-03. A matched-not-connected row shows a Play pill IN PLACE OF a message preview, because there is no conversation yet. The visual difference states the capability difference."
+  },
+  "connectionsPlayToUnlock": "Play a game to start talking",
+  "prefsTitle": "Who you'd like to meet",
+  "prefsAgeRange": "Age range",
+  "prefsDistance": "Maximum distance",
+  "prefsDistanceValue": "{km} km",
+  "@prefsDistanceValue": {
+    "placeholders": {
+      "km": {
+        "type": "int"
+      }
+    }
+  },
+  "prefsHideDistance": "Hide my distance",
+  "prefsHideDistanceNote": "Others won't see how far away you are. You'll still appear in their results — this doesn't reduce who can find you.",
+  "@prefsHideDistanceNote": {
+    "description": "D-M5-10. The second sentence is load-bearing: a privacy control whose cost is unclear is one people switch off. It states plainly that there is no cost."
+  },
+  "prefsSave": "Save",
+  "gameLeave": "Leave",
+  "@gameLeave": {
+    "description": "The game stage's back control. A chevron plus this label — the control is never an unlabelled glyph."
+  },
+  "gameSafety": "Safety",
+  "@gameSafety": {
+    "description": "The safety control, reachable from every game surface (FDD 7)."
+  },
+  "gameRound": "Round {n}",
+  "@gameRound": {
+    "description": "The round indicator in the stage chrome. Positional, never 'Round n of total': there is no round quota in the schema and printing one would invent a target the server does not have.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "gameStillThinking": "Still thinking…",
+  "@gameStillThinking": {
+    "description": "Appears after 20 s of waiting (10 s under reduced motion). Informational, never impatient, and NOT a progress indicator — we cannot know how long another person will take (M2 §3.2)."
+  },
+  "gameWaitingFor": "Waiting for {name}",
+  "@gameWaitingFor": {
+    "description": "The live waiting beat. Carries presence, never progress or elapsed time: a duration on a private decision leaks it (rule 29).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gameAnswerNotSent": "That didn't go through.",
+  "@gameAnswerNotSent": {
+    "description": "Shown ON THE GAME STAGE when a committed answer did not reach the server. States only that it did not go through: never a status code, never a server detail, and never anything about the other participant — a failure line that varied with their state would be a side channel (rule 78)."
+  },
+  "gameAnswerTryAgain": "Try again",
+  "@gameAnswerTryAgain": {
+    "description": "Re-sends the SAME option the player already chose. Never a different one, and safe to press more than once: app.submit_answer treats a duplicate delivery as a no-op, so a retry creates no second answer and no duplicate evidence."
+  },
+  "gameAnswerStillYours": "Your choice is still where you put it.",
+  "@gameAnswerStillYours": {
+    "description": "The second line of the stage failure state. The point of it is that nothing was taken away: the choice is still local, still theirs, and still the one that will be sent. Not an apology and not an instruction."
+  },
+  "profileFlowLoading": "One moment.",
+  "@profileFlowLoading": {
+    "description": "A quiet wait while the server is asked where this person is in building their profile. No progress indicator: the duration is unknown and inventing one would be a lie."
+  },
+  "profileFlowReady": "That is everything.",
+  "@profileFlowReady": {
+    "description": "Shown for the moment between the profile being enough and the app opening."
+  },
+  "profileFlowFailed": "That did not go through. Try again.",
+  "@profileFlowFailed": {
+    "description": "A failure during profile building, surfaced on the screen it happened on — the same principle as CR-037 for the game stage."
+  },
+  "photosTitle": "Your photos",
+  "@photosTitle": {
+    "description": "The profile media screen."
+  },
+  "photosWhy": "Someone checks every photo before anyone else sees it. Usually quick.",
+  "@photosWhy": {
+    "description": "The review gate, said before a photo is uploaded rather than discovered afterwards. Deliberately NOT called verification: there is no Photo Verified in MVP (CR-027 decision C, rule 64), and the word would imply a concept that does not exist."
+  },
+  "photosEmpty": "No photos yet.",
+  "@photosEmpty": {
+    "description": "Empty state. A statement, not an instruction — the add control below says what to do."
+  },
+  "photosAdd": "Add a photo",
+  "@photosAdd": {
+    "description": "Opens the system picker. Hidden entirely where the platform has none (rule 72)."
+  },
+  "photosRemove": "Remove",
+  "@photosRemove": {
+    "description": "The owner takes their own photo down. Distinct from a rejection: who decided is the difference."
+  },
+  "photosDone": "Done",
+  "@photosDone": {
+    "description": "Leaves the screen. Available once something is uploaded, even while it waits — holding somebody here until a reviewer reaches them would make our queue their problem."
+  },
+  "photosStateWaiting": "Waiting for review",
+  "@photosStateWaiting": {
+    "description": "Pending. Said as waiting, not as failing: nothing is wrong with the photo."
+  },
+  "photosStateApproved": "Visible to others",
+  "@photosStateApproved": {
+    "description": "Approved. Phrased as the consequence the person cares about rather than as our internal state name."
+  },
+  "photosStateRejected": "Not accepted",
+  "@photosStateRejected": {
+    "description": "Rejected. Plain, and not punitive — no red, no glyph, no judgement of the person."
+  },
+  "photosStateRemoved": "Removed",
+  "@photosStateRemoved": {
+    "description": "The owner took it down."
+  },
+  "photosWaitingCount": "{count, plural, =1{One photo is waiting for review.} other{{count} photos are waiting for review.}}",
+  "@photosWaitingCount": {
+    "description": "How many are with a reviewer.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "photosNoneApprovedYet": "Until one is approved, your profile will not be shown to anyone.",
+  "@photosNoneApprovedYet": {
+    "description": "THE HONEST SENTENCE. Somebody who uploaded a photo and moved on should know they are not discoverable yet, and why — rather than wondering why nobody is seeing them."
+  },
+  "photosA11yItem": "Photo {position}. {status}.",
+  "@photosA11yItem": {
+    "description": "The accessible description of one photo. The status is carried visually by a line of text beside the image; this makes it a single sentence for a screen reader.",
+    "placeholders": {
+      "position": {
+        "type": "int"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "photosOnlyYou": "Only you can see this photo until it's approved.",
+  "@photosOnlyYou": {
+    "description": "PB, under a photo waiting for review (owner copy, 2026-12-04). A FACT about who can see it: own photos are served to their owner only until a human approves them (app.servable_media)."
+  },
+  "photosReplace": "Replace Photo",
+  "@photosReplace": {
+    "description": "PB, replaces a photo that is waiting for review or was not approved (owner copy, 2026-12-04). The original stays until the new photo has uploaded; the new one is reviewed on its own."
+  },
+  "photosAdded": "Photo added",
+  "@photosAdded": {
+    "description": "PB onboarding, under a photo just uploaded (owner, 2026-12-04: remove review friction). A fact about the upload only — it must never imply the photo is visible to others; review status lives in My Photos."
+  },
+  "myPhotosTitle": "My photos",
+  "@myPhotosTitle": {
+    "description": "AC-03 My Photos title (owner, 2026-12-04). Two-tone: the last word is gold."
+  },
+  "myPhotosCount": "{count} of {max}",
+  "@myPhotosCount": {
+    "description": "How many of the allowed photos are used. Both numbers come from the screen; the maximum is the server's limit, never a claim about the catalogue.",
+    "placeholders": {"count": {"type": "int"}, "max": {"type": "int"}}
+  },
+  "myPhotosMain": "Main photo",
+  "@myPhotosMain": {
+    "description": "The label on the first photo: the one people see first once it is approved."
+  },
+  "myPhotosChipPending": "Pending review",
+  "@myPhotosChipPending": {
+    "description": "Small indicator on a photo waiting for review (owner, 2026-12-04: small indicators, no large message). Never red."
+  },
+  "myPhotosChipRejected": "Not approved",
+  "@myPhotosChipRejected": {
+    "description": "Small indicator on a photo a reviewer did not approve. Never red."
+  },
+  "myPhotosHint": "Hold and drag to reorder. Your main photo is the first one people see.",
+  "@myPhotosHint": {
+    "description": "Under the grid. The drag has a non-gesture equivalent in each photo's sheet (Move earlier / later, Make main photo)."
+  },
+  "myPhotosMakeMain": "Make main photo",
+  "@myPhotosMakeMain": {
+    "description": "Photo sheet action. Order is never approval: a waiting photo becomes the main photo for others only once approved."
+  },
+  "myPhotosMoveEarlier": "Move earlier",
+  "@myPhotosMoveEarlier": {
+    "description": "Photo sheet action: one place earlier (the non-gesture equivalent of dragging)."
+  },
+  "myPhotosMoveLater": "Move later",
+  "@myPhotosMoveLater": {
+    "description": "Photo sheet action: one place later."
+  },
+  "myPhotosMainPendingNote": "It becomes your main photo for others once it's approved. Until then, they see your first approved photo.",
+  "@myPhotosMainPendingNote": {
+    "description": "Photo sheet, a WAITING photo in first place. True by construction: others are served approved photos only, in order."
+  },
+  "myPhotosOrderFailed": "We couldn't save the new order. Your photos are shown as they are.",
+  "@myPhotosOrderFailed": {
+    "description": "After a reorder the server refused; the real order was read back."
+  },
+  "myPhotosOpen": "Open photo {position}",
+  "@myPhotosOpen": {
+    "description": "Accessibility hint on a photo tile: opens its sheet with details and actions.",
+    "placeholders": {"position": {"type": "int"}}
+  },
+  "youPromptsRow": "Profile prompts",
+  "@youPromptsRow": {
+    "description": "You tab row: opens the profile prompts editor (owner, 2026-12-04)."
+  },
+  "youPromptsDetail": "Answer up to three questions",
+  "@youPromptsDetail": {
+    "description": "You tab row detail."
+  },
+  "promptsTitle": "Your prompts",
+  "@promptsTitle": {
+    "description": "Profile prompts editor title. Two-tone: the last word is gold."
+  },
+  "promptsIntro": "Pick up to three questions. Your answers appear on your profile.",
+  "@promptsIntro": {
+    "description": "Profile prompts editor intro. True: answers are shown in the Discover profile story."
+  },
+  "promptsChoose": "Choose a question",
+  "@promptsChoose": {
+    "description": "An empty prompt slot / the question picker title."
+  },
+  "promptsAnswerHint": "Your answer",
+  "@promptsAnswerHint": {
+    "description": "Hint in the answer field."
+  },
+  "promptsChange": "Change question",
+  "@promptsChange": {
+    "description": "Action on a filled slot: pick a different question (the answer text is kept)."
+  },
+  "promptsRemove": "Remove",
+  "@promptsRemove": {
+    "description": "Action on a filled slot: removes this prompt."
+  },
+  "promptsSave": "Save",
+  "@promptsSave": {
+    "description": "Saves the prompts."
+  },
+  "promptsSaved": "Saved. Your answers are on your profile.",
+  "@promptsSaved": {
+    "description": "After a successful save."
+  },
+  "promptsSaveFailed": "We couldn't save your prompts. Please try again.",
+  "@promptsSaveFailed": {
+    "description": "After a refused save."
+  },
+  "storyChapterFirst": "First Impression",
+  "@storyChapterFirst": {
+    "description": "Chemistry Stories chapter marker (README §3.2)."
+  },
+  "storyChapterBeyond": "Beyond the Photo",
+  "@storyChapterBeyond": {
+    "description": "Chapter marker."
+  },
+  "storyChapterConnect": "Let's Connect",
+  "@storyChapterConnect": {
+    "description": "Chapter marker."
+  },
+  "storyProgress": "Story progress",
+  "@storyProgress": {
+    "description": "Accessibility label of the thin gold progress line."
+  },
+  "sparkSend": "Spark",
+  "@sparkSend": {
+    "description": "The Spark control on a photo or an answer: expresses interest through the EXISTING Like (never unlocks chat)."
+  },
+  "sparkSendTo": "Send {name} a Spark",
+  "@sparkSendTo": {
+    "description": "Accessibility label of a Spark control.",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "sparkPass": "Pass",
+  "@sparkPass": {
+    "description": "Bottom bar: pass to the next profile."
+  },
+  "sparkInviteTitle": "Start with a game, {name}",
+  "@sparkInviteTitle": {
+    "description": "The Chemistry Invitation at the end of the story. Never names a count of games (rule 34).",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "sparkInviteBody": "Send a Spark with an invitation to play. If you both spark, you play a game built for two — chat opens only if you both choose to keep talking.",
+  "@sparkInviteBody": {
+    "description": "Invitation body: the approved flow stated truthfully (mutual interest -> game -> private Keep Talking -> chat)."
+  },
+  "sparkInviteAction": "Spark and invite to play",
+  "@sparkInviteAction": {
+    "description": "Invitation action: the existing invite-to-play decision (a like with play intent)."
+  },
+  "secretTeaserTitle": "Secret Spark",
+  "@secretTeaserTitle": {
+    "description": "Locked teaser in Discover: shows NO image and nothing derived from one."
+  },
+  "secretTeaserBody": "{name} keeps one photo private. They can choose to share it with you after you're both talking.",
+  "@secretTeaserBody": {
+    "description": "Teaser body: neutral, never coercive; sharing is the owner's choice after chat unlock.",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "storyPreviewPending": "Pending review — only you can see this",
+  "@storyPreviewPending": {
+    "description": "Preview only: on a photo that others cannot see yet."
+  },
+  "storyPreviewTitle": "Preview",
+  "@storyPreviewTitle": {
+    "description": "Preview screen label (the person's own story as others will see it once approved)."
+  },
+  "storyTitle": "Your story",
+  "@storyTitle": {
+    "description": "Build Your Story / Edit Story title. Two-tone: last word gold."
+  },
+  "storyIntro": "Your photos and answers alternate on your profile. We suggest 4 photos and 3 answers — nothing here is required.",
+  "@storyIntro": {
+    "description": "Recommendation only; NO new mandatory minimum (README §2)."
+  },
+  "storyOrderTitle": "Story order",
+  "@storyOrderTitle": {
+    "description": "Editor section showing the canonical order."
+  },
+  "storyPhotoSlot": "Photo {n}",
+  "@storyPhotoSlot": {
+    "description": "A photo slot in the story order.",
+    "placeholders": {"n": {"type": "int"}}
+  },
+  "storyQuestionSlot": "Question {n}",
+  "@storyQuestionSlot": {
+    "description": "A question slot in the story order.",
+    "placeholders": {"n": {"type": "int"}}
+  },
+  "storyEmptyPhotoSlot": "No photo here yet",
+  "@storyEmptyPhotoSlot": {
+    "description": "An empty photo slot (skipped on the profile)."
+  },
+  "storyEmptyQuestionSlot": "No answer here yet",
+  "@storyEmptyQuestionSlot": {
+    "description": "An empty question slot (skipped on the profile)."
+  },
+  "storyEditPhotos": "Edit photos",
+  "@storyEditPhotos": {
+    "description": "Opens My Photos (add, replace, remove, reorder)."
+  },
+  "storyEditAnswers": "Edit answers",
+  "@storyEditAnswers": {
+    "description": "Opens the answers editor (pick, write, reorder, remove)."
+  },
+  "storyPreview": "Preview my story",
+  "@storyPreview": {
+    "description": "Opens the preview."
+  },
+  "storyEditRow": "Edit story",
+  "@storyEditRow": {
+    "description": "You -> Edit Profile -> Edit Story (README §4.7)."
+  },
+  "storyEditRowDetail": "Photos, answers and your Secret Spark",
+  "@storyEditRowDetail": {
+    "description": "Detail of the Edit story row."
+  },
+  "storyContinue": "Continue",
+  "@storyContinue": {
+    "description": "Onboarding action from Build Your Story (optional step)."
+  },
+  "secretTitle": "Secret Spark",
+  "@secretTitle": {
+    "description": "Owner section title."
+  },
+  "secretIntro": "One optional private photo — flirty, never explicit. Nobody sees it unless you share it with a connection after you're both talking. You can stop sharing any time.",
+  "@secretIntro": {
+    "description": "Owner explanation. Never promises screenshot-proof media."
+  },
+  "secretRules": "The usual photo rules apply: no nudity or sexual content. A person reviews it before it can be shared.",
+  "@secretRules": {
+    "description": "Owner: the non-explicit policy and human review."
+  },
+  "secretAdd": "Add a Secret Spark",
+  "@secretAdd": {
+    "description": "Owner action."
+  },
+  "secretReplace": "Replace",
+  "@secretReplace": {
+    "description": "Owner action. A replacement starts with no shares."
+  },
+  "secretRemove": "Remove",
+  "@secretRemove": {
+    "description": "Owner action. Removes the image and every share."
+  },
+  "secretStatePending": "Waiting for review",
+  "@secretStatePending": {
+    "description": "Owner status."
+  },
+  "secretStateApproved": "Approved — ready to share",
+  "@secretStateApproved": {
+    "description": "Owner status."
+  },
+  "secretStateRejected": "Not approved. Replace or remove it.",
+  "@secretStateRejected": {
+    "description": "Owner status; neutral, never red."
+  },
+  "secretSharedWith": "Shared with",
+  "@secretSharedWith": {
+    "description": "List heading of current shares."
+  },
+  "secretNotShared": "Not shared with anyone.",
+  "@secretNotShared": {
+    "description": "No current shares."
+  },
+  "secretStopSharing": "Stop sharing",
+  "@secretStopSharing": {
+    "description": "Withdraws one share."
+  },
+  "secretShareTitle": "Share with a connection",
+  "@secretShareTitle": {
+    "description": "Heading over connections to share with."
+  },
+  "secretShare": "Share",
+  "@secretShare": {
+    "description": "Shares with one connection."
+  },
+  "secretShareNeedsApproval": "You can share it once it's approved.",
+  "@secretShareNeedsApproval": {
+    "description": "Shown while not approved."
+  },
+  "secretShareFailed": "That connection can't receive it right now.",
+  "@secretShareFailed": {
+    "description": "A refused share; never why."
+  },
+  "secretLimits": "Shared photos can still be photographed or screenshotted by the other person. Share only what you're comfortable with.",
+  "@secretLimits": {
+    "description": "Realistic screenshot-deterrence limits (README §5.3)."
+  },
+  "secretViewRow": "View their Secret Spark",
+  "@secretViewRow": {
+    "description": "Connection screen row, only when shared with me."
+  },
+  "secretViewRowDetail": "Shared privately with you",
+  "@secretViewRowDetail": {
+    "description": "Detail of the view row."
+  },
+  "secretShareRow": "Share my Secret Spark",
+  "@secretShareRow": {
+    "description": "Connection screen row for the owner."
+  },
+  "secretShareRowDetail": "Only this connection will see it. You can stop any time.",
+  "@secretShareRowDetail": {
+    "description": "Detail of the share row."
+  },
+  "secretUnshareRow": "Stop sharing my Secret Spark",
+  "@secretUnshareRow": {
+    "description": "Connection screen row when already shared."
+  },
+  "secretViewerNote": "{name} shared this with you privately. Please respect that trust.",
+  "@secretViewerNote": {
+    "description": "Viewer caption; no claims about screenshot prevention.",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "secretViewUnavailable": "This photo isn't available.",
+  "@secretViewUnavailable": {
+    "description": "One answer for every refusal (unshared, revoked, closed chat...)."
+  },
+  "promptsStale": "Your answers were changed on another device. Close and reopen to see the latest.",
+  "@promptsStale": {
+    "description": "A stale save refused by the server (0127)."
+  },
+  "promptsMoveUp": "Move up",
+  "@promptsMoveUp": {
+    "description": "Reorder an answer up."
+  },
+  "promptsMoveDown": "Move down",
+  "@promptsMoveDown": {
+    "description": "Reorder an answer down."
+  },
+  "photosRejectedNote": "This photo wasn't approved, so nobody else can see it. You can replace it with another.",
+  "@photosRejectedNote": {
+    "description": "PB, under a photo a reviewer did not approve. Never red, never a failure of the person; the reviewer's reason is not shown."
+  },
+  "photosApprovedNote": "Approved. People who are shown your profile can see this photo.",
+  "@photosApprovedNote": {
+    "description": "PB, under an approved photo."
+  },
+  "photosReplaceFailed": "We couldn't replace that photo. Your original photo is still there.",
+  "@photosReplaceFailed": {
+    "description": "PB, after a replacement did not happen (upload failed or the photo changed meanwhile). The original is untouched — say so."
+  },
+  "interestsTitle": "What are you into?",
+  "@interestsTitle": {
+    "description": "The interest picker, over the 84-tag taxonomy frozen at M1."
+  },
+  "interestsCount": "{count} chosen. Pick between {min} and {max}.",
+  "@interestsCount": {
+    "description": "Always visible, so somebody who has reached the maximum learns it from this line rather than from a tap that appeared to do nothing. M1 §3 sets the bound at 3-10.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "interestsSave": "Save",
+  "@interestsSave": {
+    "description": "Commits the selection."
+  },
+  "interestsChosen": "{label}, chosen",
+  "@interestsChosen": {
+    "description": "The accessible name of a selected tag. The visual state is carried by weight and ink, which a screen-reader user cannot see, so it is said in words.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "interestsAtMaximum": "{label}, unavailable — you have picked the maximum",
+  "@interestsAtMaximum": {
+    "description": "Why a tag cannot currently be added. Said rather than left as an unexplained non-response.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "interestsUntranslated": "(EN)",
+  "@interestsUntranslated": {
+    "description": "Marks a tag whose reviewed fr-CA label does not exist yet, shown ONLY when the app is running in French. A French speaker should be able to tell an untranslated label from our idea of French (rule 9); M1 §5 requires all 84 reviewed before a French-requiring jurisdiction reaches public."
+  },
+  "profileTitle": "About you",
+  "@profileTitle": {
+    "description": "The profile-building screen. Not 'Create your profile': the person is describing themselves, not filling in a record."
+  },
+  "profileWhy": "This is what someone sees before they decide to play a game with you.",
+  "@profileWhy": {
+    "description": "Why the profile matters, said in terms of what actually happens next rather than in terms of completeness."
+  },
+  "profileNameLabel": "Your name",
+  "@profileNameLabel": {
+    "description": "Display name field label."
+  },
+  "profileNameHint": "What you want to be called",
+  "@profileNameHint": {
+    "description": "Deliberately not 'first name': people choose what they go by, and a dating product should not insist on a legal-looking one."
+  },
+  "profileBioLabel": "A line about you",
+  "@profileBioLabel": {
+    "description": "Bio field label. Singular: one line is enough, and asking for a paragraph produces worse writing."
+  },
+  "profileBioHint": "Optional",
+  "@profileBioHint": {
+    "description": "The bio is not required. Said rather than implied."
+  },
+  "profileIdentityLabel": "How you describe your gender",
+  "@profileIdentityLabel": {
+    "description": "Gender identity. Phrased as the person's own description rather than as a category being assigned to them (M0 decision D-a). Trans visibility is NEVER folded under this list (F2, rejected at M1)."
+  },
+  "profileSelfDescribeHint": "In your own words",
+  "@profileSelfDescribeHint": {
+    "description": "Shown only when self-describe is chosen."
+  },
+  "profileVisibility": "Your name, your line and your photos are shown to people you match with. Your gender is used for matching and is not shown as a label.",
+  "@profileVisibility": {
+    "description": "What is visible to whom, stated where the data is entered rather than in a privacy policy. The hidden matching category (M0 10.1) is never mentioned because it is never exposed to anyone, including its owner."
+  },
+  "profileSave": "Save",
+  "@profileSave": {
+    "description": "Commits the profile."
+  },
+  "identityWoman": "Woman",
+  "@identityWoman": {
+    "description": "Gender identity option (M0 D-a)."
+  },
+  "identityMan": "Man",
+  "@identityMan": {
+    "description": "Gender identity option."
+  },
+  "identityNonBinary": "Non-binary",
+  "@identityNonBinary": {
+    "description": "Gender identity option."
+  },
+  "identityAgender": "Agender",
+  "@identityAgender": {
+    "description": "Gender identity option."
+  },
+  "identityGenderfluid": "Genderfluid",
+  "@identityGenderfluid": {
+    "description": "Gender identity option."
+  },
+  "identityTwoSpirit": "Two-Spirit",
+  "@identityTwoSpirit": {
+    "description": "Gender identity option. Capitalised as the term is normally written; it is an Indigenous term and is not lower-cased to match the others."
+  },
+  "identitySelfDescribe": "I'll describe it myself",
+  "@identitySelfDescribe": {
+    "description": "Opens a free-text field. Paired with a hidden matching category derived server-side (M0 10.1)."
+  },
+  "identityPreferNotToSay": "Prefer not to say",
+  "@identityPreferNotToSay": {
+    "description": "A real answer, not an absence. Someone choosing it still takes part in matching."
+  },
+  "jurisdictionCanada": "Canada",
+  "@jurisdictionCanada": {
+    "description": "Country step. Two countries, so people do not scroll sixty-four places to find their own."
+  },
+  "jurisdictionUnitedStates": "United States",
+  "@jurisdictionUnitedStates": {
+    "description": "Country step."
+  },
+  "jurisdictionNotOpen": "We are not open in {place} yet. We will be in touch when we are.",
+  "@jurisdictionNotOpen": {
+    "description": "Registration is not open there. NOT an error treatment: a closed jurisdiction is the product working as designed (release is per-jurisdiction and gated), and a severity surface would tell the person they had done something wrong.",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "gameNextQuestion": "Next question",
+  "@gameNextQuestion": {
+    "description": "Advances to the next round in Would You Rather."
+  },
+  "rgfRedFlag": "Red flag",
+  "@rgfRedFlag": {
+    "description": "The swallowtail flag. SHAPE carries the meaning first, glyph second, colour third (D-M4-03) — so this label names the choice, never the colour alone, and the accessible description says the shape."
+  },
+  "rgfGreenFlag": "Green flag",
+  "@rgfGreenFlag": {
+    "description": "The square banner. See rgfRedFlag: the shape is the signal and the colour is supplementary."
+  },
+  "rgfRedFlagInline": "red flag",
+  "@rgfRedFlagInline": {
+    "description": "The red flag named INSIDE a sentence, so 'Your red flag is planted.' does not capitalise mid-sentence. A separate string rather than a lower-cased control label: capitalisation rules are per language, and fr-CA will not follow English's."
+  },
+  "rgfGreenFlagInline": "green flag",
+  "@rgfGreenFlagInline": {
+    "description": "The green flag named inside a sentence. See rgfRedFlagInline."
+  },
+  "rgfThrowOne": "Throw a flag up onto it.",
+  "@rgfThrowOne": {
+    "description": "The reading line while choosing. Names the gesture — the flags are thrown up onto the scenario, not tapped like two buttons."
+  },
+  "rgfPlanted": "Your {flag} is planted.",
+  "@rgfPlanted": {
+    "description": "The reading line once a flag is up but NOT yet committed. Still undoable: until the server has it, the choice is genuinely still open.",
+    "placeholders": {
+      "flag": {
+        "type": "String"
+      }
+    }
+  },
+  "rgfWaiting": "Your {flag} is planted. Waiting for {name}.",
+  "@rgfWaiting": {
+    "description": "Committed. Says only what THIS participant's own flag is doing, and says the same thing whether or not the other has answered — a line that varied with their state would disclose it (rule 78).",
+    "placeholders": {
+      "flag": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rgfSameFlag": "You both planted the same flag.",
+  "@rgfSameFlag": {
+    "description": "Agreement. Ordinary semantic-key equality: red/red and green/green are both agreement, and neither is 'the good one'."
+  },
+  "rgfDifferentFlags": "You planted different flags.",
+  "@rgfDifferentFlags": {
+    "description": "Disagreement, stated as what happened. Never a verdict: choosing 'red flag' is content, not an error, and neither participant is graded as correct (rule 24, rule 36)."
+  },
+  "rgfYourFlag": "Your flag",
+  "@rgfYourFlag": {
+    "description": "Label above this participant's planted flag at the reveal. The two labels carry equal weight."
+  },
+  "rgfTheirFlag": "{name}'s flag",
+  "@rgfTheirFlag": {
+    "description": "Label above the counterparty's flag at the reveal. Equal weight with rgfYourFlag — neither is the answer the other is measured against.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rgfPlantIt": "Plant it",
+  "@rgfPlantIt": {
+    "description": "Commits the flag that is already up. Selection alone never commits (rule 79)."
+  },
+  "rgfTakeItDown": "Take it down",
+  "@rgfTakeItDown": {
+    "description": "Returns the planted flag to the base. Available until the answer is committed."
+  },
+  "rgfNextScenario": "Next scenario",
+  "@rgfNextScenario": {
+    "description": "Advances to the next round. The prompt for this game is a scenario, so the control says so."
+  },
+  "rgfA11yFlags": "Two flags at the base. {red} is a swallowtail; {green} is a square banner. Throw one up onto the scenario.",
+  "@rgfA11yFlags": {
+    "description": "Said once as the round opens. Names the SHAPES, because colour is never the sole accessible label (M7 G2 decision 3) — a screen-reader user who cannot see the flags still learns which is which by silhouette.",
+    "placeholders": {
+      "red": {
+        "type": "String"
+      },
+      "green": {
+        "type": "String"
+      }
+    }
+  },
+  "rgfA11yFlagChoice": "{flag}, a {shape}",
+  "@rgfA11yFlagChoice": {
+    "description": "The accessible name of each flag control: the choice and its SHAPE. The non-gesture route is fully playable from these two, through the same authoritative answer path.",
+    "placeholders": {
+      "flag": {
+        "type": "String"
+      },
+      "shape": {
+        "type": "String"
+      }
+    }
+  },
+  "rgfA11yShapeRed": "swallowtail",
+  "@rgfA11yShapeRed": {
+    "description": "The red flag's silhouette, named. Part of making the game playable without colour."
+  },
+  "rgfA11yShapeGreen": "square banner",
+  "@rgfA11yShapeGreen": {
+    "description": "The green flag's silhouette, named."
+  },
+  "rgfA11yPlanted": "{flag} planted. Plant it, or take it down.",
+  "@rgfA11yPlanted": {
+    "description": "Announced when a flag reaches the scenario but is not yet committed, with both available actions in one complete sentence rather than concatenated fragments.",
+    "placeholders": {
+      "flag": {
+        "type": "String"
+      }
+    }
+  },
+  "rgfA11ySame": "You both planted the {flag}.",
+  "@rgfA11ySame": {
+    "description": "Agreement, for a screen reader, as a complete sentence.",
+    "placeholders": {
+      "flag": {
+        "type": "String"
+      }
+    }
+  },
+  "rgfA11yDifferent": "You planted the {own}. {name} planted the {other}.",
+  "@rgfA11yDifferent": {
+    "description": "Disagreement, for a screen reader. Two statements of equal weight and no accuracy language: neither flag is described as right or wrong.",
+    "placeholders": {
+      "own": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "other": {
+        "type": "String"
+      }
+    }
+  },
+  "gameChooseAgain": "Choose again",
+  "@gameChooseAgain": {
+    "description": "Returns to an open choice. Available until the answer is committed, because until the server has it the choice is genuinely still open (M2 §3.1)."
+  },
+  "gameLockItIn": "Lock it in",
+  "@gameLockItIn": {
+    "description": "Commits the chosen side in Would You Rather. This is also the NON-GESTURE path: it reaches the same authoritative call as the tap, so a user who cannot make the gesture is not routed around the domain."
+  },
+  "wyrTapOrSwipe": "Tap a side, or swipe across",
+  "@wyrTapOrSwipe": {
+    "description": "Would You Rather's primary instruction. The gesture is the game's identity (M4 §3.1), so the copy names both forms of it."
+  },
+  "wyrLockWhenSure": "Lock it in when you are sure",
+  "@wyrLockWhenSure": {
+    "description": "Shown once a side is chosen but not yet committed."
+  },
+  "wyrBothAnswers": "Both answers",
+  "@wyrBothAnswers": {
+    "description": "The reveal beat. Both arrive at the same instant; the copy names them together for the same reason (M2 §3.3)."
+  },
+  "wyrSameSide": "You both chose the same side",
+  "@wyrSameSide": {
+    "description": "The match outcome, stated in words as well as in light — reduced motion inherits the job motion was doing (rule 37)."
+  },
+  "gameChoseDifferently": "You chose differently",
+  "@wyrDifferentSides": {
+    "description": "The mismatch outcome. NEVER 'incorrect', never a failure: different answers are the interesting part of a compatibility game (rule 24, M4 §4). The copy is as neutral as the choreography."
+  },
+  "ccDealing": "Dealing",
+  "@ccDealing": {
+    "description": "Chemistry Cards: the deal beat."
+  },
+  "ccTapToTurn": "Tap the cards to turn them",
+  "@ccTapToTurn": {
+    "description": "Chemistry Cards: both cards turn together — turning only the one you touched would mean choosing before reading."
+  },
+  "ccTurning": "Turning",
+  "@ccTurning": {
+    "description": "Chemistry Cards: the 3D turn is in progress."
+  },
+  "ccChooseACard": "Choose a card",
+  "@ccChooseACard": {
+    "description": "Chemistry Cards: both cards are face up and nothing is chosen."
+  },
+  "ccDragToLight": "Drag it up into the light",
+  "@ccDragToLight": {
+    "description": "Chemistry Cards: a card is yours but not committed. The destination is the light, not a drop zone."
+  },
+  "ccLetGo": "Let go in the light",
+  "@ccLetGo": {
+    "description": "Chemistry Cards: the card is inside the capture region."
+  },
+  "ccTurningFaceUp": "Turning face up",
+  "@ccTurningFaceUp": {
+    "description": "Chemistry Cards: the reveal beat."
+  },
+  "ccSameCard": "You both chose the same card",
+  "@ccSameCard": {
+    "description": "Chemistry Cards: the match outcome, stated in words as well as in choreography (rule 37)."
+  },
+  "ccPassCard": "Pass card",
+  "@ccPassCard": {
+    "description": "Chemistry Cards: the NON-GESTURE equivalent of the drag, as a visible control and as a named screen-reader action. Both reach the same authoritative call."
+  },
+  "ccNextCard": "Next card",
+  "@ccNextCard": {
+    "description": "Chemistry Cards: advances to the next round."
+  },
+  "a11yOptionOf": "Option {index} of {total}, {label}",
+  "@a11yOptionOf": {
+    "description": "M4 §5: a game is mostly non-text, so every option is announced with its POSITION and its label. Without this the game is unplayable without sight.",
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "a11yOptionChosen": "Option {index} of {total}, {label}, chosen",
+  "@a11yOptionChosen": {
+    "description": "The same announcement once this option is the chosen one. A separate key rather than a concatenated suffix: a sentence assembled from fragments cannot be given correct grammar in another language.",
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "a11yRevealMatched": "You chose {own}. {name} chose {other}. You matched",
+  "@a11yRevealMatched": {
+    "description": "M4 §5, the reveal announcement. NEVER 'correct' and never 'incorrect' — the pair of announcements differ only in the last clause, and neither grades the answer (rule 24).",
+    "placeholders": {
+      "own": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "other": {
+        "type": "String"
+      }
+    }
+  },
+  "a11yRevealDiffered": "You chose {own}. {name} chose {other}. You chose differently",
+  "@a11yRevealDiffered": {
+    "description": "The mismatch announcement. Exactly as neutral as the visual treatment: different answers are content, not failure.",
+    "placeholders": {
+      "own": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "other": {
+        "type": "String"
+      }
+    }
+  },
+  "a11yStillWaiting": "Still waiting for {name}.",
+  "@a11yStillWaiting": {
+    "description": "Announced ONCE after 20 s (10 s under reduced motion). Informational, never impatient, and never a count of elapsed time.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "a11yAnswerLocked": "Answer locked. Waiting for {name}.",
+  "@a11yAnswerLocked": {
+    "description": "Announced when the server accepts the answer — not when the gesture completes, because until the server has it there is no answer.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ccA11yTurned": "Cards turned face up",
+  "@ccA11yTurned": {
+    "description": "M4 §5: Chemistry Cards announces the turn, because the turn is the state change."
+  },
+  "ccA11yYourCard": "{label} is your card. Drag it into the light, or use the Pass card action.",
+  "@ccA11yYourCard": {
+    "description": "Names BOTH routes, because the drag is not available to everyone and the alternative must not be something a user has to discover.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "ccA11yCardPassed": "Card passed. Waiting for {name}.",
+  "@ccA11yCardPassed": {
+    "description": "The commit, announced once the server accepts it.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ccA11yFaceDown": "Card {index} of {total}, face down. Tap to turn.",
+  "@ccA11yFaceDown": {
+    "description": "Before the turn there is no label to read, so the announcement says what the card is and what to do.",
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "ccA11yYourCardPass": "Your card, {label}. Pass it into the light.",
+  "@ccA11yYourCardPass": {
+    "description": "The chosen card, with its action named.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "ccA11yNotChosen": "Not chosen, {label}",
+  "@ccA11yNotChosen": {
+    "description": "The receded card. Still announced: it is still on the stage and the choice can still be changed.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "ccA11yOwnCard": "Your card, {label}",
+  "@ccA11yOwnCard": {
+    "description": "The resolved pair.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "ccA11yTheirCard": "{name}'s card, {label}",
+  "@ccA11yTheirCard": {
+    "description": "The resolved pair.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "ccA11yTheirCardWaiting": "{name}'s card",
+  "@ccA11yTheirCardWaiting": {
+    "description": "Their card edge-on during the waiting beat. Presence, never progress.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "wyrA11yChosen": "{label} chosen. Lock it in, or choose the other side.",
+  "wimlSetItDown": "Set it down",
+  "@wimlSetItDown": {
+    "description": "Who Is More Likely, the COMMIT. Physical, because the gesture is: the weight is in your hand until you set it down. Deliberately not 'Lock it in' — that is Would You Rather's word for its own gesture, and two renderers sharing a verb start sharing an interaction (rule 79)."
+  },
+  "wimlPickItUp": "Pick it up",
+  "@wimlPickItUp": {
+    "description": "The undo. Available until the commit, never after: an answer locks on commit (rule 78)."
+  },
+  "wimlNextStatement": "Next statement",
+  "@wimlNextStatement": {
+    "description": "The round transition. The prompt here is a statement about a person, not a question between options."
+  },
+  "wimlWeighItUp": "Put your weight on whoever is more likely",
+  "@wimlWeighItUp": {
+    "description": "The instruction, shown while nothing is placed. Names the mechanic in the material's own terms."
+  },
+  "wimlYou": "You",
+  "@wimlYou": {
+    "description": "The participant label for the answering user's own side. The STORED answer is the key `self`; this is presentation only, and a display-name change must never alter what a historical answer meant."
+  },
+  "wimlBeamLevel": "The beam is level. You each named the other.",
+  "@wimlBeamLevel": {
+    "description": "M4-Final-Exit-Report: Who Is More Likely states its beam reading, because the result is carried by an ANGLE and an angle cannot be heard or seen at a glance. A level beam is a RESULT, not a failure — no red, no deficit wording (rules 24, 36)."
+  },
+  "wimlBeamTipped": "The beam tips toward {name}. You both said it's {name}.",
+  "@wimlBeamTipped": {
+    "description": "The agreement reading. Names the person both chose rather than saying 'you matched', because here the match IS a person.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "wimlBeamTippedYou": "The beam tips your way. You both said it's you.",
+  "@wimlBeamTippedYou": {
+    "description": "The agreement reading when the person both players named is the one reading it. A separate key rather than substituting the participant label into the other sentence, which produced 'You both named You.' — a label doing a pronoun's job, and not a sentence in any locale."
+  },
+  "wimlBeamHeld": "The beam holds your weight.",
+  "@wimlBeamHeld": {
+    "description": "The waiting reading. It describes the caller's OWN weight and nothing else — before reveal there is nothing true to say about the other participant, and saying anything would be the side channel (CR-035 successor decision 3)."
+  },
+  "wimlA11yPlaced": "{name} named. Set it down, or pick it up and choose again.",
+  "@wimlA11yPlaced": {
+    "description": "Announced on placement, before commit. `name` is a participant, because the options in this game are the two people.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "wimlA11yChoose": "More likely: {name}",
+  "@wimlA11yChoose": {
+    "description": "The accessible equivalent of the push, as a button per participant. It takes the SAME authoritative path as the gesture — there is one onAnswer call site in the renderer — so an accessible route can never become a shortcut around domain state (rule 79).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "wimlA11yPresent": "{name} is here, weight not yet set down.",
+  "@wimlA11yPresent": {
+    "description": "The counterparty is visibly present on the beam (M4 §3.5) and discloses NOTHING: not whether they answered, not when, not which way. This sentence says the same thing whether they have answered or not, which is exactly why it is safe to announce."
+  },
+  "guessMeCarryAcross": "What would {name} say? Carry your guess across the mirror.",
+  "@guessMeCarryAcross": {
+    "description": "Guess Me, PREDICTOR, before choosing. States the role in the instruction itself: this participant is guessing the other one's answer (M7 G3 decision 1). The role is server-assigned and never chosen on the device.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "guessMeSetOnGlass": "This one is about you. Set your answer on the glass.",
+  "@guessMeSetOnGlass": {
+    "description": "Guess Me, SUBJECT, before choosing. This participant answers truthfully for themselves; their answer stays on their own side of the mirror and does not cross it."
+  },
+  "guessMeGuessPlaced": "Your guess is on {name}'s side.",
+  "@guessMeGuessPlaced": {
+    "description": "Guess Me, PREDICTOR, guess placed but not yet committed. M4 3.3: 'Your guess is on their side'. Says only what this participant's own guess is doing.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "guessMeAnswerPlaced": "Your answer is on the glass.",
+  "@guessMeAnswerPlaced": {
+    "description": "Guess Me, SUBJECT, answer placed but not yet committed. Says only what this participant's own answer is doing."
+  },
+  "guessMeGuessWaiting": "Your guess is on {name}'s side. Waiting for {name}.",
+  "@guessMeGuessWaiting": {
+    "description": "Guess Me, PREDICTOR, committed. A complete sentence, never assembled from fragments. It is identical whether or not the other participant has answered, so it discloses nothing about them (rule 29).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "guessMeAnswerWaiting": "Your answer is on the glass. Waiting for {name}.",
+  "@guessMeAnswerWaiting": {
+    "description": "Guess Me, SUBJECT, committed. Identical whether or not the other participant has guessed yet, so it discloses nothing about them (rule 29).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "guessMeYourGuess": "Your guess",
+  "@guessMeYourGuess": {
+    "description": "Guess Me reveal caption over the PREDICTOR's own contribution. A caption naming whose it is, never a verdict."
+  },
+  "guessMeTheirAnswer": "{name}'s answer",
+  "@guessMeTheirAnswer": {
+    "description": "Guess Me reveal caption over the subject's truthful answer, as the predictor sees it. It sits BESIDE the guess on the same baseline, never beneath it (M7 G3 decision 5): two contributions, not an answer and its correction.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "guessMeYourAnswer": "Your answer",
+  "@guessMeYourAnswer": {
+    "description": "Guess Me reveal caption over the SUBJECT's own truthful answer."
+  },
+  "guessMeTheirGuess": "{name}'s guess",
+  "@guessMeTheirGuess": {
+    "description": "Guess Me reveal caption over the predictor's guess, as the subject sees it. Beside, on the same baseline, never beneath.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "guessMeSameAsPredictor": "Your guess and {name}'s answer are the same.",
+  "@guessMeSameAsPredictor": {
+    "description": "Guess Me outcome, PREDICTOR, the guess matched the subject's answer. Stated as what happened. Under reduced motion this sentence is the reveal (rule 37).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "guessMeDifferentAsPredictor": "You guessed one thing. {name} chose another.",
+  "@guessMeDifferentAsPredictor": {
+    "description": "Guess Me outcome, PREDICTOR, the guess and the answer differ. APPROVED FRAMING (M7 G3 decision 5): 'You guessed one thing. They chose another.' and NEVER 'You were wrong'. No grading word in any locale: a different answer is content, not failure (rule 24).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "guessMeSameAsSubject": "{name}'s guess and your answer are the same.",
+  "@guessMeSameAsSubject": {
+    "description": "Guess Me outcome, SUBJECT, the other participant's guess matched this participant's answer.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "guessMeDifferentAsSubject": "{name} guessed one thing. You chose another.",
+  "@guessMeDifferentAsSubject": {
+    "description": "Guess Me outcome, SUBJECT, the guess and the answer differ. The same non-punitive framing as the predictor's sentence, read from the other chair; it never says the other participant got it wrong (rule 24).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "guessMeLeaveItThere": "Leave it there",
+  "@guessMeLeaveItThere": {
+    "description": "Guess Me commit control. This renderer's own verb: the choice is already resting on the mirror, and committing is deciding to leave it. Selection alone never commits (rule 79)."
+  },
+  "guessMeTakeItBack": "Take it back",
+  "@guessMeTakeItBack": {
+    "description": "Guess Me undo control, available until the commit (rule 79)."
+  },
+  "guessMeA11yRolePredictor": "You are guessing what {name} would say. Choose an option, then leave it there.",
+  "@guessMeA11yRolePredictor": {
+    "description": "Screen-reader statement of the PREDICTOR role, announced when the round opens and carried by the instruction line. Names the role and the NON-GESTURE route: the cross-mirror drag has a button equivalent that takes the same authoritative path (rule 79).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "guessMeA11yRoleSubject": "This one is about you. {name} is guessing your answer. Choose an option, then leave it there.",
+  "@guessMeA11yRoleSubject": {
+    "description": "Screen-reader statement of the SUBJECT role, announced when the round opens and carried by the instruction line. Names the role and the non-gesture route.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "guessMeA11yGuessPlaced": "{label}. Your guess is on {name}'s side. Leave it there, or take it back.",
+  "@guessMeA11yGuessPlaced": {
+    "description": "Announced when the predictor places a guess. Names the undo as well as the commit: the choice is still open until it is committed.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "guessMeA11yAnswerPlaced": "{label}. Your answer is on the glass. Leave it there, or take it back.",
+  "@guessMeA11yAnswerPlaced": {
+    "description": "Announced when the subject places an answer. Names the undo as well as the commit.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "guessMeA11ySamePredictor": "You guessed {label}. {name} chose the same.",
+  "@guessMeA11ySamePredictor": {
+    "description": "Screen-reader reveal, PREDICTOR, same option. A complete message with the option stated, never built from fragments.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "guessMeA11yDifferentPredictor": "You guessed {guess}. {name} chose {answer}.",
+  "@guessMeA11yDifferentPredictor": {
+    "description": "Screen-reader reveal, PREDICTOR, different options. States both, in the order they happened, with no grading word (M4 3.3: never 'incorrect'; rule 24).",
+    "placeholders": {
+      "guess": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "answer": {
+        "type": "String"
+      }
+    }
+  },
+  "guessMeA11ySameSubject": "You chose {label}. {name} guessed the same.",
+  "@guessMeA11ySameSubject": {
+    "description": "Screen-reader reveal, SUBJECT, same option.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "guessMeA11yDifferentSubject": "You chose {answer}. {name} guessed {guess}.",
+  "@guessMeA11yDifferentSubject": {
+    "description": "Screen-reader reveal, SUBJECT, different options. States both with no grading word; it never says the other participant got it wrong (rule 24).",
+    "placeholders": {
+      "answer": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "guess": {
+        "type": "String"
+      }
+    }
+  },
+  "@wyrA11yChosen": {
+    "description": "Names the undo as well as the commit: the choice is genuinely still open until it locks (M2 §3.1).",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "a11yStageEntry": "{round}. {level}.",
+  "@a11yStageEntry": {
+    "description": "M4 §5: stage entry announces the round and the intensity level BY NAME — the level is carried by light and radius, which a screen-reader user cannot see.",
+    "placeholders": {
+      "round": {
+        "type": "String"
+      },
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "twinninMutualOutcome": "You're both Twinnin!",
+  "@twinninMutualOutcome": {
+    "description": "APPROVED BRANDED COPY (M6 final approval, 2026-10-31). The mutual positive outcome. NO EMOJI IN THE STRING (CR-034, 2026-11-01): the sparkle concept is approved BRAND ARTWORK beside the sentence, never a platform-font pictograph inside the copy (rule 29), and never the sole carrier of meaning — this sentence stands alone without it. CATALOGUED, NOT YET RENDERED: no screen references this key, and none may until the approved state exists. It may ONLY be shown when the AUTHORITATIVE SERVER RESULT says the outcome is mutual — never because two local states happen to look positive (rule 6). 'Twinnin' is the product name and is NEVER machine-translated or translated at all; the surrounding copy needs human review for tone in fr-CA, not literal translation (rules 9 and 39)."
+  },
+  "buzzedOffDisclosedOutcome": "You've been buzzed off.",
+  "@buzzedOffDisclosedOutcome": {
+    "description": "APPROVED BRANDED COPY (M6 final approval, 2026-10-31). The DISCLOSED rejection/ending outcome. NO EMOJI IN THE STRING (CR-034, 2026-11-01): the spark concept is approved BRAND ARTWORK, never a pictograph inside the copy (rule 29), and never the sole carrier of meaning. CATALOGUED, NOT YET RENDERED. Treatment is playful, never punitive: no red or state.danger, no failure buzzer, no warning haptic, no shake, no negative score, no humiliation animation (rules 24 and 29). **PRIVACY RESTRICTION, BINDING: this string must NEVER render for Keep Talking or any other private mutual-consent decision**, because showing it would reveal which participant declined. The private non-mutual outcome keeps the M4 model — identical copy, animation, timing and notification regardless of who declined, or whether both did. No UI difference may become a side channel. fr-CA needs human review for tone."
+  },
+  "locationTitle": "Your next spark could be closer than you think.",
+  "@locationTitle": {
+    "description": "PL headline. The purpose, stated before the system prompt appears (CR-040)."
+  },
+  "locationWhy": "Great connections don't have to be miles away. Let Twinnin show you people in your area you could actually meet, and find out over a game whether there's chemistry.",
+  "@locationWhy": {
+    "description": "PL body. Says what the permission is FOR. A dating app asking for location with no reason given is indistinguishable from one harvesting it."
+  },
+  "locationPrecision": "We only keep an approximate area a few kilometres across, never your exact location or where you've been. Other members never see where you are, only a rough distance.",
+  "@locationPrecision": {
+    "description": "PL body. A statement of fact about the data (FDD E2, D-M5-08), not a reassurance about our intentions. Keep it factual: never replace it with a claim like 'we protect your privacy'."
+  },
+  "locationPrivacyHeading": "Your privacy comes first.",
+  "@locationPrivacyHeading": {
+    "description": "PL, the heading over locationPrecision (owner copy, 2026-12-03). No emoji (rule 29): the mark beside it is an icon. The sentence under it carries the FACTS; the heading is never shown without it."
+  },
+  "locationShare": "Find My Spark",
+  "@locationShare": {
+    "description": "PL primary action. Triggers the system permission prompt."
+  },
+  "locationSkip": "Maybe Later",
+  "@locationSkip": {
+    "description": "PL quiet action. Always available: an account with no location is a usable account."
+  },
+  "locationDone": "Got it — we know roughly where to look.",
+  "@locationDone": {
+    "description": "PL, after a position was recorded."
+  },
+  "locationDeclined": "That is fine. Until you turn it on we cannot show you people by distance, and they cannot see you — you can change it any time in your settings.",
+  "@locationDeclined": {
+    "description": "PL, after a refusal. NOT an error treatment: a decision, not a mistake. States the consequence and does not ask again on this screen."
+  },
+  "locationUnavailable": "Your device has not given us a position yet. You can carry on and we will try again later.",
+  "@locationUnavailable": {
+    "description": "PL, when permission is granted but no fix is available. Deliberately different from locationDeclined: telling somebody they declined when they did not is both wrong and discouraging."
+  },
+  "discoverBeyondPreference": "Further than your usual distance",
+  "@discoverBeyondPreference": {
+    "description": "DS-01 candidate caption, shown when the server widened the search to find this person. Shown INSTEAD OF nothing where the candidate hides their distance band, so a distant match is never rendered as though they were nearby (CR-040)."
+  },
+  "accountEmailFieldLabel": "Email address",
+  "@accountEmailFieldLabel": {
+    "description": "Accessibility label for the contact field on ON-05. Distinct from accountEmailLabel, which names the Email/Phone segmented control: a screen reader reaching the field needs to be told what the field is, not which tab is selected."
+  },
+  "accountPhoneFieldLabel": "Phone number",
+  "@accountPhoneFieldLabel": {
+    "description": "Accessibility label for the contact field on ON-05 when Phone is selected. Distinct from accountPhoneLabel, which names the segmented control."
+  },
+  "dobFieldDay": "Day",
+  "@dobFieldDay": {
+    "description": "Accessibility label for the day cell on ON-08. The visible hint is \"DD\", which is a format rather than a name."
+  },
+  "dobFieldMonth": "Month",
+  "@dobFieldMonth": {
+    "description": "Accessibility label for the month cell on ON-08."
+  },
+  "dobFieldYear": "Year",
+  "@dobFieldYear": {
+    "description": "Accessibility label for the year cell on ON-08."
+  },
+  "connectionSafetyTitle": "Safety",
+  "@connectionSafetyTitle": {
+    "description": "CN connection detail (M8-A). The heading above block and report. Plainly worded and on the surface itself — safety is never behind a menu of a menu, and never behind a purchase."
+  },
+  "connectionBlockTitle": "Block {name}",
+  "@connectionBlockTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    },
+    "description": "M8-A. Names the person, so a mis-tap on a list is obvious before it is confirmed."
+  },
+  "connectionBlockDetail": "You stop seeing each other. Your conversation ends.",
+  "@connectionBlockDetail": {
+    "description": "M8-A. Says what actually happens in both directions, without claiming anything about what the other person will be told — they are told nothing."
+  },
+  "connectionReportTitle": "Report {name}",
+  "@connectionReportTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "connectionReportDetail": "Tell us what happened. You can block them too.",
+  "@connectionReportDetail": {
+    "description": "M8-A. Reporting and blocking are separate decisions offered together; this says so without implying one does the other."
+  },
+  "connectionContext": "From {game}",
+  "@connectionContext": {
+    "placeholders": {
+      "game": {
+        "type": "String"
+      }
+    },
+    "description": "The quiet context line on a connection (FDD C3, rule 32). The game name is a proper noun and is not translated; this sentence around it is. Chat is not a game surface, so this is one line of body copy and never a badge or a score."
+  },
+  "connectionContextPlain": "You're connected",
+  "@connectionContextPlain": {
+    "description": "Where no originating game is recorded. The connection exists either way, so this says the true shorter thing rather than leaving an empty line."
+  },
+  "blockConfirmHeadline": "Block {name}?",
+  "@blockConfirmHeadline": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    },
+    "description": "Severity 2 of the one blocking-interstitial family (D-UX-09, rule 18). Severity 2, not 3: it ends a relationship and deserves an explicit acknowledgement, but a severity-3 treatment would read as punishing the person doing the blocking."
+  },
+  "blockConfirmBody": "You'll stop seeing each other, and this conversation ends. They aren't told.",
+  "@blockConfirmBody": {
+    "description": "The third sentence matters: the person blocking needs to know the other is not notified, because fear of retaliation is a reason people hesitate."
+  },
+  "blockConfirmAction": "Block",
+  "blockConfirmCancel": "Cancel",
+  "blockDone": "Blocked.",
+  "@blockDone": {
+    "description": "Confirmation after a block. One word, no celebration, no judgement."
+  },
+  "reportTitle": "Report {name}",
+  "@reportTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reportIntro": "Pick what happened. A note helps, but it's optional.",
+  "@reportIntro": {
+    "description": "SF report (M8-A). Explicitly optional: someone in the middle of an unpleasant experience should not have to compose prose before they can act."
+  },
+  "reportReasonHarassment": "Harassment or abuse",
+  "reportReasonInappropriate": "Inappropriate photos or messages",
+  "reportReasonFake": "Fake profile or impersonation",
+  "reportReasonUnderage": "They may be under 18",
+  "@reportReasonUnderage": {
+    "description": "Worded as a possibility, not an accusation. The product is 18+ and this is the report that matters most; it must be easy to pick without certainty."
+  },
+  "reportReasonSpam": "Spam or a scam",
+  "reportReasonOffPlatform": "Pressure to move somewhere else",
+  "@reportReasonOffPlatform": {
+    "description": "Pressure to move to another app or platform, a common precursor to a scam."
+  },
+  "reportReasonSafety": "Something that worried me",
+  "@reportReasonSafety": {
+    "description": "The catch-all for a genuine safety concern that does not fit a named category, worded so a person does not have to justify the feeling before reporting it."
+  },
+  "reportReasonOther": "Something else",
+  "reportNarrativeLabel": "What happened",
+  "@reportNarrativeLabel": {
+    "description": "Accessibility label AND the visible heading for the narrative field. REQUIRED as a label: an unlabelled field is announced as 'edit box'."
+  },
+  "reportNarrativeHelp": "Optional. Only our safety team reads this.",
+  "@reportNarrativeHelp": {
+    "description": "True as implemented: the narrative is stored in one table, is never returned to the person reported, and never reaches an operational log (rule 50)."
+  },
+  "reportAlsoBlock": "Block them as well",
+  "reportAlsoBlockDetail": "You'll stop seeing each other right away.",
+  "reportSubmit": "Send report",
+  "reportDone": "Thanks. We'll take a look.",
+  "@reportDone": {
+    "description": "Confirmation after a report. It promises a look, never an outcome or a timescale we have not committed to."
+  },
+  "connectionsErrorHeadline": "We could not load this",
+  "@connectionsErrorHeadline": {
+    "description": "M8-A. The FAILED state, kept separate from the empty state: telling someone 'nothing here yet' after a network failure reads as 'your connections are gone'."
+  },
+  "connectionsErrorBody": "Something went wrong on our side. Your connections are safe.",
+  "connectionsErrorRetry": "Try again",
+  "chatTitle": "Messages",
+  "@chatTitle": {
+    "description": "M8-B. The conversation surface's accessible title. Chat is NOT a game surface: no stage, no score, no game chrome (rule 32)."
+  },
+  "chatContextGame": "{game} · {level}",
+  "@chatContextGame": {
+    "description": "M3 2.10. The header subtitle: the game that produced the connection and the intensity it carries forward. Built from placeholders rather than concatenated, because the separator and order are part of the translation.",
+    "placeholders": {
+      "game": {
+        "type": "String"
+      },
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "chatOpeningLine": "You connected after {game}",
+  "@chatOpeningLine": {
+    "description": "M3 2.10. The quiet, centred, non-interactive line at the top of the thread. Stated once, where the history begins.",
+    "placeholders": {
+      "game": {
+        "type": "String"
+      }
+    }
+  },
+  "chatOpeningLinePlain": "You connected",
+  "@chatOpeningLinePlain": {
+    "description": "Where no originating game is recorded. A shorter TRUE sentence rather than an empty line or a guess."
+  },
+  "chatEmpty": "No messages yet.",
+  "@chatEmpty": {
+    "description": "The EMPTY state, and distinct from the failed state: a network failure must never read as an emptied conversation."
+  },
+  "chatComposerLabel": "Write a message",
+  "@chatComposerLabel": {
+    "description": "REQUIRED accessibility label for the composer. An unlabelled field is announced as 'edit box'."
+  },
+  "chatSend": "Send",
+  "chatPlayAgain": "Play again",
+  "@chatPlayAgain": {
+    "description": "M3 2.10. A restrained contextual action above the composer, as a hairline pill in ink.mid, never accented. An entry point to another surface, not a game control inside chat (rule 32)."
+  },
+  "chatEarlier": "Earlier messages",
+  "chatLoadingEarlier": "Loading…",
+  "chatMessageFromYou": "You said: {body}",
+  "@chatMessageFromYou": {
+    "description": "Screen-reader semantics for an outgoing message. ONE string with a placeholder, never a concatenation: who is speaking changes the grammar of the sentence in French.",
+    "placeholders": {
+      "body": {
+        "type": "String"
+      }
+    }
+  },
+  "chatMessageFrom": "{name} said: {body}",
+  "@chatMessageFrom": {
+    "description": "Screen-reader semantics for an incoming message. One string, for the same reason as chatMessageFromYou.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "body": {
+        "type": "String"
+      }
+    }
+  },
+  "chatSending": "Sending…",
+  "chatNotSent": "Not sent",
+  "@chatNotSent": {
+    "description": "A send that failed. The message is KEPT and retryable; nothing a person typed is discarded because a request failed."
+  },
+  "chatRetrySend": "Try again",
+  "chatDiscardMessage": "Discard",
+  "@chatDiscardMessage": {
+    "description": "Abandons a failed message. Only ever on an explicit choice: nothing drops what someone wrote on its own."
+  },
+  "chatOfflineNotice": "You are offline. This has not sent yet.",
+  "@chatOfflineNotice": {
+    "description": "Says only what is true. There is no background queue, so it never promises to send the message later."
+  },
+  "chatStaleNotice": "Not up to date. Still trying…",
+  "@chatStaleNotice": {
+    "description": "A failed poll. The conversation on screen is kept, and the surface says it may be behind rather than pretending otherwise."
+  },
+  "chatClosedNotice": "This conversation is closed.",
+  "@chatClosedNotice": {
+    "description": "The conversation is no longer open. Nothing about the other person is stated."
+  },
+  "chatUnavailableNotice": "You cannot send messages here right now.",
+  "@chatUnavailableNotice": {
+    "description": "NON-ATTRIBUTING, and deliberately covers several realities: the other person is not interaction-eligible, or the pair is blocked. The server collapses them into one word and this copy must not widen it — a person who learned which would learn they had been blocked (TDD E2, rule 78)."
+  },
+  "chatSenderIneligibleNotice": "Finish setting up your account to send messages.",
+  "@chatSenderIneligibleNotice": {
+    "description": "About the CALLER's own account, which they are entitled to know. An account that is not age eligible is inert (rules 14, 63)."
+  },
+  "chatErrorHeadline": "We could not load this conversation",
+  "chatErrorBody": "Something went wrong on our side. Your messages are safe.",
+  "chatErrorRetry": "Try again",
+  "keepTalkingHeadline": "Keep talking with {name}?",
+  "@keepTalkingHeadline": {
+    "description": "PL-27. The private mutual-consent decision at the end of a session.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "keepTalkingPrivate": "Your answer is private. They are not told either way.",
+  "@keepTalkingPrivate": {
+    "description": "True as implemented. app.record_keep_talking returns `mutual` only on both yes and one indistinguishable `closed` otherwise — no pending, no counterparty field, no timestamp (rule 78)."
+  },
+  "keepTalkingYes": "Keep talking",
+  "keepTalkingNo": "Leave it here",
+  "@keepTalkingNo": {
+    "description": "Declining is a choice, not a failure. No negative treatment, no warning, nothing that reads as losing (rules 24, 25)."
+  },
+  "keepTalkingDeciding": "One moment…",
+  "@keepTalkingDeciding": {
+    "description": "Covers the request only. There is NO 'waiting for them to accept' state and no progress indicator: on a private consent decision the length of a wait is the answer (rule 29)."
+  },
+  "twinninMutualBody": "You have a connection. Your conversation is in Connections.",
+  "@twinninMutualBody": {
+    "description": "Accompanies twinninMutualOutcome. The sentence carries the whole message on its own, so the brand artwork beside it is never the sole carrier of meaning (CR-034)."
+  },
+  "twinninMutualAction": "Open Connections",
+  "keepTalkingClosedHeadline": "That is a wrap",
+  "@keepTalkingClosedHeadline": {
+    "description": "THE PRIVATE NON-MUTUAL OUTCOME. Identical copy, timing and treatment regardless of who declined or whether both did, so no UI difference becomes a side channel (rule 75, PL-30). `buzzedOffDisclosedOutcome` must NEVER render here — it would reveal that the other person declined. Playful, never punitive: no red, no state.danger, no failure sound, no shake (rules 24, 36)."
+  },
+  "keepTalkingClosedBody": "No connection from this one. There are more games to play.",
+  "keepTalkingClosedAction": "Back to Play",
+  "connectionMessagesDetail": "Your conversation, and the game it came from.",
+  "@connectionMessagesDetail": {
+    "description": "M8-B. The detail on the Messages row of a connection surface. Says what is behind the row; it never claims a count of unread messages, which the server does not serve and the client must not invent."
+  },
+  "notificationsTitle": "Notifications",
+  "notificationsIntro": "We will tell you about new messages and new connections. Nothing else.",
+  "@notificationsIntro": {
+    "description": "M8-C. States the complete set, which is the point: there are only two notification classes and no engagement, streak or re-engagement class exists (rule 25). The sentence is true as implemented."
+  },
+  "notificationsPushTitle": "Push notifications",
+  "notificationsPushOn": "On",
+  "notificationsPushOff": "Off — nothing will be sent to this account",
+  "@notificationsPushOff": {
+    "description": "Says what OFF actually does. The server enqueues nothing at all, rather than queueing and withholding, so the copy does not imply a backlog waiting to arrive."
+  },
+  "notificationsQuietTitle": "Quiet hours",
+  "notificationsQuietWindow": "{start} to {end}",
+  "@notificationsQuietWindow": {
+    "description": "A local wall-clock window. Built from placeholders rather than concatenated, because the word between the two times is part of the translation.",
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsQuietOvernight": "Overnight",
+  "@notificationsQuietOvernight": {
+    "description": "Named where the window crosses midnight, so \"22:00 to 07:00\" reads as a night rather than as a mistake."
+  },
+  "notificationsQuietSameDay": "Same day",
+  "notificationsQuietNone": "No quiet hours",
+  "notificationsQuietNoneDetail": "Notifications arrive whenever they happen.",
+  "notificationsZone": "Read in {zone}, reported by this device.",
+  "@notificationsZone": {
+    "description": "Says WHICH ZONE the quiet window is read in. Someone who has travelled should not have to guess; the server stores the zone and schedules against it (TDD B8).",
+    "placeholders": {
+      "zone": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsZoneUnknown": "This device has not reported a timezone yet, so notifications arrive straight away.",
+  "@notificationsZoneUnknown": {
+    "description": "TRUE AS IMPLEMENTED. With no stored zone the server delivers immediately rather than holding a notification against a guessed zone, and the copy says so rather than implying the window applies."
+  },
+  "notificationsErrorHeadline": "We could not load your settings",
+  "notificationsErrorBody": "Something went wrong on our side. Your settings have not changed.",
+  "youNotificationsRow": "Notifications",
+  "youNotificationsDetail": "Messages, connections and quiet hours.",
+  "archiveTitle": "Ended conversations",
+  "@archiveTitle": {
+    "description": "M8-C/0048. A SEPARATE list from live connections: an ended relationship among current ones is the interaction resurrection the product owner's decision forbids. The wording names the ending without naming its cause — the list cannot tell a block from any other ending, deliberately."
+  },
+  "archiveIntro": "You can still read these. You cannot send messages in them.",
+  "archiveEmpty": "Nothing here.",
+  "archiveRowDetail": "{count, plural, =1{1 message} other{{count} messages}}",
+  "@archiveRowDetail": {
+    "description": "A count of what is in the archived conversation. Plural-aware, because French and English differ on where the boundary falls.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@notificationsQuietSameDay": {
+    "description": "The counterpart to 'Overnight'. It describes whether the window CROSSES MIDNIGHT, not whether it is daylight. It read 'During the day', which was plainly false for a 00:00-06:00 window and was caught in the golden."
+  },
+  "connectionVoiceCallRow": "Voice call",
+  "@connectionVoiceCallRow": {
+    "description": "M8-D. Voice and video are SEPARATE rows, not one row with a toggle: answering with video is a decision, not a setting to discover mid-ring. Absent rather than disabled where calling cannot be reached, like the Messages row (AP-13)."
+  },
+  "connectionVoiceCallDetail": "Talk, with no video.",
+  "connectionVideoCallRow": "Video call",
+  "connectionVideoCallDetail": "See each other while you talk.",
+  "callIncomingVoice": "{name} is calling you.",
+  "@callIncomingVoice": {
+    "description": "A WHOLE SENTENCE with the name in it, not 'Incoming call' plus a name on the next line. French puts the verb elsewhere.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "callIncomingVideo": "{name} is calling you on video.",
+  "@callIncomingVideo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "callAnswer": "Answer",
+  "callDecline": "Decline",
+  "@callDecline": {
+    "description": "Declining a call is not a private mutual-consent decision like Keep Talking — the ringing stops either way and the caller can see that. So this control is named plainly. It carries no negative treatment: no red, no danger token, no failure sound (rules 24, 36)."
+  },
+  "callCalling": "Calling {name}.",
+  "@callCalling": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "callCallingUnknown": "Calling.",
+  "@callCallingUnknown": {
+    "description": "Used only where the server has not yet named the counterparty. 'Calling' alone is true; 'Calling someone' would be strange and 'Calling null' is the bug this string exists to prevent."
+  },
+  "callConnecting": "Connecting.",
+  "callWaitingForThem": "Waiting for {name} to join.",
+  "@callWaitingForThem": {
+    "description": "The honest state after the server says connected but before their tracks arrive. NOT a progress indicator — rule 29 forbids one while waiting on another player, and this is a sentence rather than a spinner for that reason.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "callReconnecting": "Reconnecting.",
+  "@callReconnecting": {
+    "description": "A reconnect is narrated calmly rather than as an error, because it usually resolves. The copy inherits the job motion would have done (rule 37): it states what is happening instead of animating it."
+  },
+  "callCounterpartyAway": "{name} dropped out. Waiting for them.",
+  "@callCounterpartyAway": {
+    "description": "They left the media room. THIS IS NOT THE END OF THE CALL — they may be reconnecting, and only the server decides. The line explains the silence without claiming an outcome.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "callEncrypted": "End-to-end encrypted.",
+  "@callEncrypted": {
+    "description": "A statement of fact about THIS call: media is encrypted with a per-call key the provider never receives. It is not a reassurance badge and it is never shown for a call that is not encrypted — the client refuses to join without a key rather than connecting and hiding the line."
+  },
+  "callMute": "Mute",
+  "callUnmute": "Unmute",
+  "callCameraOn": "Turn camera on",
+  "callCameraOff": "Turn camera off",
+  "callSwitchCamera": "Switch camera",
+  "callSpeaker": "Speaker",
+  "callEarpiece": "Earpiece",
+  "@callEarpiece": {
+    "description": "The audio route, named by where the sound goes. The control is ABSENT where the platform does not expose the choice, rather than shown doing nothing (AP-13)."
+  },
+  "callEnd": "End call",
+  "callEndedTitle": "Call ended.",
+  "callEndedDeclined": "Call declined.",
+  "@callEndedDeclined": {
+    "description": "Shown to BOTH participants, and worded so it reads correctly either way — the person who declined and the person who was declined see the same sentence. No blame, no red, no 'they rejected you'. It is NEVER the branded disclosed-ending string, which rule 75 binds to a different decision entirely."
+  },
+  "callEndedMissed": "No answer.",
+  "callEndedCancelled": "Call cancelled.",
+  "callEndedUnavailable": "This call is no longer available.",
+  "@callEndedUnavailable": {
+    "description": "THE COLLAPSED ENDING, and the most carefully worded string in M8-D. It covers a block in either direction and a loss of eligibility on either side, and it says none of them — the blocker and the blocked user see this identical sentence. Naming the reason here would undo server-side work done specifically to prevent it (rules 64, 78)."
+  },
+  "callEndedDone": "Done",
+  "callUnavailableTitle": "You cannot call right now",
+  "callUnavailableBody": "This call is not available.",
+  "@callUnavailableBody": {
+    "description": "The same collapse as callEndedUnavailable, at the other end of the call. One sentence for every refusal the server makes, so a caller cannot use the control to find out whether they have been blocked."
+  },
+  "callNotConfiguredTitle": "Calling is not set up yet",
+  "callNotConfiguredBody": "This build has no calling service configured. Everything else works.",
+  "@callNotConfiguredBody": {
+    "description": "THE HONEST DEVELOPMENT STATE, kept distinct from a refusal on purpose. Production calling is behind a contractual gate, and a missing configuration shown as 'unavailable' would make an open vendor question look like an authorization failure — the one confusion that would hide a real defect."
+  },
+  "callUnreachableTitle": "We could not connect",
+  "callUnreachableBody": "Check your connection and try again.",
+  "callRetry": "Try again",
+  "dateOptionsTitle": "Plan a date",
+  "dateEmptyTitle": "Nothing proposed yet",
+  "dateEmptyBody": "Suggest somewhere and a time. They can add their own ideas, and you both vote.",
+  "@dateEmptyBody": {
+    "description": "AN EMPTY PLAN IS NOT AN ERROR. It is where every plan starts, and the copy says what to do rather than apologising for the absence."
+  },
+  "dateProposeFirst": "Suggest somewhere",
+  "dateSuggestAnother": "Suggest another",
+  "@dateSuggestAnother": {
+    "description": "A quiet text action, never a bordered button (M3 2.6). Adding an option never invalidates votes on the others, so this is additive and safe to offer at any time before confirmation."
+  },
+  "dateCancelPlan": "Cancel this plan",
+  "dateCancelPlanDetail": "Either of you can cancel. No reason is asked for.",
+  "@dateCancelPlanDetail": {
+    "description": "A cancellation reason would be free text about another person. Somebody cancelling a date they are uneasy about should not have to explain themselves to the app."
+  },
+  "dateWhen": "{date}, {time}",
+  "@dateWhen": {
+    "description": "THE DAY AND THE TIME, each formatted by the locale's own conventions — `jm` gives 11:00 AM in en-US and 11 h 00 in fr-CA, which a hardcoded HH:mm would get wrong for one of them. Rendered in THIS participant's timezone (FDD A7); the wire value is UTC. M3 2.7: the time is what somebody checks at a glance.",
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "yMMMMEEEEd"
+      },
+      "time": {
+        "type": "DateTime",
+        "format": "jm"
+      }
+    }
+  },
+  "dateHoursUnknown": "Hours not published",
+  "@dateHoursUnknown": {
+    "description": "A venue with no published hours is a REAL case, not missing data. Saying so is better than an empty line or invented hours."
+  },
+  "dateSampleVenue": "Sample venue — check the details before you go",
+  "@dateSampleVenue": {
+    "description": "R-2 (M11-G). Label on every sample (non-provider) venue in the closed beta. Says it is an example, not a real listing."
+  },
+  "dateVote": "Vote for this",
+  "dateUnvote": "Remove my vote",
+  "dateVotedNeither": "No votes yet",
+  "dateVotedMine": "You voted",
+  "dateVotedTheirs": "They voted",
+  "dateVotedBoth": "You both voted",
+  "@dateVotedBoth": {
+    "description": "Votes are VISIBLE to both (FDD B4): this is coordination, not a private consent decision, and deliberately unlike Keep Talking, where the wait itself would be the answer."
+  },
+  "dateGateUnderAge": "Drinks here need everyone to be {age}. This one cannot be confirmed.",
+  "@dateGateUnderAge": {
+    "description": "THE RULE, NEVER THE PERSON. It does not say which of the two is too young, because the surface is shown to both and naming one would disclose their age to the other. The age is the venue jurisdiction's minimum, which governs for both people (FDD A5).",
+    "placeholders": {
+      "age": {
+        "type": "int"
+      }
+    }
+  },
+  "dateGateNoPolicy": "We do not have the local rules for this venue, so this one cannot be confirmed.",
+  "@dateGateNoPolicy": {
+    "description": "FAILING CLOSED, said plainly. A jurisdiction with no configured rule cannot establish eligibility, and the copy admits we do not know rather than implying the venue is at fault."
+  },
+  "dateGateUnavailable": "This one cannot be confirmed.",
+  "dateCrossBorderNotice": "This venue is in another country. Crossing the border requires valid travel documents.",
+  "@dateCrossBorderNotice": {
+    "description": "STATES THE TRAVEL REQUIREMENT AND NOTHING MORE (FDD A5). It gives no advice on admissibility, eligibility or document validity, and must never imply that either person is able to cross."
+  },
+  "dateAcknowledgeTravel": "I understand",
+  "dateAwaitingTheirNotice": "They have not acknowledged the travel notice yet.",
+  "@dateAwaitingTheirNotice": {
+    "description": "Shown because a plan that will not confirm needs a reason. This is not a private consent decision — the notice is procedural, so saying it is outstanding discloses nothing about anybody."
+  },
+  "dateConfirmedTitle": "You are on",
+  "dateConfirmedBookingNotBooked": "Not booked — walk in",
+  "@dateConfirmedBookingNotBooked": {
+    "description": "THE PLAN IS CONFIRMED; THE BOOKING IS NOT. The two are never conflated (FDD 5.12, 7), and nothing in the product may imply a reservation exists without a provider confirming one."
+  },
+  "dateConfirmedBookingDetail": "Twinnin has not reserved anything.",
+  "dateProposeTitle": "Suggest a date",
+  "dateProposeVenue": "Where",
+  "dateProposeType": "What kind",
+  "dateProposeWhen": "When",
+  "dateProposeNote": "Add a note (optional)",
+  "dateProposeSend": "Suggest it",
+  "dateTypeDinner": "Dinner",
+  "dateTypeCoffee": "Coffee",
+  "dateTypeDrinks": "Drinks",
+  "dateTypeMovie": "Movie",
+  "dateTypeActivity": "Activity",
+  "dateTypeOutdoors": "Outdoors",
+  "dateTypeCustom": "Something else",
+  "connectionPlanDateRow": "Plan a date",
+  "connectionPlanDateDetail": "Suggest somewhere, vote, and confirm together.",
+  "dateAlcoholQuestion": "Will this involve alcohol?",
+  "@dateAlcoholQuestion": {
+    "description": "THE EXACT SCOPE OF THE LEGAL RULE, and no wider. The restriction is on buying or drinking alcohol at the venue — not on the venue being licensed, not on being present where alcohol is served. Asked only for `custom`, which the server cannot classify from the type. Never inferred from the note."
+  },
+  "dateAlcoholDetail": "Buying or drinking alcohol at the venue. Local law sets a minimum age for that, and it applies to both of you.",
+  "@dateAlcoholDetail": {
+    "description": "Says WHY the question is asked and that the rule covers both participants (FDD A5). It does not say which of them might be affected, because the surface is shown to both."
+  },
+  "dateAlcoholYes": "Yes, alcohol is involved",
+  "dateAlcoholNo": "No alcohol",
+  "dateAlcoholRequired": "Please answer the alcohol question before suggesting this.",
+  "@dateAlcoholRequired": {
+    "description": "An unanswered declaration is REFUSED rather than assumed either way: assuming no is the bypass, and assuming yes would gate a picnic."
+  },
+  "dateAlcoholVenueOverride": "This venue serves alcohol, so the local minimum age applies.",
+  "@dateAlcoholVenueOverride": {
+    "description": "Shown when the VENUE decided the classification rather than the declaration. Said plainly rather than silently overriding the person's answer, so a refusal is never mysterious."
+  },
+  "dateVenueSearchTitle": "Where to?",
+  "dateVenueArea": "Area",
+  "dateVenueAnyArea": "Anywhere",
+  "@dateVenueAnyArea": {
+    "description": "The default. The product never narrows by where somebody IS — it has no idea, by design (rule 43) — so 'anywhere' is an honest starting point rather than a fallback."
+  },
+  "dateVenueEmpty": "Nothing here yet",
+  "dateVenueEmptyBody": "No venues in this area for that kind of date. Try another area, or a different kind.",
+  "@dateVenueEmptyBody": {
+    "description": "AN EMPTY RESULT IS A REAL ANSWER, especially outside big cities where low density is normal (FDD B5's principle). It says what to do next instead of apologising."
+  },
+  "dateVenueFailed": "We could not load venues",
+  "dateVenueFailedBody": "The venue list is unavailable right now. Options already suggested still work.",
+  "@dateVenueFailedBody": {
+    "description": "A FAILED VENUE LIST IS NOT A FAILED PLAN. Everything already proposed stays readable and votable; only adding a new option is unavailable."
+  },
+  "dateVenueNoPhoto": "No photo",
+  "dateVenuePrice": "{band, select, 1{$} 2{$$} 3{$$$} 4{$$$$} other{}}",
+  "@dateVenuePrice": {
+    "description": "THE VENUE'S OWN BAND, shown with the venue's currency and NEVER converted (FDD A5). There is deliberately no amount: an amount with no currency beside it is how an in-app conversion gets invented.",
+    "placeholders": {
+      "band": {
+        "type": "String"
+      }
+    }
+  },
+  "dateVenuePriceIn": "{band} in {currency}",
+  "@dateVenuePriceIn": {
+    "description": "Names the currency beside the band so nobody reads a US price as a Canadian one. No conversion is offered anywhere.",
+    "placeholders": {
+      "band": {
+        "type": "String"
+      },
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "dateBookingNotBooked": "Not booked — walk in",
+  "dateBookingNotBookedDetail": "Twinnin has not reserved anything. A confirmed date means you both agreed on the plan.",
+  "@dateBookingNotBookedDetail": {
+    "description": "THE SENTENCE THAT KEEPS THE TWO APART (FDD 5.12, FDD 7). A confirmed Twinnin date is an agreement between two people and says nothing about a venue holding a table."
+  },
+  "dateBookingHandoffStarted": "You opened the venue's booking page",
+  "dateBookingHandoffDetail": "We do not know whether a booking was made. Check with the venue.",
+  "@dateBookingHandoffDetail": {
+    "description": "WE KNOW THEY LEFT AND NOTHING MORE, and the copy says exactly that rather than implying a reservation. Without a partner integration there is no way to know, and pretending otherwise would send somebody to a venue that is not expecting them."
+  },
+  "dateBookingReserved": "Reserved with {provider}",
+  "@dateBookingReserved": {
+    "description": "THE ONLY COPY THAT CLAIMS A TABLE IS HELD, and it renders only on authoritative provider state carrying a provider reference. With no partner contracts it is unreachable today, and that is correct rather than a gap.",
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "dateBookingUnavailable": "No booking partner here",
+  "dateBookingUnavailableDetail": "The plan still stands. You can contact the venue yourself.",
+  "dateBookingFailed": "The booking did not go through",
+  "dateBookingFailedDetail": "The plan still stands.",
+  "dateOpenVenueSite": "Open the venue's site",
+  "dateOpenBookingPage": "Open the booking page",
+  "dateLinkUnavailable": "That link could not be opened",
+  "@dateLinkUnavailable": {
+    "description": "Shown when nothing on the device could handle the link, or when it failed validation. Says the truth without blaming the person or the venue."
+  },
+  "dateLinkLeaving": "This opens {host} outside Twinnin.",
+  "@dateLinkLeaving": {
+    "description": "NAMES THE HOST BEFORE LEAVING. The product says where it is sending somebody rather than deciding for them whether a site is trustworthy — which is not a judgement a URL parser can make.",
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "dateVenueKind": "Kind of place",
+  "dateVenueCategory": "{category, select, restaurant{Restaurants} cafe{Cafés} bar{Bars} cinema{Cinemas} activity{Activities} outdoors{Outdoors} other{Places}}",
+  "@dateVenueCategory": {
+    "description": "A category the person chooses before a provider search. A FILTER, never an input to a decision: the alcohol classification is made at selection, from the provider.",
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "dateVenueChooseFirst": "Choose an area and a kind of place",
+  "dateVenueChooseFirstBody": "Twinnin searches the area you choose. It never uses where you are.",
+  "@dateVenueChooseFirstBody": {
+    "description": "WHY THERE IS NO 'ANYWHERE' WITH A REAL PROVIDER: a search sends an area NAME, and the product does not know where the person is and will not ask (rule 43). Says so plainly rather than looking like a missing feature."
+  },
+  "dateVenueTimeout": "Venue search is taking too long",
+  "dateVenueTimeoutBody": "Try again in a moment. Options already suggested still work.",
+  "dateVenueRetry": "Try again",
+  "dateVenueDetailsLoading": "Loading venue details",
+  "@dateVenueDetailsLoading": {
+    "description": "A quiet line while a provider venue's display is fetched. Not a progress indicator, and nothing about another person (rule 29)."
+  },
+  "dateVenueDetailsStale": "This venue's details are no longer available",
+  "dateVenueDetailsStaleBody": "The option still stands and can still be voted on.",
+  "@dateVenueDetailsStaleBody": {
+    "description": "STALE PROVIDER DATA IS NOT A FAILED PLAN. The place no longer resolves at the provider; the option's gate and votes are ours and still hold."
+  },
+  "dateVenueDetailsUnavailable": "Venue details could not be loaded",
+  "datePhotoBy": "Photo: {author}",
+  "@datePhotoBy": {
+    "description": "THE PHOTOGRAPHER'S CREDIT, required by Google wherever a Places photo is shown. The author's name is theirs and is never translated.",
+    "placeholders": {
+      "author": {
+        "type": "String"
+      }
+    }
+  },
+  "datePhotoOnMaps": "View this photo on Google Maps",
+  "@datePhotoOnMaps": {
+    "description": "Google requires that people can reach the source photo on Google Maps. 'Google Maps' is a product name and is never translated or restyled."
+  },
+  "dateOpenInMaps": "Open in Google Maps",
+  "dateVenueUnsupported": "This venue is somewhere Twinnin does not cover yet",
+  "@dateVenueUnsupported": {
+    "description": "A venue outside every configured jurisdiction cannot be gated, so it cannot be chosen. Fails closed and says so, rather than guessing a drinking age."
+  },
+  "dateVenueResults": "Places",
+  "@dateVenueResults": {
+    "description": "The heading over GOOGLE'S results, directly above the 'Google Maps' attribution, so Google-sourced content is introduced as Google's before the first result (M9-B.1)."
+  },
+  "dateVenueOutsideArea": "This place is outside the area you chose. Choose one in that area.",
+  "@dateVenueOutsideArea": {
+    "description": "The AREA decides a venue's jurisdiction, so a place Google locates elsewhere is refused rather than relabelled (M9-B.1). Says what to do next."
+  },
+  "dateAddToCalendar": "Add to calendar",
+  "dateAddToCalendarDetail": "Opens your calendar. Nothing is saved until you save it.",
+  "@dateAddToCalendarDetail": {
+    "description": "DT-14. The person's own calendar app, with an editable entry. Twinnin stores and sends nothing."
+  },
+  "dateCalendarTitle": "Date at {venue}",
+  "@dateCalendarTitle": {
+    "description": "The calendar entry's title. Names the PLACE, never the other person: calendars sync to third parties.",
+    "placeholders": {
+      "venue": {
+        "type": "String"
+      }
+    }
+  },
+  "dateCalendarTitlePlain": "Date",
+  "dateShareTrusted": "Share with someone you trust",
+  "dateShareTrustedDetail": "You choose what to share. Twinnin sends nothing.",
+  "@dateShareTrustedDetail": {
+    "description": "DT-16. Opt-in; only the details the person approves (FDD 5.13). Shared through their own messaging app."
+  },
+  "dateShareTitle": "What to share",
+  "dateShareWhen": "When",
+  "dateShareVenue": "Where",
+  "dateShareIntro": "I have a date. Here are the details:",
+  "dateShareNever": "Never included: who the date is with.",
+  "@dateShareNever": {
+    "description": "The other person did not consent to being shared with a third party (D-M9-03)."
+  },
+  "dateSharePreview": "They will see",
+  "dateShareChooseOne": "Choose at least one detail.",
+  "dateShareSend": "Share",
+  "dateActionUnavailable": "That couldn't be opened on this device.",
+  "dateCheckinRow": "Safety check-in",
+  "dateCheckinRowOff": "If you don't check in by a time you choose, someone you trust is told.",
+  "dateCheckinRowOn": "Check in by {time}",
+  "@dateCheckinRowOn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dateCheckinExplain": "Choose a time. Twinnin reminds you then. If you haven't checked in when the extra time runs out, the person you choose gets a message saying you haven't checked in yet. Twinnin never contacts police or emergency services.",
+  "@dateCheckinExplain": {
+    "description": "D-M9-03 Option B, stated plainly so it implies no monitoring. No automatic emergency contact."
+  },
+  "dateCheckinBy": "Check in by",
+  "dateCheckinEarlier": "Earlier",
+  "dateCheckinLater": "Later",
+  "dateCheckinGrace": "Extra time before they're told",
+  "dateCheckinMinutes": "{count} min",
+  "@dateCheckinMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dateCheckinYourName": "Your name, as they know you",
+  "dateCheckinTheirName": "Their name",
+  "dateCheckinHow": "How to reach them",
+  "dateCheckinByText": "Text message",
+  "dateCheckinByEmail": "Email",
+  "dateCheckinPhone": "Phone number with country code, like +14165550123",
+  "dateCheckinEmailAddress": "Email address",
+  "dateCheckinLanguage": "Their language",
+  "dateCheckinIncludeTime": "Include the date's time",
+  "dateCheckinIncludeVenue": "Include the place",
+  "dateCheckinNeverIncluded": "They are never told who the date is with.",
+  "dateCheckinStart": "Turn on check-in",
+  "dateCheckinAlertAt": "If you haven't checked in by {time}, {name} is told.",
+  "@dateCheckinAlertAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dateCheckinHeld": "Your quiet hours will delay the reminder until {time}",
+  "@dateCheckinHeld": {
+    "description": "FDD A7 honours quiet hours for a check-in reminder; the person is told plainly rather than surprised. NO FINAL PERIOD: en times end in 'a.m.'/'p.m.', which would read 'p.m..'.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dateCheckinPushOff": "Notifications are off, so there will be no reminder.",
+  "dateCheckinOk": "I'm OK",
+  "dateCheckinTurnOff": "Turn off check-in",
+  "dateCheckinAsk": "Are you OK?",
+  "dateCheckinAskBody": "You asked Twinnin to check in after your date. Tap I'm OK to let us know.",
+  "@dateCheckinAskBody": {
+    "description": "DT-17, the informational interstitial. Neutral; implies nothing happened."
+  },
+  "dateCheckinNotified": "{name} was told you haven't checked in.",
+  "@dateCheckinNotified": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dateCheckinDone": "You checked in.",
+  "dateCheckinDoneTold": "We'll let them know you've checked in.",
+  "dateCheckinOff": "Check-in is off.",
+  "dateCheckinRefusedWindow": "Choose a time during or after the date, within a day.",
+  "dateCheckinRefusedPast": "Choose a time that hasn't passed.",
+  "dateCheckinRefusedLimit": "You've set the most check-ins allowed today.",
+  "dateCheckinRefusedContact": "Check the phone number or email address.",
+  "dateCheckinRefusedExists": "You already have a check-in for this date.",
+  "dateCheckinRefusedOther": "That didn't go through. Try again.",
+  "dateFeedbackRow": "How did it go?",
+  "dateFeedbackDetail": "Just for you. They never see your answer.",
+  "@dateFeedbackDetail": {
+    "description": "DT-18. A private decision about another person: never shown, notified or logged."
+  },
+  "dateFeedbackQuestion": "Would you like another date?",
+  "dateFeedbackAgain": "Yes",
+  "dateFeedbackNotAgain": "No",
+  "dateFeedbackUnsure": "Not sure",
+  "dateFeedbackThanks": "Thanks. Nobody else sees this answer.",
+  "dateFeedbackSafety": "Something felt wrong? You can report or block from the connection.",
+  "dateFeedbackToConnection": "Go to the connection",
+  "dateCheckinNotNow": "Not now",
+  "safetyResourcesTitle": "Safety resources",
+  "@safetyResourcesTitle": {
+    "description": "M9-D / M0 C10. The screen title."
+  },
+  "safetyResourcesIntro": "Help that is available where you are. These open your phone's dialler, messages or browser; Twinnin doesn't place calls for you.",
+  "@safetyResourcesIntro": {
+    "description": "Says what tapping does BEFORE anyone taps: the dialler opens with the number, nothing is dialled by the app."
+  },
+  "safetyResourcesLoading": "Loading resources",
+  "@safetyResourcesLoading": {
+    "description": "Plain loading line; no spinner on a safety surface."
+  },
+  "safetyResourcesUnavailable": "Resources couldn't load. In an emergency, call your local emergency number.",
+  "@safetyResourcesUnavailable": {
+    "description": "NO COPY AND NO CONNECTION: still the one instruction that is true everywhere. Deliberately names no number — that is policy data."
+  },
+  "safetyResourcesSaved": "Saved on this phone. Numbers can change; check when you're back online.",
+  "@safetyResourcesSaved": {
+    "description": "Shown when the list comes from the device copy (offline, M1 SF-06/07)."
+  },
+  "safetyResourcesNone": "We don't have resources listed for this area yet. In an emergency, call your local emergency number.",
+  "@safetyResourcesNone": {
+    "description": "A jurisdiction with no configured rows: said plainly, never an empty screen."
+  },
+  "safetyResourcesWhereDate": "Where your date is — {region}",
+  "@safetyResourcesWhereDate": {
+    "description": "A confirmed date in another jurisdiction (M0 9.4). {region} is the policy display name.",
+    "placeholders": {
+      "region": {
+        "type": "String"
+      }
+    }
+  },
+  "safetyResourcesWhereHome": "Where you live — {region}",
+  "@safetyResourcesWhereHome": {
+    "description": "The person's own jurisdiction. {region} is the policy display name.",
+    "placeholders": {
+      "region": {
+        "type": "String"
+      }
+    }
+  },
+  "safetyResourcesActionFailed": "Nothing on this phone could open that. You can dial the number yourself.",
+  "@safetyResourcesActionFailed": {
+    "description": "A launch that nothing handled: said where it happened."
+  },
+  "safetyResourcesNeverForYou": "Twinnin never contacts police or emergency services for you.",
+  "@safetyResourcesNeverForYou": {
+    "description": "Consistent with D-M9-03: no automatic emergency contact anywhere in the product."
+  },
+  "safetyResourceType": "{type, select, emergency{Emergency} crisis{Crisis support} sexualViolence{Sexual violence support} support{Support} policeNonEmergency{Police, non-emergency} other{Support}}",
+  "@safetyResourceType": {
+    "description": "The kind of help, from the policy row's type.",
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "safetyResourceCall": "Call {number}",
+  "@safetyResourceCall": {
+    "description": "Opens the dialler with the number filled in.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "safetyResourceText": "Text {number}",
+  "@safetyResourceText": {
+    "description": "Opens the messages app addressed to the number.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "safetyResourceWeb": "Website: {host}",
+  "@safetyResourceWeb": {
+    "description": "Names the host before leaving the app (the M9-B external-link rule).",
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "connectionSafetyResources": "Safety resources",
+  "@connectionSafetyResources": {
+    "description": "Row in the connection's Safety section."
+  },
+  "connectionSafetyResourcesDetail": "Crisis lines and emergency numbers where you are.",
+  "@connectionSafetyResourcesDetail": {
+    "description": "Detail under the row."
+  },
+  "dateSafetyResources": "Safety resources",
+  "@dateSafetyResources": {
+    "description": "After-care row on a confirmed date; adds the date's jurisdiction when it differs."
+  },
+  "dateSafetyResourcesDetail": "Help where you live, and where the date is.",
+  "@dateSafetyResourcesDetail": {
+    "description": "Detail under the date row."
+  },
+  "dateCheckinConsentNote": "The first time you name someone, Twinnin asks them to agree. Until they do, they won't be told anything.",
+  "@dateCheckinConsentNote": {
+    "description": "M9-D: said BEFORE the check-in is turned on. Naming someone is not their consent."
+  },
+  "dateCheckinContactPending": "{name} hasn't agreed yet. Until they do, they won't be told anything.",
+  "@dateCheckinContactPending": {
+    "description": "M9-D: never 'is told' for a contact who has not agreed — that would promise a safety net that is not there. Does NOT say Twinnin has asked them: with no approved provider in production, no request is sent (fail-closed), and the copy must stay true.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dateCheckinContactNo": "Your contact didn't agree, so nobody will be told. Your own reminder still comes.",
+  "@dateCheckinContactNo": {
+    "description": "Declined, withdrawn or expired: said plainly. The name is gone — their details were deleted."
+  },
+  "dateCheckinRefusedContactLimit": "You've asked the most new contacts allowed today.",
+  "@dateCheckinRefusedContactLimit": {
+    "description": "The contact-request limit (policy). The rule, never a code."
+  },
+  "youHelpRow": "Help & support",
+  "youHelpDetail": "Ask us about your account, your data or something that isn't working",
+  "helpTitle": "Help & support",
+  "helpIntro": "A person at Twinnin reads every request and replies here.",
+  "helpNotEmergency": "Support isn't an emergency service. If you're in danger now, contact emergency services.",
+  "@helpNotEmergency": {
+    "description": "AC-13. First thing on the screen, before any form: support is not an emergency channel (M10-D runbook). No number is hardcoded — SF-07 carries the jurisdiction's resources."
+  },
+  "helpResourcesRow": "Emergency and support resources",
+  "helpNewRequest": "New request",
+  "helpYourRequests": "Your requests",
+  "helpNone": "You haven't asked us anything yet.",
+  "helpLoading": "Loading your requests",
+  "helpUnavailable": "We couldn't load your requests. Try again in a moment.",
+  "helpCategoryAccountAccess": "Signing in or using my account",
+  "helpCategoryDataRights": "My data and privacy",
+  "helpCategoryTechnical": "Something isn't working",
+  "helpCategorySafety": "My safety",
+  "helpCategoryOther": "Something else",
+  "helpStatusInProgress": "We're on it",
+  "helpStatusNeedsReply": "Waiting for your reply",
+  "helpStatusResolved": "Resolved",
+  "helpRowDetail": "{status} · {date}",
+  "@helpRowDetail": {
+    "description": "AC-13 list row: the coarse status, then the day the request last changed.",
+    "placeholders": {
+      "status": {
+        "type": "String"
+      },
+      "date": {
+        "type": "DateTime",
+        "format": "yMMMd"
+      }
+    }
+  },
+  "helpComposeTitle": "What do you need help with?",
+  "helpComposeBodyLabel": "Tell us what's happening",
+  "helpComposeBodyHelp": "Never include a password or a card number. We'll reply here.",
+  "helpComposeSafety": "If someone is threatening you or you feel unsafe now, contact emergency services first. You can also report and block them from their profile.",
+  "helpSend": "Send",
+  "helpSendFailed": "That didn't send. Try again in a moment.",
+  "helpTooManyOpen": "You already have several open requests. Add to one of those instead.",
+  "@helpTooManyOpen": {
+    "description": "The open-case limit is a POLICY ROW (policy.support_settings); the copy names no number so it never disagrees with the policy."
+  },
+  "helpTooManyToday": "You've sent several requests today. Add to an open one, or try again tomorrow.",
+  "helpThreadYou": "You",
+  "helpThreadSupport": "Twinnin support",
+  "helpMessageAt": "{date}",
+  "@helpMessageAt": {
+    "description": "AC-13 thread: the day a message was sent, in the reader's own locale.",
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "yMMMd"
+      }
+    }
+  },
+  "helpReplyLabel": "Your reply",
+  "helpReplySend": "Send reply",
+  "helpResolvedNote": "This request is resolved. Replying opens it again.",
+  "restrictionHeadline": "Your account is restricted",
+  "restrictionScopeUntil": "Until {date}, you can't appear in or use discovery, play, send messages, make calls, plan dates or edit your profile.",
+  "@restrictionScopeUntil": {
+    "description": "SF-09 (CR-047). The scope of the approved matrix, and the end date in the person's own locale. Never the reason in detail, the operator or a report.",
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "yMMMMd"
+      }
+    }
+  },
+  "restrictionScopePermanent": "You can't appear in or use discovery, play, send messages, make calls, plan dates or edit your profile. This restriction doesn't end on a set date.",
+  "restrictionReason": "Reason: {category}.",
+  "@restrictionReason": {
+    "description": "SF-09. {category} is one of the restrictionCategory* labels (lower case, mid-sentence).",
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "restrictionStillAvailable": "You can still read your conversations, block and report, use safety resources, contact Help & support, and request access to, export or deletion of your data.",
+  "restrictionCategoryHarassment": "harassment",
+  "restrictionCategoryInappropriate": "inappropriate content",
+  "restrictionCategoryFake": "a fake profile or impersonation",
+  "restrictionCategorySpam": "spam or a scam",
+  "restrictionCategorySafety": "the safety of others",
+  "restrictionCategoryAge": "our age requirement",
+  "restrictionCategoryOther": "a breach of our rules",
+  "restrictionAppeal": "Appeal",
+  "restrictionContinue": "Continue (read only)",
+  "restrictionAppealOpen": "Your appeal is being reviewed by someone who wasn't involved in this decision. We'll reply in Help & support.",
+  "restrictionAppealDecided": "Your appeal has been decided. If you have questions, contact Help & support.",
+  "restrictionAppealTitle": "Appeal this restriction",
+  "restrictionAppealHelp": "Tell us why you think this decision is wrong. A safety lead who wasn't involved will review it, and we'll reply in Help & support.",
+  "restrictionAppealSend": "Send appeal",
+  "youRestrictedRow": "Account restricted",
+  "youRestrictedDetail": "What this means, and how to appeal",
+  "chatSenderRestrictedNotice": "Your account is restricted, so you can't send messages right now. You can still read this conversation.",
+  "reportReceivedBody": "We received your report. To protect everyone involved, we don't share what happens next.",
+  "@reportReceivedBody": {
+    "description": "CR-047 decision 2: a NEUTRAL acknowledgement to the reporter — that the report was received, never an outcome or anything about the other account."
+  },
+  "reportReceivedClose": "Done",
+  "chatSendThrottled": "Sending too quickly. Wait a moment, then retry.",
+  "pushOfferHeadline": "Know when they reply",
+  "pushOfferBody": "Turn on notifications to hear when a match messages you, invites you to play or calls you. You can change this any time in You, under Notifications.",
+  "@pushOfferBody": {
+    "description": "M11-F: shown once, right after a match moment closes — never during onboarding. The system permission dialog appears only if the person chooses to turn notifications on."
+  },
+  "pushOfferAllow": "Turn on notifications",
+  "pushOfferNotNow": "Not now",
+  "@chatSendThrottled": {
+    "description": "CR-051: the server refused a send as rate_limited. The message is KEPT with Retry. Neutral, never a warning, and never says how many or how long (the limit is policy, not copy)."
+  },
+  "playInvitationCaption": "INVITATION",
+  "playInvitationReceived": "{name} invited you to play",
+  "@playInvitationReceived": {
+    "description": "M11-F: the Play tab row for an invitation this person received. Replaces a hard-coded English row.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "playInvitationAccept": "{game} — accept",
+  "@playInvitationAccept": {
+    "description": "M11-F: names the game the INVITATION is for (it used to say Chemistry Cards for every game). {game} comes from the shared game-name lookup.",
+    "placeholders": {
+      "game": {
+        "type": "String"
+      }
+    }
+  },
+  "playInvitationSent": "Invited {name}",
+  "@playInvitationSent": {
+    "description": "M11-F: the row for an invitation this person sent.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "playInvitationSentDetail": "{game} — waiting for them to join",
+  "@playInvitationSentDetail": {
+    "description": "M11-F: factual, no urgency language and no elapsed time (rule 29).",
+    "placeholders": {
+      "game": {
+        "type": "String"
+      }
+    }
+  },
+  "playTitle": "Games built for two",
+  "@playTitle": {
+    "description": "M11-D (moved out of a hard-coded literal). Play tab heading. Rule 34: never a catalogue count."
+  },
+  "playIntro": "A game needs both of you. Invite someone you have matched with, and play when they join.",
+  "@playIntro": {
+    "description": "M11-D (moved out of a hard-coded literal). Play tab, the paragraph under the heading."
+  },
+  "playLoadingMatches": "Loading your matches…",
+  "@playLoadingMatches": {
+    "description": "M11-D (moved out of a hard-coded literal). Play tab, while the matches load."
+  },
+  "playNoMatches": "No one to play with yet. Matches appear here.",
+  "@playNoMatches": {
+    "description": "M11-D (moved out of a hard-coded literal). Play tab, empty state when there are no matches."
+  },
+  "playYourMatches": "YOUR MATCHES",
+  "@playYourMatches": {
+    "description": "M11-D (moved out of a hard-coded literal). Play tab, uppercase caption above the match list."
+  },
+  "playInviting": "Inviting…",
+  "@playInviting": {
+    "description": "M11-D (moved out of a hard-coded literal). Under a game row while the invitation is being sent."
+  },
+  "playInvite": "Invite to play",
+  "@playInvite": {
+    "description": "M11-D (moved out of a hard-coded literal). Under a game row, idle."
+  },
+  "playStarting": "Starting…",
+  "@playStarting": {
+    "description": "M11-D (moved out of a hard-coded literal). Play tab, while a game session starts."
+  },
+  "playInProgress": "IN PROGRESS",
+  "@playInProgress": {
+    "description": "M11-D (moved out of a hard-coded literal). Uppercase caption above an in-progress game."
+  },
+  "playSessionWith": "{game} with {name}",
+  "@playSessionWith": {
+    "description": "M11-D (moved out of a hard-coded literal). In-progress game row title. {game} is the game's display name (titles are not translated); {name} the other player.",
+    "placeholders": {
+      "game": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "playBothReady": "Both ready — continue",
+  "@playBothReady": {
+    "description": "M11-D (moved out of a hard-coded literal). In-progress row once both players are ready. No duration, no timestamp (rule 29)."
+  },
+  "playTapWhenReady": "Tap when you are ready",
+  "@playTapWhenReady": {
+    "description": "M11-D (moved out of a hard-coded literal). In-progress row before this player is ready."
+  },
+  "playLoadFailed": "That did not load.",
+  "@playLoadFailed": {
+    "description": "M11-D (moved out of a hard-coded literal). Play tab error state when the lobby fails to load."
+  },
+  "playRetry": "Try again",
+  "@playRetry": {
+    "description": "M11-D (moved out of a hard-coded literal). The retry control in the Play tab error state."
+  },
+  "playWaitingReady": "Waiting for {name} to be ready",
+  "@playWaitingReady": {
+    "description": "M11-D (moved out of a hard-coded literal). Notice while the other player is not ready yet. Presence, never progress (rule 29).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "playNoMoreCards": "No more cards for this pair right now",
+  "@playNoMoreCards": {
+    "description": "M11-D (moved out of a hard-coded literal). Notice when nothing is servable for BOTH players' locales (rule 35)."
+  },
+  "playOffline": "You are offline.",
+  "@playOffline": {
+    "description": "M11-D (moved out of a hard-coded literal). Play notice: no connection."
+  },
+  "playSignInAgain": "Sign in again to play.",
+  "@playSignInAgain": {
+    "description": "M11-D (moved out of a hard-coded literal). Play notice: the session expired."
+  },
+  "playCannotStart": "You cannot start a game with them right now.",
+  "@playCannotStart": {
+    "description": "M11-D (moved out of a hard-coded literal). Play notice: the server refused the pairing. Never says why (disclosure parity)."
+  },
+  "playNotAvailable": "That is not available.",
+  "@playNotAvailable": {
+    "description": "M11-D (moved out of a hard-coded literal). Play notice: any other refusal. Generic on purpose — the refusal is not necessarily about one option."
+  },
+  "playDidNotWork": "That did not work. Try again.",
+  "@playDidNotWork": {
+    "description": "M11-D (moved out of a hard-coded literal). Play notice: the server was unavailable."
+  },
+  "playAlreadyInProgress": "You already have a game going with them.",
+  "@playAlreadyInProgress": {
+    "description": "M11-D (moved out of a hard-coded literal). Play notice: the server refused because a game with this person is already in progress."
+  },
+  "playSessionNotPermitted": "This game cannot continue.",
+  "@playSessionNotPermitted": {
+    "description": "M11-D (moved out of a hard-coded literal). Play notice: the session can no longer be played (eligibility or ceiling changed). Never says why."
+  },
+  "playAnswerLocked": "Your card is already down.",
+  "@playAnswerLocked": {
+    "description": "M11-D (moved out of a hard-coded literal). Play notice: an answer was already committed and locks (rule 78)."
+  },
+  "regionUnavailableHeadline": "Not available where you are right now",
+  "@regionUnavailableHeadline": {
+    "description": "SY-12 (CR-055). Headline when Twinnin is not currently available in the person's own jurisdiction. Severity 2, deliberately NOT SF-09: not a decision about the person. Never says why."
+  },
+  "regionUnavailableBody": "Twinnin isn't available in your region at the moment, so new matches, messages, games, calls and date plans are on hold. Your conversations and history are kept.",
+  "@regionUnavailableBody": {
+    "description": "SY-12. What is paused and what is kept. No legal, regulatory or enforcement detail."
+  },
+  "regionUnavailableStillAvailable": "You can still read your conversations, block and report, use safety resources, contact Help & support, appeal a decision, and request access to, export or deletion of your data.",
+  "@regionUnavailableStillAvailable": {
+    "description": "SY-12. The protected capabilities that stay available (CR-047 never_restricted list)."
+  },
+  "regionUnavailableHelp": "Help & support",
+  "@regionUnavailableHelp": {
+    "description": "SY-12 route to Help & support."
+  },
+  "regionUnavailableSafety": "Safety resources",
+  "@regionUnavailableSafety": {
+    "description": "SY-12 route to safety resources."
+  },
+  "regionUnavailableContinue": "Continue",
+  "@regionUnavailableContinue": {
+    "description": "SY-12 dismiss route. Severity 2 is dismissable."
+  },
+  "accountLoadFailed": "This couldn't be loaded. Check your connection and try again.",
+  "@accountLoadFailed": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "languageTitle": "Language",
+  "@languageTitle": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "languageIntro": "Twinnin, your game prompts and your notifications use this language.",
+  "@languageIntro": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "languageFailed": "Your language couldn't be changed. Try again.",
+  "@languageFailed": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "comfortTitle": "Comfort level",
+  "@comfortTitle": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "comfortIntro": "The most intense level you're open to. Every new game still starts at Icebreaker, and nothing goes further unless you both agree.",
+  "@comfortIntro": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "comfortIcebreaker": "Icebreaker",
+  "@comfortIcebreaker": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "comfortRomantic": "Romantic",
+  "@comfortRomantic": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "comfortFlirty": "Flirty",
+  "@comfortFlirty": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "comfortChemistry": "Chemistry",
+  "@comfortChemistry": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "comfortIcebreakerDetail": "Light, easy questions only",
+  "@comfortIcebreakerDetail": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "comfortRomanticDetail": "Up to questions about romance and what you're looking for",
+  "@comfortRomanticDetail": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "comfortFlirtyDetail": "Up to playful, flirtatious questions",
+  "@comfortFlirtyDetail": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "comfortChemistryDetail": "Up to more personal questions about attraction",
+  "@comfortChemistryDetail": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "comfortFailed": "Your comfort level couldn't be changed. Try again.",
+  "@comfortFailed": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "regionTitle": "Your region",
+  "@regionTitle": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "regionBody": "Your region decides which rules, age requirements and safety resources apply to your account.",
+  "@regionBody": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "regionChangeRow": "Moved somewhere new?",
+  "@regionChangeRow": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "regionChangeDetail": "Ask Help & support to update your region",
+  "@regionChangeDetail": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "blockedTitle": "Blocked accounts",
+  "@blockedTitle": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "blockedIntro": "People you've blocked can't see you, message you, call you or play with you.",
+  "@blockedIntro": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "blockedEmpty": "You haven't blocked anyone.",
+  "@blockedEmpty": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "blockedUnknownName": "Someone",
+  "@blockedUnknownName": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "blockedUnblockAction": "Unblock",
+  "@blockedUnblockAction": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "unblockConfirmHeadline": "Unblock {name}?",
+  "@unblockConfirmHeadline": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "unblockConfirmBody": "They won't be told. Your match and any conversation you had stay ended.",
+  "@unblockConfirmBody": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "unblockConfirmAction": "Unblock",
+  "@unblockConfirmAction": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "privacyTitle": "Privacy and your data",
+  "@privacyTitle": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "privacyIntro": "You can ask for a copy of your data or ask us to delete your account. Your request goes to our team through Help & support, and we'll reply there.",
+  "@privacyIntro": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "privacyExportRow": "Request a copy of your data",
+  "@privacyExportRow": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "privacyExportDetail": "We'll confirm it's you before sending anything",
+  "@privacyExportDetail": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "privacyDeleteRow": "Request account deletion",
+  "@privacyDeleteRow": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "privacyDeleteDetail": "Once it's carried out, it can't be undone",
+  "@privacyDeleteDetail": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "privacyExportDraft": "I'd like a copy of my data.",
+  "@privacyExportDraft": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "privacyDeleteDraft": "I'd like my account deleted.",
+  "@privacyDeleteDraft": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "signOutHeadline": "Sign out?",
+  "@signOutHeadline": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "signOutBody": "You can sign back in any time.",
+  "@signOutBody": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "signOutAction": "Sign out",
+  "@signOutAction": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "unmatchRow": "Unmatch {name}",
+  "@unmatchRow": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "unmatchRowDetail": "End this connection for both of you",
+  "@unmatchRowDetail": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "unmatchConfirmHeadline": "Unmatch {name}?",
+  "@unmatchConfirmHeadline": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "unmatchConfirmBody": "Your chat, date plans and calls with {name} end for both of you. This can't be undone, and {name} won't be told why.",
+  "@unmatchConfirmBody": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "unmatchConfirmAction": "Unmatch",
+  "@unmatchConfirmAction": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "youProfileSection": "Your profile",
+  "@youProfileSection": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "youEditProfileRow": "Edit profile",
+  "@youEditProfileRow": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "youEditProfileDetail": "Name, gender and bio",
+  "@youEditProfileDetail": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "youInterestsRow": "Interests",
+  "@youInterestsRow": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "youInterestsDetail": "What you're into",
+  "@youInterestsDetail": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "youPhotosRow": "Photos",
+  "@youPhotosRow": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "youPhotosDetail": "Add or remove photos",
+  "@youPhotosDetail": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "youPreferencesRow": "Dating preferences",
+  "@youPreferencesRow": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "youPreferencesDetail": "Who you'd like to meet",
+  "@youPreferencesDetail": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "youComfortRow": "Comfort level",
+  "@youComfortRow": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "youComfortDetail": "How far games can go",
+  "@youComfortDetail": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "youSettingsSection": "Settings",
+  "@youSettingsSection": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "youLanguageRow": "Language",
+  "@youLanguageRow": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "youRegionRow": "Region",
+  "@youRegionRow": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "youRegionDetail": "Where your account is set",
+  "@youRegionDetail": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "youSafetySection": "Safety and privacy",
+  "@youSafetySection": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "youBlockedRow": "Blocked accounts",
+  "@youBlockedRow": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "youBlockedDetail": "People you've blocked",
+  "@youBlockedDetail": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "youSafetyResourcesRow": "Safety resources",
+  "@youSafetyResourcesRow": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "youSafetyResourcesDetail": "Support lines where you are",
+  "@youSafetyResourcesDetail": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "youPrivacyRow": "Privacy and your data",
+  "@youPrivacyRow": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "youPrivacyDetail": "Request a copy or deletion",
+  "@youPrivacyDetail": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "youSignOutRow": "Sign out",
+  "@youSignOutRow": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "youSignOutDetail": "End this session on this device",
+  "@youSignOutDetail": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "escalationQuestion": "Take it up to {level}?",
+  "@escalationQuestion": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)",
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "escalationExplainer": "Only if you both say yes. Otherwise you'll keep playing at {level}, and nobody is told who chose what.",
+  "@escalationExplainer": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)",
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "escalationYes": "Yes, go to {level}",
+  "@escalationYes": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)",
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "escalationStay": "Stay at {level}",
+  "@escalationStay": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)",
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "gameNowRow": "Play now",
+  "@gameNowRow": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "gameNowRowDetail": "Get paired with someone free to play right now",
+  "@gameNowRowDetail": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "gameNowTitle": "Play now",
+  "@gameNowTitle": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "gameNowIntro": "Pick a game. We'll pair you with someone who's free right now and fits your preferences. You'll both choose whether to play.",
+  "@gameNowIntro": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "gameNowChoose": "Find someone to play with",
+  "@gameNowChoose": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "gameNowSearching": "Looking for someone to play {game}",
+  "@gameNowSearching": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)",
+    "placeholders": {
+      "game": {
+        "type": "String"
+      }
+    }
+  },
+  "gameNowSearchingBody": "This can take a few minutes, and sometimes no one is free. You can stop any time.",
+  "@gameNowSearchingBody": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "gameNowStop": "Stop looking",
+  "@gameNowStop": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "gameNowFound": "Play {game} with {name}?",
+  "@gameNowFound": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)",
+    "placeholders": {
+      "game": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gameNowFoundBody": "You both decide. If either of you says not this time, nobody is told who.",
+  "@gameNowFoundBody": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "gameNowPlay": "Play",
+  "@gameNowPlay": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "gameNowNotThisTime": "Not this time",
+  "@gameNowNotThisTime": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "gameNowDecided": "Thanks, we'll take it from here",
+  "@gameNowDecided": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "gameNowDecidedBody": "If the game is on, it starts in a moment. If not, you can try again.",
+  "@gameNowDecidedBody": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "gameNowStarted": "Your game is starting",
+  "@gameNowStarted": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "gameNowClosed": "This game didn't start",
+  "@gameNowClosed": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "gameNowClosedBody": "That happens. Nobody is told why, and nothing about it counts against you.",
+  "@gameNowClosedBody": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "gameNowTryAgain": "Try again",
+  "@gameNowTryAgain": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "gameNowUnavailable": "No one's free to play right now",
+  "@gameNowUnavailable": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "gameNowUnavailableBody": "Turn-based games don't need you both online at once. Invite one of your matches and play at your own pace.",
+  "@gameNowUnavailableBody": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "gameNowInviteMatch": "Invite a match",
+  "@gameNowInviteMatch": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "gameNowInviteMatchDetail": "Play turn by turn, whenever suits you both",
+  "@gameNowInviteMatchDetail": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "gameNowCheckFailed": "We couldn't check just now. We'll keep trying.",
+  "@gameNowCheckFailed": {
+    "description": "Functional completion 2026-11-25 (M11H inventory)"
+  },
+  "reactionSurprised": "That surprised me",
+  "@reactionSurprised": {
+    "description": "M11-H 2026-11-26 (reactions PL-22, in-call games)"
+  },
+  "reactionSeeYourPoint": "I see your point",
+  "@reactionSeeYourPoint": {
+    "description": "M11-H 2026-11-26 (reactions PL-22, in-call games)"
+  },
+  "reactionKeepGoing": "Let's keep going",
+  "@reactionKeepGoing": {
+    "description": "M11-H 2026-11-26 (reactions PL-22, in-call games)"
+  },
+  "reactionWasFun": "That was fun",
+  "@reactionWasFun": {
+    "description": "M11-H 2026-11-26 (reactions PL-22, in-call games)"
+  },
+  "reactionsCaption": "React",
+  "@reactionsCaption": {
+    "description": "M11-H 2026-11-26 (reactions PL-22, in-call games)"
+  },
+  "reactionTheirs": "{name}: {reaction}",
+  "@reactionTheirs": {
+    "description": "M11-H 2026-11-26 (reactions PL-22, in-call games)",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "reaction": {
+        "type": "String"
+      }
+    }
+  },
+  "reactionFailed": "Your reaction didn't send. Try again.",
+  "@reactionFailed": {
+    "description": "M11-H 2026-11-26 (reactions PL-22, in-call games)"
+  },
+  "callGamePlay": "Play a game",
+  "@callGamePlay": {
+    "description": "M11-H 2026-11-26 (reactions PL-22, in-call games)"
+  },
+  "callGameChoose": "Choose a game to play together",
+  "@callGameChoose": {
+    "description": "M11-H 2026-11-26 (reactions PL-22, in-call games)"
+  },
+  "callGameInvited": "{name} wants to play {game}",
+  "@callGameInvited": {
+    "description": "M11-H 2026-11-26 (reactions PL-22, in-call games)",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "game": {
+        "type": "String"
+      }
+    }
+  },
+  "callGameAccept": "Play",
+  "@callGameAccept": {
+    "description": "M11-H 2026-11-26 (reactions PL-22, in-call games)"
+  },
+  "callGameDecline": "Not now",
+  "@callGameDecline": {
+    "description": "M11-H 2026-11-26 (reactions PL-22, in-call games)"
+  },
+  "callGameSent": "Invitation sent: {game}",
+  "@callGameSent": {
+    "description": "M11-H 2026-11-26 (reactions PL-22, in-call games)",
+    "placeholders": {
+      "game": {
+        "type": "String"
+      }
+    }
+  },
+  "callGameContinue": "Continue {game}",
+  "@callGameContinue": {
+    "description": "M11-H 2026-11-26 (reactions PL-22, in-call games)",
+    "placeholders": {
+      "game": {
+        "type": "String"
+      }
+    }
+  },
+  "callGameBackToCall": "Back to call",
+  "@callGameBackToCall": {
+    "description": "M11-H 2026-11-26 (reactions PL-22, in-call games)"
+  },
+  "callGameOnCall": "On a call with {name}",
+  "@callGameOnCall": {
+    "description": "M11-H 2026-11-26 (reactions PL-22, in-call games)",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "callGameFailed": "That didn't work. Try again.",
+  "@callGameFailed": {
+    "description": "M11-H 2026-11-26 (reactions PL-22, in-call games)"
+  },
+  "callGameCancel": "Cancel",
+  "@callGameCancel": {
+    "description": "M11-H 2026-11-26 (reactions PL-22, in-call games)"
+  },
+  "youAccountSubtitle": "Your verification and account status.",
+  "@youAccountSubtitle": {
+    "description": "CR-063 You tab (owner's reference design)."
+  },
+  "youStatusLabel": "Account status",
+  "@youStatusLabel": {
+    "description": "CR-063 You tab (owner's reference design)."
+  },
+  "youStatusPartial": "Partially verified",
+  "@youStatusPartial": {
+    "description": "CR-063 You tab (owner's reference design)."
+  },
+  "youStatusPartialNote": "You can use Twinnin now. More verification options will be added later.",
+  "@youStatusPartialNote": {
+    "description": "CR-063 You tab (owner's reference design)."
+  },
+  "youStatusSetup": "Not finished yet",
+  "@youStatusSetup": {
+    "description": "CR-063 You tab (owner's reference design)."
+  },
+  "youStatusSetupNote": "Finish the steps below to start using Twinnin.",
+  "@youStatusSetupNote": {
+    "description": "CR-063 You tab (owner's reference design)."
+  },
+  "youComingLater": "Coming later",
+  "@youComingLater": {
+    "description": "CR-063 You tab (owner's reference design)."
+  },
+  "youMoreInfo": "More about this",
+  "@youMoreInfo": {
+    "description": "CR-063 You tab (owner's reference design)."
+  },
+  "youAboutTitle": "About verification",
+  "@youAboutTitle": {
+    "description": "CR-063 You tab (owner's reference design)."
+  },
+  "youAboutBody": "We keep things simple for now. We may add photo or identity verification in the future.",
+  "@youAboutBody": {
+    "description": "CR-063 You tab (owner's reference design)."
+  },
+  "youProfileRowDetail": "Name, photos, interests, preferences and comfort",
+  "@youProfileRowDetail": {
+    "description": "CR-063 You tab (owner's reference design)."
+  },
+  "youSettingsRowDetail": "Notifications, language and region",
+  "@youSettingsRowDetail": {
+    "description": "CR-063 You tab (owner's reference design)."
+  },
+  "youSignInRow": "Sign-in",
+  "@youSignInRow": {
+    "description": "CR-063 You tab (owner's reference design)."
+  },
+  "youSignInRowDetail": "How you sign in, and sign out",
+  "@youSignInRowDetail": {
+    "description": "CR-063 You tab (owner's reference design)."
+  },
+  "youSignInExplain": "You sign in with a one-time code sent to your email or phone, or with Google. Twinnin has no password to change.",
+  "@youSignInExplain": {
+    "description": "CR-063 You tab (owner's reference design)."
+  },
+  "youPrivacyCardRow": "Privacy",
+  "@youPrivacyCardRow": {
+    "description": "CR-063 You tab (owner's reference design)."
+  },
+  "youPrivacyCardDetail": "Blocked accounts and your data",
+  "@youPrivacyCardDetail": {
+    "description": "CR-063 You tab (owner's reference design)."
+  },
+  "youDataRow": "Your data",
+  "@youDataRow": {
+    "description": "CR-063 You tab (owner's reference design)."
+  },
+  "youHelpCardDetail": "Get help, safety resources and contact us",
+  "@youHelpCardDetail": {
+    "description": "CR-063 You tab (owner's reference design)."
+  },
+  "welcomeAdultsBadge": "18+ Only",
+  "@welcomeAdultsBadge": {
+    "description": "CR-065 Welcome (Screen 1, black-and-gold identity)."
+  },
+  "welcomeTagline": "Play. Connect. Feel the Chemistry.",
+  "@welcomeTagline": {
+    "description": "CR-065 Welcome (Screen 1, black-and-gold identity)."
+  },
+  "welcomeDescription": "Meet someone through games, conversations and real connections.",
+  "@welcomeDescription": {
+    "description": "CR-065 Welcome (Screen 1, black-and-gold identity)."
+  },
+  "welcomeCreateAccount": "Create an account",
+  "@welcomeCreateAccount": {
+    "description": "CR-065 Welcome (Screen 1, black-and-gold identity)."
+  },
+  "welcomeLegal": "By continuing, you agree to our {terms} and acknowledge our {privacy}.",
+  "@welcomeLegal": {
+    "description": "CR-065 Welcome (Screen 1, black-and-gold identity).",
+    "placeholders": {
+      "terms": {
+        "type": "String"
+      },
+      "privacy": {
+        "type": "String"
+      }
+    }
+  },
+  "welcomeTerms": "Terms of Service",
+  "@welcomeTerms": {
+    "description": "CR-065 Welcome (Screen 1, black-and-gold identity)."
+  },
+  "welcomePrivacy": "Privacy Policy",
+  "@welcomePrivacy": {
+    "description": "CR-065 Welcome (Screen 1, black-and-gold identity)."
+  },
+  "countryEyebrow": "YOUR LOCATION",
+  "@countryEyebrow": {
+    "description": "CR-065 Screen 2, country selection (black-and-gold identity)."
+  },
+  "countryTitle": "Where do you live?",
+  "@countryTitle": {
+    "description": "CR-065 Screen 2, country selection (black-and-gold identity)."
+  },
+  "countryWhy": "Your location helps us apply the right age requirements, safety resources and local rules.",
+  "@countryWhy": {
+    "description": "CR-065 Screen 2, country selection (black-and-gold identity)."
+  },
+  "countryContinue": "Continue",
+  "@countryContinue": {
+    "description": "CR-065 Screen 2, country selection (black-and-gold identity)."
+  },
+  "countryField": "Country",
+  "@countryField": {
+    "description": "CR-065 location step: one screen, country and province/state as dependent selections."
+  },
+  "countrySelect": "Select country",
+  "@countrySelect": {
+    "description": "CR-065 location step: one screen, country and province/state as dependent selections."
+  },
+  "placeFieldCanada": "Province or territory",
+  "@placeFieldCanada": {
+    "description": "CR-065 location step: one screen, country and province/state as dependent selections."
+  },
+  "placeFieldUs": "State",
+  "@placeFieldUs": {
+    "description": "CR-065 location step: one screen, country and province/state as dependent selections."
+  },
+  "placeFieldNone": "Province / State",
+  "@placeFieldNone": {
+    "description": "CR-065 location step: one screen, country and province/state as dependent selections."
+  },
+  "placeSelectCanada": "Select province or territory",
+  "@placeSelectCanada": {
+    "description": "CR-065 location step: one screen, country and province/state as dependent selections."
+  },
+  "placeSelectUs": "Select state",
+  "@placeSelectUs": {
+    "description": "CR-065 location step: one screen, country and province/state as dependent selections."
+  },
+  "placeNeedsCountry": "Choose a country first",
+  "@placeNeedsCountry": {
+    "description": "CR-065 location step: one screen, country and province/state as dependent selections."
+  },
+  "placeSearch": "Search",
+  "@placeSearch": {
+    "description": "CR-065 location step: one screen, country and province/state as dependent selections."
+  },
+  "placeNoMatch": "No matches",
+  "@placeNoMatch": {
+    "description": "CR-065 location step: one screen, country and province/state as dependent selections."
+  },
+  "profileIdentityChoose": "Choose one",
+  "@profileIdentityChoose": {
+    "description": "CR-065 About You: the gender dropdown's prompt when nothing is chosen yet."
+  },
+  "photoCheckTitle": "This photo might not meet our photo guidelines",
+  "@photoCheckTitle": {
+    "description": "CR-068: the neutral, advisory note shown when the on-device photo check (PhotoGuard) suggests a chosen photo may not meet the photo rules. The person can still use it; a human reviews every photo."
+  },
+  "photoCheckBody": "Photos can't show nudity or sexual content. If this photo is fine, you can still use it: a person reviews every photo before anyone else sees it.",
+  "@photoCheckBody": {
+    "description": "CR-068: the neutral, advisory note shown when the on-device photo check (PhotoGuard) suggests a chosen photo may not meet the photo rules. The person can still use it; a human reviews every photo."
+  },
+  "photoCheckChooseAnother": "Choose another photo",
+  "@photoCheckChooseAnother": {
+    "description": "CR-068: the neutral, advisory note shown when the on-device photo check (PhotoGuard) suggests a chosen photo may not meet the photo rules. The person can still use it; a human reviews every photo."
+  },
+  "photoCheckUseAnyway": "Use this photo",
+  "@photoCheckUseAnyway": {
+    "description": "CR-068: the neutral, advisory note shown when the on-device photo check (PhotoGuard) suggests a chosen photo may not meet the photo rules. The person can still use it; a human reviews every photo."
+  },
+  "photoCheckPreview": "The photo you chose",
+  "@photoCheckPreview": {
+    "description": "CR-068: the neutral, advisory note shown when the on-device photo check (PhotoGuard) suggests a chosen photo may not meet the photo rules. The person can still use it; a human reviews every photo."
+  },
+  "discoverViewProfile": "View profile",
+  "@discoverViewProfile": {
+    "description": "TWINNIN UI redesign §3.1 (Discover): the full-profile control and the photo-position label read by screen readers."
+  },
+  "discoverPhotoPosition": "Photo {position} of {total}",
+  "@discoverPhotoPosition": {
+    "description": "TWINNIN UI redesign §3.1 (Discover): the full-profile control and the photo-position label read by screen readers.",
+    "placeholders": {
+      "position": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "discoverFilters": "Filters",
+  "@discoverFilters": {
+    "description": "DS-01 top bar: opens the existing preferences (who, age, distance). Owner, 2026-12-04."
+  },
+  "discoverInterestsTitle": "Interests",
+  "@discoverInterestsTitle": {
+    "description": "DS-01 profile story: the interest passage (M3 §2.9)."
+  },
+  "discoverInCommon": "{label}, in common",
+  "@discoverInCommon": {
+    "description": "Accessibility label for an interest the viewer ALSO chose. A fact about two selections, never a score (rule 31).",
+    "placeholders": {"label": {"type": "String"}}
+  },
+  "discoverAboutTitle": "About {name}",
+  "@discoverAboutTitle": {
+    "description": "DS-01 profile story: heading over the person's own bio (their words, never generated).",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "discoverPlayTitle": "Get to know {name} through a game",
+  "@discoverPlayTitle": {
+    "description": "DS-01 profile story: the game invitation passage. Never names a count of games (rule 34).",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "discoverPlayBody": "Games built for two come first. Chat opens only if you both choose to keep talking.",
+  "@discoverPlayBody": {
+    "description": "DS-01 game passage: the approved flow, stated truthfully (match -> game -> private Keep Talking -> chat). Rule 34: no catalogue size."
+  },
+  "discoverPlayInvite": "Invite {name} to play",
+  "@discoverPlayInvite": {
+    "description": "DS-01 game passage button: the SAME 'invite to play' decision as the bottom action.",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "discoverLikeName": "Like {name}",
+  "@discoverLikeName": {
+    "description": "Accessibility label of the like control beside a photo or passage: the existing profile-level Like decision.",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "discoverStoryEnd": "That's {name}'s profile.",
+  "@discoverStoryEnd": {
+    "description": "DS-01: the end of one profile story, above Pass / Like.",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "connectionsSectionConnected": "CONNECTED",
+  "@connectionsSectionConnected": {"description": "TWINNIN UI redesign §3.3: the Connections list's section labels."},
+  "connectionsSectionMatches": "MATCHES",
+  "@connectionsSectionMatches": {"description": "TWINNIN UI redesign §3.3: the Connections list's section labels."},
+  "safetyCentreTitle": "Safety centre",
+  "@safetyCentreTitle": {"description": "TWINNIN UI redesign §3.5: the Safety Centre (provisional English; fr-CA pending the owner's final pass)."},
+  "safetyCentreDetail": "Support lines, blocking, reporting and help",
+  "@safetyCentreDetail": {"description": "TWINNIN UI redesign §3.5: the Safety Centre (provisional English; fr-CA pending the owner's final pass)."},
+  "safetyCentreIntro": "Everything here is free, and stays open to you whatever else is happening with your account.",
+  "@safetyCentreIntro": {"description": "TWINNIN UI redesign §3.5: the Safety Centre (provisional English; fr-CA pending the owner's final pass)."},
+  "safetyCentreGetHelp": "Get help now",
+  "@safetyCentreGetHelp": {"description": "TWINNIN UI redesign §3.5: the Safety Centre (provisional English; fr-CA pending the owner's final pass)."},
+  "safetyCentrePeople": "People",
+  "@safetyCentrePeople": {"description": "TWINNIN UI redesign §3.5: the Safety Centre (provisional English; fr-CA pending the owner's final pass)."},
+  "safetyCentreAccount": "Your account",
+  "@safetyCentreAccount": {"description": "TWINNIN UI redesign §3.5: the Safety Centre (provisional English; fr-CA pending the owner's final pass)."},
+  "safetyCentreReportTitle": "Report or block someone",
+  "@safetyCentreReportTitle": {"description": "TWINNIN UI redesign §3.5: the Safety Centre (provisional English; fr-CA pending the owner's final pass)."},
+  "safetyCentreReportHow": "Open them in Connections and choose Safety, or use Safety inside a game.",
+  "@safetyCentreReportHow": {"description": "TWINNIN UI redesign §3.5: the Safety Centre (provisional English; fr-CA pending the owner's final pass)."},
+  "accountApple": "Continue with Apple",
+  "@accountApple": {"description": "Sign-in (owner, 2026-12-02): Sign in with Apple, offered on iOS only, and the note shown when both providers appear."},
+  "accountProviderNote": "Signing in with Google or Apple confirms your email address. It does not confirm your age.",
+  "@accountProviderNote": {"description": "Sign-in (owner, 2026-12-02): Sign in with Apple, offered on iOS only, and the note shown when both providers appear."},
+  "welcomeHeadlineLess": "Less Swiping.",
+  "@welcomeHeadlineLess": {"description": "Welcome headline (owner, 2026-12-02), two lines styled separately: line 1 ivory, line 2 italic gold."},
+  "welcomeHeadlineMore": "More Sparking.",
+  "@welcomeHeadlineMore": {"description": "Welcome headline (owner, 2026-12-02), two lines styled separately: line 1 ivory, line 2 italic gold."},
+  "profileOnboardTitle": "Let’s make your first impression",
+  "@profileOnboardTitle": {"description": "About You redesign (owner, 2026-12-03): onboarding title, live preview, field prompts, line starters, progress. fr-CA draft, PENDING the owner's end-of-project review."},
+  "profileOnboardWhy": "Share a few details so people get to know you before you match and play together.",
+  "@profileOnboardWhy": {"description": "About You redesign (owner, 2026-12-03): onboarding title, live preview, field prompts, line starters, progress. fr-CA draft, PENDING the owner's end-of-project review."},
+  "profileNamePrompt": "What should we call you?",
+  "@profileNamePrompt": {"description": "About You redesign (owner, 2026-12-03): onboarding title, live preview, field prompts, line starters, progress. fr-CA draft, PENDING the owner's end-of-project review."},
+  "profileNameEnter": "Enter your name",
+  "@profileNameEnter": {"description": "About You redesign (owner, 2026-12-03): onboarding title, live preview, field prompts, line starters, progress. fr-CA draft, PENDING the owner's end-of-project review."},
+  "profileVibeLabel": "Your vibe in one line",
+  "@profileVibeLabel": {"description": "About You redesign (owner, 2026-12-03): onboarding title, live preview, field prompts, line starters, progress. fr-CA draft, PENDING the owner's end-of-project review."},
+  "profileVibePrompt": "A short line that shows your personality. Optional.",
+  "@profileVibePrompt": {"description": "About You redesign (owner, 2026-12-03): onboarding title, live preview, field prompts, line starters, progress. fr-CA draft, PENDING the owner's end-of-project review."},
+  "profileVibeHint": "Tell us a bit about yourself…",
+  "@profileVibeHint": {"description": "About You redesign (owner, 2026-12-03): onboarding title, live preview, field prompts, line starters, progress. fr-CA draft, PENDING the owner's end-of-project review."},
+  "profileStarterWeekend": "My perfect weekend looks like…",
+  "@profileStarterWeekend": {"description": "About You redesign (owner, 2026-12-03): onboarding title, live preview, field prompts, line starters, progress. fr-CA draft, PENDING the owner's end-of-project review."},
+  "profileStarterInto": "I’m into…",
+  "@profileStarterInto": {"description": "About You redesign (owner, 2026-12-03): onboarding title, live preview, field prompts, line starters, progress. fr-CA draft, PENDING the owner's end-of-project review."},
+  "profileStarterFindMe": "You’ll find me…",
+  "@profileStarterFindMe": {"description": "About You redesign (owner, 2026-12-03): onboarding title, live preview, field prompts, line starters, progress. fr-CA draft, PENDING the owner's end-of-project review."},
+  "profileIdentityPrompt": "Used for matching and is not shown as a label.",
+  "@profileIdentityPrompt": {"description": "About You redesign (owner, 2026-12-03): onboarding title, live preview, field prompts, line starters, progress. fr-CA draft, PENDING the owner's end-of-project review."},
+  "profileVisibilityShown": "Your name, your line and your photos are shown to people you match with.",
+  "@profileVisibilityShown": {"description": "About You redesign (owner, 2026-12-03): onboarding title, live preview, field prompts, line starters, progress. fr-CA draft, PENDING the owner's end-of-project review."},
+  "profilePreviewLabel": "How you’ll appear",
+  "@profilePreviewLabel": {"description": "About You redesign (owner, 2026-12-03): onboarding title, live preview, field prompts, line starters, progress. fr-CA draft, PENDING the owner's end-of-project review."},
+  "profileContinue": "Continue",
+  "@profileContinue": {"description": "About You redesign (owner, 2026-12-03): onboarding title, live preview, field prompts, line starters, progress. fr-CA draft, PENDING the owner's end-of-project review."},
+  "profileStepOf": "Step {step} of {total}",
+  "@profileStepOf": {"description": "About You redesign (owner, 2026-12-03): onboarding title, live preview, field prompts, line starters, progress. fr-CA draft, PENDING the owner's end-of-project review.", "placeholders": {"step": {"type": "int"}, "total": {"type": "int"}}},
+  "interestsIntro": "Pick a few ({min} – {max}) to show what you’re into.",
+  "@interestsIntro": {"description": "Interests redesign (owner, 2026-12-03). fr-CA draft, PENDING the owner's end-of-project review.", "placeholders": {"min": {"type": "int"}, "max": {"type": "int"}}},
+  "interestsSelected": "{count, plural, =0{No interests selected} =1{1 interest selected} other{{count} interests selected}}",
+  "@interestsSelected": {"description": "Interests redesign (owner, 2026-12-03). fr-CA draft, PENDING the owner's end-of-project review.", "placeholders": {"count": {"type": "int"}}}
+}

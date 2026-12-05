@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Plain black before Flutter's first frame (owner, 2026-12-04): the app's LaunchScreen then shows the logo and the
+     name, as on the create-account screen. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/twinnin_black" />
+</layer-list>

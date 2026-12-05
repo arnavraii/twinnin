@@ -1,0 +1,178 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!--
+      COARSE LOCATION ONLY (CR-040, FDD E2, rule 43).
+
+      Discovery filters on distance, so the product needs to know roughly where
+      somebody is. It needs no more than that: the coordinate is quantised to a
+      ~3 km cell on the server and discarded in the same statement, no exact
+      coordinate is stored and there is no location history.
+
+      ACCESS_FINE_LOCATION is deliberately ABSENT. Adding it would be a change to
+      this file, which is reviewable, rather than a one-line change in Kotlin
+      that nobody notices.
+    -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+
+    <!--
+      CALLING (M8-D). A microphone and a camera, and nothing beyond them.
+
+      Both are requested at runtime by the SDK at the moment a call starts, not
+      at launch: a dating app that asked for a camera before anybody had somebody
+      to call would deserve the refusal it got.
+
+      WHAT IS DELIBERATELY ABSENT, and each absence is a control rather than an
+      omission:
+
+        * No FOREGROUND_SERVICE and no FOREGROUND_SERVICE_MICROPHONE. A call
+          lives only while the app is in the foreground at MVP. A foreground
+          service is what lets a call continue with the app backgrounded — real
+          telephony behaviour, and a real product decision with its own
+          notification, its own lifecycle and its own privacy question about a
+          microphone published from behind another app. It is not in scope here,
+          so the permission that would enable it is not here either.
+        * No WRITE_EXTERNAL_STORAGE, no MANAGE_EXTERNAL_STORAGE, no
+          READ_MEDIA_* — recording is OFF and there is nowhere for a recording
+          to go (0053). A storage permission on a calling build is the first
+          thing a reviewer should ask about, and the answer is that there is
+          none.
+        * No BLUETOOTH_CONNECT. Routing audio to a headset is a real feature and
+          a real permission prompt; the audio route offered at MVP is speaker or
+          earpiece, and the control is absent entirely where the platform does
+          not expose even that (AP-13).
+        * No POST_NOTIFICATIONS. There is no push provider to register with
+          (C17 X5 is open), so asking would be asking for something nothing
+          uses. It belongs with the FCM wiring.
+
+      MODIFY_AUDIO_SETTINGS is what makes speaker-versus-earpiece switching work;
+      it prompts for nothing.
+    -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+
+    <!-- M8-C. Android 13+ requires a runtime grant before a single notification
+         can be posted. ASKED FOR AT THE RIGHT MOMENT, never at launch: the
+         permission is requested when the person turns push on, so the system
+         dialog arrives attached to a decision they just made rather than to a
+         splash screen. A refusal is not an error state — the product works
+         without push and says so.
+
+         DELIBERATELY ABSENT: no SCHEDULE_EXACT_ALARM (we do not wake a device
+         at a precise time), no FOREGROUND_SERVICE (a notification is not a
+         background service), and no RECEIVE_BOOT_COMPLETED (nothing is
+         rescheduled locally — the server owns what is due, and a device that
+         reboots simply receives what arrives next). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!--
+      A camera is NOT required to install. Someone who only ever makes voice
+      calls, or whose device has no camera, must still be able to install the
+      app — and the default for a declared CAMERA permission is to make it a
+      hardware requirement, which would quietly exclude them from the store
+      listing.
+    -->
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+
+    <application
+        android:label="twinnin"
+        android:name="${applicationName}"
+        android:icon="@mipmap/ic_launcher">
+
+        <!-- M8-C. THE INSTALLATION-ID API IS DELIBERATELY NOT OPTED INTO, and
+             the absence is load-bearing rather than an omission.
+             firebase_messaging 17 offers two MUTUALLY EXCLUSIVE modes, chosen
+             by whether `firebase_messaging_installation_id_enabled` is present:
+
+               * present -> `register()` works and returns a Firebase
+                 Installation ID as a "direct-send target"; `getToken()` throws
+                 "API disabled";
+               * absent  -> `getToken()` returns an FCM registration token;
+                 `register()` throws the mirror-image error.
+
+             WE TOOK THE FID PATH FIRST AND IT DOES NOT DELIVER. The device
+             registered, our server stored the FID, FCM ACCEPTED sends to it
+             twice with real message ids — and nothing ever arrived on the
+             handset. The registration-token path arrives. So this meta-data is
+             absent on purpose, and `lib/domain/fcm_push.dart` carries the same
+             evidence beside the deprecated call it forces.
+
+             FOR C17 X5, STATED ACCURATELY: not opting in does NOT mean Google
+             holds no device identifier. An FCM registration token is itself a
+             device-scoped identifier held by Google, and the Installations
+             service still underpins it. What the absent flag withholds is the
+             FID direct-send API, not the existence of identifiers. The token is
+             mapped to a Twinnin account only in OUR database, under RLS; Google
+             never receives that mapping. -->
+
+        <!-- ANALYTICS COLLECTION IS EXPLICITLY OFF, not merely unconfigured.
+             Firebase Analytics is not a dependency, but the Messaging SDK will
+             report delivery metrics to Analytics where it can. Declared here so
+             the absence is a decision with a record, and so adding an Analytics
+             dependency later cannot quietly switch it on. -->
+        <meta-data
+            android:name="firebase_analytics_collection_enabled"
+            android:value="false" />
+        <meta-data
+            android:name="google_analytics_adid_collection_enabled"
+            android:value="false" />
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:taskAffinity=""
+            android:theme="@style/LaunchTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:hardwareAccelerated="true"
+            android:windowSoftInputMode="adjustResize">
+            <!-- Specifies an Android theme to apply to this Activity as soon as
+                 the Android process has started. This theme is visible to the user
+                 while the Flutter UI initializes. After that, this theme continues
+                 to determine the Window background behind the Flutter UI. -->
+            <meta-data
+              android:name="io.flutter.embedding.android.NormalTheme"
+              android:resource="@style/NormalTheme"
+              />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+            <!-- The OAuth return leg. The browser hands the session back to
+                 this activity over a private scheme; `singleTop` above is what
+                 routes it to the running instance via onNewIntent rather than
+                 starting a second one on top of the game in progress. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="ca.twinnin.twinnin" android:host="auth-callback"/>
+            </intent-filter>
+        </activity>
+        <!-- Don't delete the meta-data below.
+             This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
+        <meta-data
+            android:name="flutterEmbedding"
+            android:value="2" />
+    </application>
+    <!-- Required to query activities that can process text, see:
+         https://developer.android.com/training/package-visibility and
+         https://developer.android.com/reference/android/content/Intent#ACTION_PROCESS_TEXT.
+
+         In particular, this is used by the Flutter engine in io.flutter.plugin.text.ProcessTextPlugin. -->
+    <queries>
+        <!-- M9-D: safety resources open the DIALLER and messages app (never place a call). -->
+        <intent>
+            <action android:name="android.intent.action.DIAL"/>
+            <data android:scheme="tel"/>
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.SENDTO"/>
+            <data android:scheme="sms"/>
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.PROCESS_TEXT"/>
+            <data android:mimeType="text/plain"/>
+        </intent>
+    </queries>
+</manifest>

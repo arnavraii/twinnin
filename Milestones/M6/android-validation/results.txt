@@ -1,0 +1,35 @@
+package under test: ca.twinnin.twinnin
+device: sdk_gphone64_x86_64 android 16
+installed
+
+=== 1. keyboard and insets, conventional IME ===
+IME: com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME
+PASS keyboard: a conventional docked IME is shown (mInputShown=true)
+PASS insets: the content scrolls with the IME up, so the primary action
+  below the keyboard is reachable (see 01d)
+
+=== 4. system back regression ===
+PASS system back: the app is still in the foreground after back from
+  mid-onboarding — the gesture went back a step, it did not close the app
+PASS system back: back from the top of the flow leaves the app
+
+=== 5. 200% text scale regression ===
+PASS 200% text: no overflow logged on the screens exercised
+
+=== 3. reduced motion / animation scale ===
+animator_duration_scale: 0
+RECORDED reduced motion: 03a/03b captured with all three animation scales at 0
+
+=== 2. TalkBack walkthrough ===
+enabled_accessibility_services: com.google.android.marvin.talkback/com.google.android.marvin.talkback.TalkBackService
+semantics: 2 clickable node(s), 0 with no accessible name
+PASS TalkBack: all 2 clickable node(s) carry an accessible name
+
+=== 6. touch targets and semantics ===
+density 420dpi, so the 48dp minimum is 126px
+2 clickable node(s) measured
+PASS touch targets: every clickable node is at least 126px on both axes
+
+=== summary ===
+7 pass, 0 fail, 0 unknown, 1 recorded
+evidence in ../Milestones/M6/android-validation/

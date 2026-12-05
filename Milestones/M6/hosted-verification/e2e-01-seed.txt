@@ -1,0 +1,13 @@
+auth users created
+ set_user_location 
+-------------------
+ 
+(1 row)
+
+ set_user_location 
+-------------------
+ 
+(1 row)
+
+policy, accounts, profiles, preferences and cells seeded
+one-time codes issued; ids and codes written to /c/Users/arnav/AppData/Local/Temp/claude/d--Narrate-D---C/a102db30-835e-4332-9aa5-b39783b2c398/scratchpad/e2e-runtime/seed.sh.out
