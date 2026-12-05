@@ -439,7 +439,12 @@ class _RootShellState extends State<RootShell> {
           counterpartyName: matched.displayName,
           theirPhoto: theirs == null || theirs.isEmpty ? null : theirs.first.url,
           myPhoto: mine == null || mine.isEmpty ? null : mine.first.url,
-          onPlayNow: _closeMatch,
+          // "Choose your first game" goes to PLAY, where the new match's games are (owner, 2026-12-05: it used to
+          // close the moment exactly like "Not now", leaving the person on Discover with the next profile).
+          onPlayNow: () {
+            _tab = RootTab.play;
+            _closeMatch();
+          },
           onKeepLooking: _closeMatch,
         );
       }
