@@ -286,6 +286,9 @@ begin
   end loop;
   perform app.set_profile_prompts(v_bob, '[{"question":"ideal_sunday","answer":"A walk."},
     {"question":"ask_me_about","answer":"Bread."},{"question":"small_joy","answer":"Snow."}]'::jsonb);
+  -- Rule 58, CR-079 (owner, 2026-12-09): "Looking for" is now also part of complete (suite 670 tests it); it is set so
+  -- this positive control keeps testing what it tested — six approved photos and three answers.
+  perform app.set_profile_details(v_bob, '{"intent":"long_term"}'::jsonb);
   select * into r from app.profile_completeness(v_bob);
   perform pg_temp.ok(
     'E4b six APPROVED photos and three answers complete it — the positive control for E3 and E4',
@@ -353,6 +356,8 @@ begin
   end loop;
   perform app.set_profile_prompts(v_alice, '[{"question":"ideal_sunday","answer":"A walk."},
     {"question":"ask_me_about","answer":"Bread."},{"question":"small_joy","answer":"Snow."}]'::jsonb);
+  -- Rule 58, CR-079: "Looking for" is now also part of complete (suite 670); set so E7 tests what it always tested.
+  perform app.set_profile_details(v_alice, '{"intent":"long_term"}'::jsonb);
 
   -- THE PAIRED POSITIVE CONTROL. E5 and E6 would both pass against a feed that
   -- returned nothing to anybody.

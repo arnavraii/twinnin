@@ -15,6 +15,8 @@ library;
 import 'dart:ui' show Locale, PlatformDispatcher;
 
 import 'api_transport.dart';
+import 'discovery.dart' show DiscoveryPreferences;
+import 'profile_details.dart';
 import 'result.dart';
 
 /// The three shipping locales (rule 9), as the server names them.
@@ -55,11 +57,19 @@ enum ComfortLevel {
 }
 
 class OwnProfile {
-  const OwnProfile({required this.displayName, this.bio, this.genderIdentity});
+  const OwnProfile({
+    required this.displayName,
+    this.bio,
+    this.genderIdentity,
+    this.genderSelfDescribe,
+  });
 
   final String displayName;
   final String? bio;
   final String? genderIdentity;
+
+  /// The person's own words where their identity is `self_describe` (CR-079 prefills the gender picker with it).
+  final String? genderSelfDescribe;
 }
 
 class AccountSettings {
@@ -90,6 +100,7 @@ class AccountSettings {
               displayName: p['display_name'] as String,
               bio: p['bio'] as String?,
               genderIdentity: p['gender_identity'] as String?,
+              genderSelfDescribe: p['gender_self_describe'] as String?,
             ),
     );
   }
@@ -130,6 +141,15 @@ abstract class AccountClient {
   Future<Result<List<BlockedAccount>>> blocks();
   Future<Result<void>> unblock(String userId);
   Future<Result<void>> unmatch(String userId);
+
+  /// CR-079: the person's OWN About You details, their "Interested in" and their age.
+  Future<Result<OwnDetails>> profileDetails();
+
+  /// CR-079: REPLACES the person's details. The server validates the whole set and decides what anyone sees.
+  Future<Result<void>> saveProfileDetails(ProfileDetails details);
+
+  /// CR-079: "Interested in" — the existing matching preference. Empty means everyone.
+  Future<Result<void>> saveInterestedIn(List<String> categories);
 
   /// Ends this device's session. The server revocation is best effort; the local session is
   /// cleared whatever it answers, so a failed network call can never leave the device signed in.
@@ -194,6 +214,47 @@ class HttpAccountClient implements AccountClient {
     Ok<Map<String, dynamic>>() => const Result.ok(null),
     Failure<Map<String, dynamic>>(:final failure) => Result.failure(failure),
   };
+
+  @override
+  Future<Result<OwnDetails>> profileDetails() async =>
+      (await _api.callFunction('profile-details', body: const {})).map(
+        (j) => OwnDetails(
+          details: ProfileDetails.fromJson(j['details']),
+          interestedIn: List<String>.from(
+            j['seeking_genders'] as List? ?? const [],
+          ),
+          age: j['age'] as int?,
+          preferences: switch (j['preferences']) {
+            {
+              'age_min': final int ageMin,
+              'age_max': final int ageMax,
+              'max_distance_km': final int maxDistanceKm,
+              'hide_distance': final bool hideDistance,
+            } =>
+              DiscoveryPreferences(
+                ageMin: ageMin,
+                ageMax: ageMax,
+                maxDistanceKm: maxDistanceKm,
+                hideDistance: hideDistance,
+              ),
+            _ => null,
+          },
+        ),
+      );
+
+  @override
+  Future<Result<void>> saveProfileDetails(ProfileDetails details) async =>
+      (await _api.callFunction(
+        'profile-details-set',
+        body: {'details': details.toJson()},
+      )).map((_) {});
+
+  @override
+  Future<Result<void>> saveInterestedIn(List<String> categories) async =>
+      (await _api.callFunction(
+        'preferences-update',
+        body: {'seeking_genders': categories},
+      )).map((_) {});
 
   @override
   Future<void> signOut() async {

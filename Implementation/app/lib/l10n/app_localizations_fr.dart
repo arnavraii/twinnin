@@ -3745,6 +3745,1005 @@ class L10nFr extends L10n {
 
   @override
   String get youPreviewStory => 'Aperçu de l’histoire';
+
+  @override
+  String get discoverPassProfile => 'Passer ce profil';
+
+  @override
+  String get storyInTheirWords => 'Dans ses mots';
+
+  @override
+  String get storyFlowBothSpark =>
+      'Vous vous envoyez tous les deux une étincelle';
+
+  @override
+  String get storyFlowPlay => 'Vous jouez ensemble';
+
+  @override
+  String get storyFlowKeepTalking =>
+      'Vous choisissez tous les deux de continuer';
+
+  @override
+  String get storyFlowChat => 'La conversation s’ouvre';
+
+  @override
+  String storySharedInterest(String interest) {
+    return 'Vous aimez tous les deux : $interest';
+  }
+
+  @override
+  String get detailsRelationship => 'Relation';
+
+  @override
+  String get detailsLifestyle => 'Mode de vie';
+
+  @override
+  String get detailsBackground => 'Parcours';
+
+  @override
+  String get detailGender => 'Identité de genre';
+
+  @override
+  String get detailPronouns => 'Pronoms';
+
+  @override
+  String get detailOrientation => 'Orientation';
+
+  @override
+  String get detailInterestedIn => 'Intéressé·e par';
+
+  @override
+  String get detailIntent => 'Je cherche';
+
+  @override
+  String get detailRelationshipStyle => 'Type de relation';
+
+  @override
+  String get detailChildren => 'Enfants';
+
+  @override
+  String get detailFamilyPlans => 'Désir d’enfants';
+
+  @override
+  String get detailSmoking => 'Tabac';
+
+  @override
+  String get detailDrinking => 'Alcool';
+
+  @override
+  String get detailCannabis => 'Cannabis';
+
+  @override
+  String get detailHeight => 'Taille';
+
+  @override
+  String get detailOccupation => 'Emploi / profession';
+
+  @override
+  String get detailEducation => 'Études';
+
+  @override
+  String get detailReligion => 'Religion / croyances';
+
+  @override
+  String get detailEthnicity => 'Origine ethnique / héritage';
+
+  @override
+  String get detailHometown => 'Ville d’origine';
+
+  @override
+  String get detailLanguages => 'Langues';
+
+  @override
+  String get detailAge => 'Âge';
+
+  @override
+  String get detailAgeHelper => 'Selon votre date de naissance';
+
+  @override
+  String get detailSelfDescribeHint => 'Décrivez avec vos propres mots';
+
+  @override
+  String get detailGenderTooSoon =>
+      'Vous pouvez changer votre identité de genre une fois tous les 90 jours.';
+
+  @override
+  String get detailSaveFailed =>
+      'L’enregistrement a échoué. Veuillez réessayer.';
+
+  @override
+  String get detailOccupationHint => 'Par exemple, enseignant·e';
+
+  @override
+  String get detailHometownHint =>
+      'Une ville ou une région — jamais une adresse';
+
+  @override
+  String get detailSensitiveNote =>
+      'Privé, sauf si vous choisissez de l’afficher.';
+
+  @override
+  String get glanceTitle => 'En bref';
+
+  @override
+  String get glanceTrans => 'Trans';
+
+  @override
+  String get requirementsIntent =>
+      'Indiquez ce que vous cherchez pour apparaître dans Découvrir.';
+
+  @override
+  String detailHeightCm(int cm) {
+    return '$cm cm';
+  }
+
+  @override
+  String detailHeightFtIn(int feet, int inches) {
+    return '$feet pi $inches po';
+  }
+
+  @override
+  String glanceFieldValue(String field, String value) {
+    return '$field : $value';
+  }
+
+  @override
+  String optPronouns(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'he_him': 'Il/lui',
+      'she_her': 'Elle',
+      'they_them': 'Iel',
+      'he_they': 'Il/iel',
+      'she_they': 'Elle/iel',
+      'self_describe': 'Me décrire',
+      'prefer_not_to_show': 'Je préfère ne pas l’afficher',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String optOrientation(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'straight': 'Hétérosexuel·le',
+      'gay': 'Gai',
+      'lesbian': 'Lesbienne',
+      'bisexual': 'Bisexuel·le',
+      'pansexual': 'Pansexuel·le',
+      'asexual': 'Asexuel·le',
+      'queer': 'Queer',
+      'self_describe': 'Me décrire',
+      'prefer_not_to_say': 'Je préfère ne pas le dire',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String optIntent(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'long_term': 'Relation à long terme',
+      'short_term': 'Fréquentations à court terme',
+      'open_to_either': 'Ouvert·e aux deux',
+      'friends_first': 'Amitié / connexion',
+      'not_sure': 'Je me pose encore la question',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String optRelationshipStyle(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'monogamous': 'Monogame',
+      'non_monogamous': 'Non monogame',
+      'open_relationship': 'Relation ouverte',
+      'polyamorous': 'Polyamoureux·se',
+      'exploring': 'En exploration',
+      'prefer_not_to_say': 'Je préfère ne pas le dire',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String optChildren(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'have': 'J’ai des enfants',
+      'dont_have': 'Je n’ai pas d’enfants',
+      'prefer_not_to_say': 'Je préfère ne pas le dire',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String optFamilyPlans(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'want': 'Je veux des enfants',
+      'dont_want': 'Je ne veux pas d’enfants',
+      'open': 'Ouvert·e à l’idée',
+      'unsure': 'Incertain·e',
+      'prefer_not_to_say': 'Je préfère ne pas le dire',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String optSmoking(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'never': 'Jamais',
+      'occasionally': 'De temps en temps',
+      'socially': 'En société',
+      'regularly': 'Régulièrement',
+      'trying_to_quit': 'J’essaie d’arrêter',
+      'prefer_not_to_say': 'Je préfère ne pas le dire',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String optDrinking(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'never': 'Jamais',
+      'occasionally': 'De temps en temps',
+      'socially': 'En société',
+      'regularly': 'Régulièrement',
+      'sober': 'Sobre',
+      'prefer_not_to_say': 'Je préfère ne pas le dire',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String optCannabis(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'never': 'Jamais',
+      'occasionally': 'De temps en temps',
+      'socially': 'En société',
+      'regularly': 'Régulièrement',
+      'prefer_not_to_say': 'Je préfère ne pas le dire',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String optEducation(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'high_school': 'Secondaire',
+      'college': 'Cégep / collège',
+      'university': 'Université',
+      'graduate': 'Études supérieures',
+      'trade': 'Formation professionnelle',
+      'other_education': 'Autre',
+      'prefer_not_to_say': 'Je préfère ne pas le dire',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String optReligion(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'agnostic': 'Agnostique',
+      'atheist': 'Athée',
+      'buddhist': 'Bouddhiste',
+      'christian': 'Chrétien·ne',
+      'hindu': 'Hindou·e',
+      'jewish': 'Juif·ve',
+      'muslim': 'Musulman·e',
+      'sikh': 'Sikh',
+      'spiritual': 'Spirituel·le',
+      'self_describe': 'Me décrire',
+      'prefer_not_to_say': 'Je préfère ne pas le dire',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String optEthnicity(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'black': 'Noir·e',
+      'east_asian': 'Asiatique de l’Est',
+      'south_asian': 'Sud-asiatique',
+      'southeast_asian': 'Asiatique du Sud-Est',
+      'hispanic_latino': 'Hispanique / latino',
+      'middle_eastern_north_african': 'Moyen-oriental·e / nord-africain·e',
+      'indigenous': 'Autochtone',
+      'pacific_islander': 'Insulaire du Pacifique',
+      'white': 'Blanc·he',
+      'self_describe': 'Me décrire',
+      'prefer_not_to_say': 'Je préfère ne pas le dire',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String optLanguage(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'en': 'Anglais',
+      'fr': 'Français',
+      'es': 'Espagnol',
+      'hi': 'Hindi',
+      'pa': 'Pendjabi',
+      'zh': 'Mandarin',
+      'yue': 'Cantonais',
+      'ar': 'Arabe',
+      'tl': 'Tagalog',
+      'pt': 'Portugais',
+      'it': 'Italien',
+      'de': 'Allemand',
+      'ur': 'Ourdou',
+      'vi': 'Vietnamien',
+      'ko': 'Coréen',
+      'ja': 'Japonais',
+      'ru': 'Russe',
+      'fa': 'Persan',
+      'ta': 'Tamoul',
+      'gu': 'Goudjarati',
+      'bn': 'Bengali',
+      'pl': 'Polonais',
+      'uk': 'Ukrainien',
+      'el': 'Grec',
+      'tr': 'Turc',
+      'he': 'Hébreu',
+      'asl': 'ASL',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String optInterestedIn(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'women': 'Des femmes',
+      'men': 'Des hommes',
+      'unspecified': 'Des personnes non binaires',
+      'everyone': 'Tout le monde',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get identityGenderqueer => 'Genderqueer';
+
+  @override
+  String get identityBigender => 'Bigenre';
+
+  @override
+  String get detailGenderMatchingNote =>
+      'Toujours utilisé pour déterminer qui vous voyez, affiché ou non.';
+
+  @override
+  String get profileDetailsTitle => 'Détails du profil';
+
+  @override
+  String get profileDetailsOpen => 'Ouvrir les détails du profil';
+
+  @override
+  String get detailsEssentials => 'L’essentiel';
+
+  @override
+  String get privacyPrivate => 'Privé';
+
+  @override
+  String get detailVisibility => 'Visibilité';
+
+  @override
+  String get detailShowOnStory => 'Afficher dans mon histoire';
+
+  @override
+  String get detailKeepPrivate => 'Garder privé';
+
+  @override
+  String get completeProfileTitle => 'Complétez vos essentiels';
+
+  @override
+  String get completeProfileIntent => 'Indiquez ce que vous cherchez';
+
+  @override
+  String get detailSelfNeeded =>
+      'Ajoutez quelques mots pour utiliser « Me décrire ». Rien n’a été modifié.';
+
+  @override
+  String get detailAgePublicNote =>
+      'Affiché avec votre nom dans votre histoire.';
+
+  @override
+  String get detailPrivateAlways =>
+      'Privé — jamais affiché dans votre histoire.';
+
+  @override
+  String profileEssentialsCount(int done, int total) {
+    return 'Essentiels du profil $done/$total';
+  }
+
+  @override
+  String get profileEssentialsComplete => 'Essentiels du profil complétés';
+
+  @override
+  String profileEssentialsMissing(String fields) {
+    return 'À ajouter : $fields';
+  }
+
+  @override
+  String get detailsAddMoreTitle => 'Ajoutez-en plus sur vous';
+
+  @override
+  String get detailsAddMoreBody =>
+      'Ces détails facultatifs aident les gens à mieux vous connaître.';
+
+  @override
+  String get detailsIdentity => 'Identité (facultatif)';
+
+  @override
+  String get statusVisible => 'Visible';
+
+  @override
+  String get statusMatchingOnly => 'Jumelage seulement';
+
+  @override
+  String get statusRecommended => 'Recommandé';
+
+  @override
+  String get detailLocation => 'Emplacement approximatif';
+
+  @override
+  String get detailIntentPublicNote =>
+      'Affiché dans votre histoire dès qu’il est indiqué, pour que les gens sachent ce que vous recherchez.';
+
+  @override
+  String get detailMoreAboutGender => 'Plus sur mon genre';
+
+  @override
+  String get detailShowTrans => 'Indiquer que je suis trans';
+
+  @override
+  String get detailShowTransHint =>
+      'Facultatif et désactivé à moins que vous l’activiez. Jamais utilisé pour le jumelage, et jamais déduit d’autre chose.';
+
+  @override
+  String get detailSensitiveFirst =>
+      'Facultatif, et privé à moins que vous choisissiez de l’afficher. Vous pouvez changer cela en tout temps.';
+
+  @override
+  String glanceSmoking(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'never': 'Non-fumeur',
+      'occasionally': 'Fume à l’occasion',
+      'socially': 'Fume en société',
+      'regularly': 'Fumeur',
+      'trying_to_quit': 'Essaie d’arrêter de fumer',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String glanceDrinking(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'never': 'Ne boit pas',
+      'occasionally': 'Boit à l’occasion',
+      'socially': 'Boit en société',
+      'regularly': 'Boit régulièrement',
+      'sober': 'Sobre',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String glanceCannabis(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'never': 'Pas de cannabis',
+      'occasionally': 'Cannabis à l’occasion',
+      'socially': 'Cannabis en société',
+      'regularly': 'Cannabis régulièrement',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String glanceChildren(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'have': 'A des enfants',
+      'dont_have': 'Pas d’enfants',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String glanceFamilyPlans(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'want': 'Veut des enfants',
+      'dont_want': 'Ne veut pas d’enfants',
+      'open': 'Ouvert à avoir des enfants',
+      'unsure': 'Incertain pour les enfants',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get essentialsGateTitle =>
+      'Complétez d’abord les essentiels de votre profil';
+
+  @override
+  String get essentialsGateBody =>
+      'Vous pourrez envoyer une étincelle ou utiliser Jouer maintenant une fois les essentiels de votre profil complétés.';
+
+  @override
+  String get essentialsGateAction => 'Compléter mon profil';
+
+  @override
+  String get essentialsGateLater => 'Pas maintenant';
+
+  @override
+  String profileSparkHeading(String spark) {
+    return 'Créez votre profil $spark';
+  }
+
+  @override
+  String get profileSparkWord => 'Étincelle';
+
+  @override
+  String get profileSparkIntro =>
+      'Quelques détails rapides pour aider les bonnes personnes à vous trouver.';
+
+  @override
+  String get profileGenderLabel => 'Votre genre';
+
+  @override
+  String get profileGenderSelect => 'Choisissez votre genre';
+
+  @override
+  String get profileSparkLineTitle => 'Votre phrase Étincelle';
+
+  @override
+  String get profileSparkLineSub => 'Une phrase qui montre votre style.';
+
+  @override
+  String get profileSparkAnswerHint => 'Complétez la phrase…';
+
+  @override
+  String get profileSparkOwnWords => 'Dans vos propres mots';
+
+  @override
+  String get profileSparkChipWeekend => 'Week-end parfait';
+
+  @override
+  String get profileSparkChipOwn => 'Vos mots';
+
+  @override
+  String get profileSparkPrevious => 'Amorce précédente';
+
+  @override
+  String get profileSparkNext => 'Amorce suivante';
+
+  @override
+  String get profileSparkPreview => 'Aperçu';
+
+  @override
+  String get profileSparkPreviewEmpty =>
+      'Votre phrase Étincelle apparaîtra ici.';
+
+  @override
+  String get profileHubDatingPrefs => 'Préférences de rencontre';
+
+  @override
+  String get profileHubAccountSettings => 'Paramètres du compte';
+
+  @override
+  String get profileHubEditStory => 'Modifier l\'histoire';
+
+  @override
+  String get profileHubManage => 'Gérer votre profil';
+
+  @override
+  String get profileHubEditStoryDetail =>
+      'Photos, ligne Étincelle et questions';
+
+  @override
+  String get profileHubDatingPrefsDetail => 'Qui vous voulez rencontrer';
+
+  @override
+  String get profileHubSafetyDetail =>
+      'Gérez votre confidentialité et votre sécurité';
+
+  @override
+  String get profileHubAccountDetail =>
+      'Renseignements personnels, notifications et compte';
+
+  @override
+  String get profileHubSparkInvite => 'Ajoutez votre ligne Étincelle';
+
+  @override
+  String get profileHubPhotoMissing => 'Ajouter une photo';
+
+  @override
+  String get datingPrefsIntroTitle => 'Trouvez votre genre de connexion';
+
+  @override
+  String get datingPrefsIntroBody => 'Choisissez qui vous aimeriez rencontrer.';
+
+  @override
+  String get datingPrefsWho => 'Qui vous recherchez';
+
+  @override
+  String get datingPrefsWhere => 'Lieu et distance';
+
+  @override
+  String get datingPrefsGames => 'Jeux';
+
+  @override
+  String get datingPrefsAgeRange => 'Tranche d\'âge';
+
+  @override
+  String datingPrefsAgeValue(int min, int max) {
+    return '$min à $max';
+  }
+
+  @override
+  String get datingPrefsDistance => 'Distance maximale';
+
+  @override
+  String get datingPrefsDistanceShown => 'Votre distance est affichée';
+
+  @override
+  String get datingPrefsDistanceHidden => 'Votre distance est masquée';
+
+  @override
+  String get datingPrefsUnread => 'Chargement impossible';
+
+  @override
+  String get accountSettingsProfile => 'Profil';
+
+  @override
+  String get accountSettingsApp => 'Application';
+
+  @override
+  String get accountSettingsPersonal => 'Renseignements personnels';
+
+  @override
+  String get accountSettingsPersonalDetail =>
+      'Genre, taille, mode de vie et plus';
+
+  @override
+  String get verifyTitle => 'Vérification des photos';
+
+  @override
+  String get verifyRowDetail => 'Vérifiez vos photos avec une courte vidéo';
+
+  @override
+  String get verifyIntroTitle => 'Montrez que c\'est bien vous';
+
+  @override
+  String get verifyIntroBody =>
+      'Enregistrez une courte vidéo guidée. Une personne de l\'équipe Twinnin la compare à vos photos approuvées. Si elle correspond, votre profil affiche Photos vérifiées.';
+
+  @override
+  String get verifyWhatTitle => 'Ce qu\'il advient de votre vidéo';
+
+  @override
+  String get verifyWhatBody =>
+      'Elle sert à vérifier que vous êtes la personne sur vos photos, et un membre de l\'équipe Twinnin l\'examine. Votre photo et votre vidéo sont conservées avec votre compte jusqu\'à ce que vous retiriez votre consentement : le retrait les supprime.';
+
+  @override
+  String get verifyBiometricNote =>
+      'Votre visage en vidéo est un renseignement personnel sensible. Nous ne l\'utilisons jamais à d\'autres fins, sauf si vous le choisissez ci-dessous.';
+
+  @override
+  String get verifyWithdrawNote =>
+      'Vous pouvez retirer votre consentement en tout temps dans Sécurité et confidentialité. Le retrait enlève Photos vérifiées et supprime tout ce que nous conservons encore.';
+
+  @override
+  String get verifyConsentVideo => 'Utiliser ma vidéo pour vérifier ce compte';
+
+  @override
+  String get verifyConsentVideoNeeded => 'Nécessaire pour la vérification';
+
+  @override
+  String get verifyTrainingTitle =>
+      'Aidez à améliorer la vérification (facultatif)';
+
+  @override
+  String get verifyConsentTraining =>
+      'Permettre à Twinnin d\'utiliser ma capture approuvée pour améliorer ses modèles de vérification';
+
+  @override
+  String get verifyTrainingBody =>
+      'Si vous acceptez, votre photo et votre vidéo sont marquées comme permises pour entraîner et tester les modèles de vérification de Twinnin, et conservées séparément et en sécurité à cette fin. Refuser ne change rien à votre vérification.';
+
+  @override
+  String get verifyTrainingRetention =>
+      'Elle n\'est conservée que pendant la période fixée par notre politique de conservation approuvée, puis supprimée. Vous pouvez retirer votre consentement en tout temps : nous supprimons vos captures et cessons de les utiliser, mais un modèle déjà entraîné ne peut pas oublier ce qu\'il a appris.';
+
+  @override
+  String get verifyRewardNote =>
+      'En guise de remerciement, contribuer une capture approuvée vous donne un mois de Premium gratuit. Il ne se renouvelle pas.';
+
+  @override
+  String get verifyIntroShort =>
+      'Enregistrez une courte vidéo guidée pour confirmer que vous correspondez à vos photos de profil.';
+
+  @override
+  String get verifyRequired => 'Obligatoire';
+
+  @override
+  String get verifyHowItWorks => 'Comment fonctionne la vérification';
+
+  @override
+  String get verifyTrainingSection => 'Aidez à bâtir un Twinnin plus sûr';
+
+  @override
+  String get verifyConsentTrainingShort =>
+      'Permettre que ma capture approuvée aide à améliorer la vérification de Twinnin';
+
+  @override
+  String get verifyTrainingOptional =>
+      'Facultatif · Obtenez 1 mois de Premium après une contribution approuvée';
+
+  @override
+  String get verifyHowDataUsed => 'Comment mes données seront-elles utilisées?';
+
+  @override
+  String get verifyContinue => 'Continuer';
+
+  @override
+  String get verifyPendingTitle => 'Nous examinons votre vidéo';
+
+  @override
+  String get verifyPendingBody =>
+      'Une personne la comparera bientôt à vos photos. Vous n\'avez pas besoin de rester sur cet écran.';
+
+  @override
+  String get verifyVerifiedTitle => 'Photos vérifiées';
+
+  @override
+  String get verifyVerifiedBody =>
+      'Votre profil indique que vos photos sont bien de vous. Cela ne dit rien de votre âge ni de votre identité.';
+
+  @override
+  String get verifyRejectedTitle =>
+      'Nous n\'avons pas pu vous vérifier cette fois';
+
+  @override
+  String get verifyReasonFaceNotVisible =>
+      'Votre visage n\'était pas bien visible.';
+
+  @override
+  String get verifyReasonNotMatching =>
+      'La vidéo ne correspondait pas à vos photos.';
+
+  @override
+  String get verifyReasonPromptsNotFollowed =>
+      'Les consignes n\'ont pas été suivies.';
+
+  @override
+  String get verifyReasonPoorQuality => 'La vidéo était trop sombre ou floue.';
+
+  @override
+  String get verifyReasonOther => 'Autre chose n\'a pas fonctionné.';
+
+  @override
+  String get verifyTryAgain => 'Réessayer';
+
+  @override
+  String get verifyNotAvailableTitle => 'Pas encore offert';
+
+  @override
+  String get verifyNotAvailableBody =>
+      'La vérification des photos n\'est pas encore offerte. Il ne manque rien à votre compte.';
+
+  @override
+  String get verifyWithdrawVideo => 'Retirer le consentement à la vérification';
+
+  @override
+  String get verifyWithdrawTraining =>
+      'Cesser de contribuer à l\'entraînement des modèles';
+
+  @override
+  String get verifyWithdrawHeadline => 'Retirer votre consentement?';
+
+  @override
+  String get verifyWithdrawBody =>
+      'Nous supprimerons immédiatement ce que nous conservons. Vous pourrez refaire la vérification plus tard.';
+
+  @override
+  String get verifyWithdrawAction => 'Retirer';
+
+  @override
+  String get verifyWithdrawn => 'Votre consentement est retiré.';
+
+  @override
+  String get verifyRewardRedeem => 'Réclamez votre mois de Premium gratuit';
+
+  @override
+  String verifyRewardRedeemed(String date) {
+    return 'Premium est à vous jusqu\'au $date.';
+  }
+
+  @override
+  String get verifyFailed => 'Un problème est survenu. Réessayez.';
+
+  @override
+  String get verifyNoPhoto =>
+      'Ajoutez d\'abord une photo approuvée pour qu\'il y ait quelque chose à comparer.';
+
+  @override
+  String get verifyTooMany =>
+      'Vous avez essayé plusieurs fois aujourd\'hui. Réessayez demain.';
+
+  @override
+  String get capIntroTitle => 'Une photo, puis une courte vidéo';
+
+  @override
+  String get capIntroBody =>
+      'D\'abord, la caméra prend elle-même une photo claire de vous, puis une courte vidéo pendant que vous tournez la tête. Placez-vous face à une lumière bonne et uniforme et tenez votre téléphone à la hauteur des yeux.';
+
+  @override
+  String get capOpenCamera => 'Ouvrir la caméra';
+
+  @override
+  String get capFlip => 'Changer de caméra';
+
+  @override
+  String get capCameraFront => 'Caméra avant';
+
+  @override
+  String get capCameraBack => 'Caméra arrière';
+
+  @override
+  String get capChooseCamera => 'Caméra';
+
+  @override
+  String get capErrNoCamera =>
+      'Aucune caméra n\'a été trouvée sur cet appareil.';
+
+  @override
+  String get capErrDenied =>
+      'Twinnin a besoin de votre permission pour utiliser la caméra. Accordez-la, puis réessayez.';
+
+  @override
+  String get capErrBlocked =>
+      'L\'accès à la caméra est désactivé pour Twinnin. Activez-le dans les réglages de votre appareil, puis réessayez.';
+
+  @override
+  String get capErrInUse =>
+      'Une autre application utilise la caméra. Fermez-la, puis réessayez.';
+
+  @override
+  String get capErrFailed => 'La caméra n\'a pas pu démarrer. Réessayez.';
+
+  @override
+  String get capErrTooLarge =>
+      'La vidéo était trop volumineuse. Réessayez plus rapidement.';
+
+  @override
+  String get capRetry => 'Réessayer';
+
+  @override
+  String get capSelfieTitle => 'Étape 1 de 2 : votre photo';
+
+  @override
+  String get capVideoTitle => 'Étape 2 de 2 : votre vidéo';
+
+  @override
+  String get capTooDark =>
+      'Trop sombre : placez-vous face à une lumière plus vive et uniforme';
+
+  @override
+  String get capTooBright => 'Trop lumineux : évitez la lumière directe';
+
+  @override
+  String get capNoFace => 'Placez votre visage dans l\'ovale';
+
+  @override
+  String get capMultipleFaces => 'Vous seul devez être dans le cadre';
+
+  @override
+  String get capMoveCloser => 'Rapprochez-vous';
+
+  @override
+  String get capMoveBack => 'Reculez';
+
+  @override
+  String get capCentre => 'Centrez votre visage';
+
+  @override
+  String get capLookStraight => 'Regardez droit vers la caméra';
+
+  @override
+  String get capOpenEyes => 'Gardez les yeux ouverts';
+
+  @override
+  String get capHold => 'Ne bougez plus…';
+
+  @override
+  String get capSelfieTaken => 'Photo prise';
+
+  @override
+  String get capSelfieNext =>
+      'Ensuite, une courte vidéo. Tournez la tête quand on vous le demande, puis revenez au centre.';
+
+  @override
+  String get capStartVideo => 'Commencer la vidéo';
+
+  @override
+  String get capTakePhoto => 'Prendre la photo';
+
+  @override
+  String get capCalibrating => 'Regardez droit devant et ne bougez plus';
+
+  @override
+  String get capTurnLeft => 'Tournez la tête vers la gauche';
+
+  @override
+  String get capTurnRight => 'Tournez la tête vers la droite';
+
+  @override
+  String get capTiltUp => 'Levez la tête';
+
+  @override
+  String get capTiltDown => 'Baissez la tête';
+
+  @override
+  String get capBackToCentre => 'Revenez au centre';
+
+  @override
+  String get capLost => 'Nous avons perdu votre visage : revenez dans l\'ovale';
+
+  @override
+  String capStepOf(int n, int total) {
+    return '$n sur $total';
+  }
+
+  @override
+  String get capManualHint =>
+      'Le guidage automatique n\'est pas offert sur cet appareil. Faites chaque mouvement, puis touchez Terminé.';
+
+  @override
+  String get capManualDone => 'Terminé';
+
+  @override
+  String get capComplete => 'Capture terminée — vérification de votre vidéo';
+
+  @override
+  String get capCompleteBody =>
+      'Une personne compare votre photo et votre vidéo à vos photos de profil. Terminer les mouvements ne vérifie pas votre compte à lui seul.';
+
+  @override
+  String get verifyKeptAllowed =>
+      'Votre photo et votre vidéo sont conservées avec votre compte, et vous les permettez pour l\'entraînement de l\'IA.';
+
+  @override
+  String get verifyKeptNotAllowed =>
+      'Votre photo et votre vidéo sont conservées avec votre compte. Elles ne servent pas à l\'entraînement de l\'IA.';
+
+  @override
+  String get verifyDevErase => 'Effacer ma photo et ma vidéo (test)';
+
+  @override
+  String get verifyDevEraseHeadline => 'Effacer votre vérification?';
+
+  @override
+  String get verifyDevEraseBody =>
+      'Cela supprime votre photo et votre vidéo de vérification et réinitialise vos consentements pour que vous puissiez recommencer. Versions de test seulement.';
+
+  @override
+  String get verifyDevEraseAction => 'Effacer';
+
+  @override
+  String get verifyDevErased => 'Effacé. Vous pouvez refaire la vérification.';
 }
 
 /// The translations for French, as used in Canada (`fr_CA`).

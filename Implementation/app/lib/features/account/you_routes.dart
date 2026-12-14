@@ -4,11 +4,13 @@
 /// (rule 71: reuse the composition, never flatten it into a generic form).
 library;
 
+import 'about_you.dart';
 import 'edit_story_screen.dart';
 import '../discovery/discover_screen.dart';
 import '../../domain/secret_spark.dart';
 import '../../domain/discovery.dart';
 import '../../domain/profile.dart';
+import '../../domain/profile_details.dart';
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
@@ -25,6 +27,7 @@ import 'profile_prompts_screen.dart';
 import '../onboarding/profile_controller.dart';
 import '../onboarding/profile_screen.dart' show ProfileScreen, identityLabel;
 import 'account_screens.dart';
+import 'dating_preferences_screen.dart';
 import 'help_screen.dart';
 
 PageRouteBuilder<void> _route(
@@ -213,8 +216,8 @@ Future<void> openPhotos(BuildContext context, ProfileController profile) async {
   );
 }
 
-void openComfort(BuildContext context, AccountClient account) =>
-    Navigator.of(context).push(
+Future<void> openComfort(BuildContext context, AccountClient account) =>
+    Navigator.of(context).push<void>(
       _route(
         (routeContext) =>
             ComfortScreen(client: account, onBack: () => _back(routeContext)),
@@ -328,6 +331,8 @@ Widget storyEditorFor(
   VoidCallback? onInterests,
   VoidCallback? onPreferences,
   VoidCallback? onComfort,
+  VoidCallback? onLookingFor,
+  bool? lookingForSet,
   VoidCallback? onBack,
   VoidCallback? onDone,
   VoidCallback? onContinue,
@@ -364,6 +369,8 @@ Widget storyEditorFor(
         onInterests: onInterests,
         onPreferences: onPreferences,
         onComfort: onComfort,
+        onLookingFor: onLookingFor,
+        lookingForSet: lookingForSet,
         secret: secret?.status,
         secretBusy: secret?.busy ?? false,
         secretFailed: secret?.failure != null,
@@ -384,7 +391,192 @@ Widget storyEditorFor(
   );
 }
 
+/// The person's own About-you state for PROFILE DETAILS and the story editor: the server's settings and details,
+/// re-read after every save so the screens always show what is stored, never what a picker assumed (CR-079).
+class _OwnAbout {
+  _OwnAbout._(this.account, this.profile, this.state);
+
+  final AccountClient account;
+  final ProfileController profile;
+  final ValueNotifier<(OwnProfile?, OwnDetails?)> state;
+  final message = ValueNotifier<String?>(null);
+
+  static Future<_OwnAbout> load(
+    AccountClient account,
+    ProfileController profile,
+  ) async {
+    final r = await account.settings();
+    final d = await account.profileDetails();
+    return _OwnAbout._(
+      account,
+      profile,
+      ValueNotifier((
+        r is Ok<AccountSettings> ? r.value.profile : null,
+        d is Ok<OwnDetails> ? d.value : null,
+      )),
+    );
+  }
+
+  Future<void> reload() async {
+    final s2 = await account.settings();
+    final d2 = await account.profileDetails();
+    state.value = (
+      s2 is Ok<AccountSettings> ? s2.value.profile : state.value.$1,
+      d2 is Ok<OwnDetails> ? d2.value : state.value.$2,
+    );
+    await profile
+        .refresh(); // "Looking for" may change whether the profile can appear in Discover
+  }
+
+  Future<bool> saveDetails(ProfileDetails next) async {
+    final ok = await account.saveProfileDetails(next) is Ok;
+    if (ok) await reload();
+    return ok;
+  }
+
+  DetailsView view() => DetailsView(
+    own: state.value.$2,
+    genderIdentity: state.value.$1?.genderIdentity,
+    genderSelfDescribe: state.value.$1?.genderSelfDescribe,
+    displayName: state.value.$1?.displayName,
+    // The server's fact that a location cell is on file (never the cell).
+    hasLocation: profile.readiness?.hasLocation,
+    server: profile.readiness?.essentials,
+  );
+
+  // Gender identity goes through the existing profile endpoint (M0 10.4's 90-day limit is the server's); its refusal
+  // code comes back to the sheet.
+  Future<String?> saveGender(String identity, String? selfDescribe) async {
+    final own = state.value.$1;
+    if (own == null) return 'save_failed';
+    await profile.saveAbout(
+      displayName: own.displayName,
+      genderIdentity: identity,
+      bio: own.bio,
+      selfDescribe: selfDescribe,
+    );
+    final refused = profile.failure;
+    await reload();
+    return refused;
+  }
+
+  Future<bool> saveInterestedIn(List<String> categories) async {
+    final ok = await account.saveInterestedIn(categories) is Ok;
+    if (ok) await reload();
+    return ok;
+  }
+
+  DetailsSavers get savers => DetailsSavers(
+    details: saveDetails,
+    gender: saveGender,
+    interestedIn: saveInterestedIn,
+  );
+
+  void dispose() {
+    state.dispose();
+    message.dispose();
+  }
+}
+
+/// DATING PREFERENCES (Profile Experience redesign, 2026-12-10): from the dashboard's filter icon and card. Reads the
+/// person's STORED "Interested in", age range, distance and comfort level, and re-reads after every editor returns, so
+/// each row always shows what is stored. Each row opens the EXISTING editor with its own save behaviour;
+/// [onAgeDistance] is the existing Preferences screen (explicit Save), supplied by the shell that owns discovery.
+Future<void> openDatingPreferences(
+  BuildContext context,
+  AccountClient account,
+  ProfileController profile, {
+  required Future<void> Function(BuildContext context) onAgeDistance,
+}) async {
+  final navigator = Navigator.of(context);
+  final own = await _OwnAbout.load(account, profile);
+  final comfort = ValueNotifier<ComfortLevel?>(null);
+  Future<void> readComfort() async {
+    final s = await account.settings();
+    comfort.value = s is Ok<AccountSettings> ? s.value.comfort : null;
+  }
+
+  await readComfort();
+  if (!context.mounted) {
+    own.dispose();
+    comfort.dispose();
+    return;
+  }
+  await navigator
+      .push(
+        _route(
+          (c) => ListenableBuilder(
+            listenable: Listenable.merge([own.state, comfort]),
+            builder: (context, _) {
+              final d = own.state.value.$2;
+              return DatingPreferencesScreen(
+                interestedIn: d?.interestedIn,
+                preferences: d?.preferences,
+                comfort: comfort.value,
+                onInterestedIn: d == null
+                    ? null
+                    : () => openInterestedInSheet(
+                        c,
+                        d.interestedIn,
+                        own.saveInterestedIn,
+                      ),
+                onAgeDistance: () async {
+                  await onAgeDistance(c);
+                  await own.reload();
+                },
+                onComfort: () async {
+                  await openComfort(c, account);
+                  await readComfort();
+                },
+                onBack: () => _back(c),
+              );
+            },
+          ),
+        ),
+      )
+      .whenComplete(() {
+        own.dispose();
+        comfort.dispose();
+      });
+}
+
+/// You → EDIT PROFILE (owner, 2026-12-10): straight to the PROFILE DETAILS panel — gender, "Interested in", "Looking
+/// for" and the structured details. Also where the CR-080 essentials gate sends someone ("Complete my profile"),
+/// because every essential the person can add is on this panel. The story (photos, answers, words) is [openStory].
+Future<void> openProfileDetails(
+  BuildContext context,
+  AccountClient account,
+  ProfileController profile,
+) async {
+  final navigator = Navigator.of(context);
+  final own = await _OwnAbout.load(account, profile);
+  await profile.refresh(); // the server's essentials and location fact
+  if (!context.mounted) {
+    own.dispose();
+    return;
+  }
+  await navigator
+      .push(
+        _route(
+          (c) => ListenableBuilder(
+            listenable: Listenable.merge([own.state, own.message, profile]),
+            builder: (context, _) => ProfileDetailsScreen(
+              view: own.view(),
+              save: own.savers,
+              message: own.message.value,
+              onMessage: (m) => own.message.value = m,
+              onBack: () => _back(c),
+            ),
+          ),
+        ),
+      )
+      .whenComplete(own.dispose);
+}
+
 /// You → Edit your story. Loads the person's own story and About-you facts first, so both tabs open complete.
+///
+/// CR-079: the About You groups read the person's own details from the server, and every picker saves to the server
+/// and then READS BACK — the rows always show what is stored, never what the picker assumed.
 Future<void> openStory(
   BuildContext context,
   AccountClient account,
@@ -394,43 +586,62 @@ Future<void> openStory(
   int initialTab = 0,
 }) async {
   final navigator = Navigator.of(context);
-  final r = await account.settings();
+  final own = await _OwnAbout.load(account, profile);
   await profile.loadStory();
   await profile.loadInterests();
-  await profile.refresh(); // the server's current counts toward the minimums (CR-075)
-  if (!context.mounted) return;
-  final own = r is Ok<AccountSettings> ? r.value.profile : null;
-  final l10n = L10n.of(context);
-  unawaited(
-    navigator.push(
-      _route(
-        (routeContext) => ListenableBuilder(
-          listenable: profile,
-          builder: (context, _) => storyEditorFor(
-            routeContext,
-            profile,
-            name: own?.displayName ?? '',
-            bio: own?.bio,
-            about: StoryAbout(
-              name: own?.displayName,
-              bio: own?.bio,
-              gender: own?.genderIdentity == null
-                  ? null
-                  : identityLabel(l10n, own!.genderIdentity!),
-              interestCount: profile.catalogue?.selected.length,
-            ),
-            onEditAbout: () => openEditProfile(routeContext, account, profile),
-            onInterests: () => openInterests(routeContext, profile),
-            onPreferences: onPreferences,
-            onComfort: onComfort,
-            onBack: () => _back(routeContext),
-            onDone: () => _back(routeContext),
-            initialTab: initialTab,
+  await profile
+      .refresh(); // the server's current counts toward the minimums (CR-075)
+  if (!context.mounted) {
+    own.dispose();
+    return;
+  }
+  final state = own.state;
+
+  await navigator
+      .push(
+        _route(
+          (routeContext) => ListenableBuilder(
+            listenable: Listenable.merge([profile, state]),
+            builder: (context, _) {
+              final l10n = L10n.of(context);
+              final me = state.value.$1;
+              return storyEditorFor(
+                routeContext,
+                profile,
+                name: me?.displayName ?? '',
+                bio: me?.bio,
+                about: StoryAbout(
+                  name: me?.displayName,
+                  bio: me?.bio,
+                  gender: me?.genderIdentity == null
+                      ? null
+                      : identityLabel(l10n, me!.genderIdentity!),
+                  interestCount: profile.catalogue?.selected.length,
+                ),
+                onEditAbout: () async {
+                  await openEditProfile(routeContext, account, profile);
+                  await own.reload();
+                },
+                onInterests: () => openInterests(routeContext, profile),
+                onPreferences: onPreferences,
+                onComfort: onComfort,
+                lookingForSet: state.value.$2?.details.intentSet,
+                // "Looking for" is prompted, never blocking: the prompt opens its sheet right here.
+                onLookingFor: () => openDetailSheet(
+                  routeContext,
+                  spec: specFor('intent'),
+                  details: own.view().details,
+                  save: own.saveDetails,
+                ),
+                onBack: () => _back(routeContext),
+                onDone: () => _back(routeContext),
+                initialTab: initialTab,
+              );
+            },
           ),
         ),
-      ),
-    ),
-  );
+      )
+      .whenComplete(own.dispose);
 }
 
 /// The person's OWN story as another eligible person would see it: the real Discover story, nothing can be sparked,

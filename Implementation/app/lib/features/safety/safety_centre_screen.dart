@@ -14,6 +14,7 @@ import 'package:flutter/material.dart' show Icons;
 import 'package:flutter/widgets.dart';
 
 import '../../design/components/back.dart';
+import '../../design/components/chemistry_background.dart';
 import '../../design/components/screen.dart';
 import '../../design/components/text.dart';
 import '../../design/surface.dart';
@@ -48,6 +49,9 @@ class SafetyCentreScreen extends StatelessWidget {
     final l10n = L10n.of(context);
     return ProtectedSurface(
       child: TwinninScreen(
+        background: const TwinninChemistryBackground(
+          variant: ChemistryVariant.safety,
+        ),
         surfaceClass: SurfaceClass.workshop,
         chrome: BackChrome(onBack: onBack),
         child: ContentColumn(

@@ -68,6 +68,11 @@ begin
   values (v_a, 'Ada', '1996-01-01', 'woman', 'women'), (v_b, 'Bo', '1995-05-05', 'man', 'men'),
          (v_c, 'Cy', '1994-04-04', 'man', 'men'), (v_x, 'Xan', '1993-03-03', 'man', 'men'),
          (v_y, 'Yu', '1992-02-02', 'woman', 'women');
+  -- Rule 58 (0137): a like is a REQUEST and needs the sender's profile essentials; the drill's likes are POSITIVE
+  -- controls, so the people who send them get the essentials first. What the drill tests is unchanged.
+  perform fixtures.give_essentials(v_b);
+  perform fixtures.give_essentials(v_x);
+  perform fixtures.give_essentials(v_y);
 
   -- A–X: a cross-border connection with a conversation and a live match.
   insert into app.conversations (scope) values ('persistent') returning id into v_conv_ax;

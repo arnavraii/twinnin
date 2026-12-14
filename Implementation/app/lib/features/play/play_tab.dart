@@ -17,6 +17,7 @@
 /// (rule 15).
 library;
 
+import '../account/you_routes.dart' show openProfileDetails;
 import '../../app/account_scope.dart';
 import 'game_now.dart';
 import 'dart:async';
@@ -191,7 +192,16 @@ class _PlayTabState extends State<PlayTab> {
     // CHEMISTRY THEATRE (2026-12-05, page 15): the Stage — rose light from one side, teal from the other.
     return Stack(
       children: [
-        const Positioned.fill(child: TheatreBackdrop(TheatreScene.stage)),
+        // CHEMISTRY FIELD (2026-12-06): the Duo Stage. Its central gold glow is a little stronger while a game the
+        // server knows about is in hand — a state the lobby already holds, never an invented one.
+        Positioned.fill(
+          child: TwinninChemistryBackground(
+            variant: ChemistryVariant.play,
+            link: c.session == null
+                ? ChemistryLink.apart
+                : ChemistryLink.playing,
+          ),
+        ),
         Align(
           alignment: Alignment.topCenter,
           child: SingleChildScrollView(
@@ -283,6 +293,19 @@ class _PlayTabState extends State<PlayTab> {
               controller: gn,
               gameName: gameName,
               onBack: () => Navigator.of(routeContext).maybePop(),
+              onCompleteProfile: () {
+                final scope = AccountScope.maybeOf(context);
+                final account = scope?.client;
+                final profile = scope?.profile;
+                if (account == null || profile == null) return;
+                unawaited(
+                  // The refusal is for profile ESSENTIALS (0137): they are on Profile Details.
+                  openProfileDetails(routeContext, account, profile).then((_) {
+                    profile.refresh();
+                    gn.reset();
+                  }),
+                );
+              },
             ),
           ),
         )

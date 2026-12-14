@@ -51,17 +51,20 @@
     if (!$("user").hidden && currentUser) renderUser(currentUser);
     if ($("sort-login")) renderSortHeaders();
     if (!$("photos").hidden) loadPhotos();
+    if (!$("verify").hidden) loadVerify();
   }
 
-  const SECTIONS = ["signin", "queue", "detail", "analytics", "flags", "support", "case", "users", "user", "photos"];
+  const SECTIONS = ["signin", "queue", "detail", "analytics", "flags", "support", "case", "users", "user", "photos",
+                    "verify"];
   function show(id) {
     for (const s of SECTIONS) $(s).hidden = s !== id;
     $("signout").hidden = id === "signin";
     $("nav").hidden = id === "signin";
     const navOf = { queue: "nav-reports", detail: "nav-reports", analytics: "nav-analytics", flags: "nav-flags",
                     support: "nav-support", "case": "nav-support",
-                    users: "nav-users", user: "nav-users", photos: "nav-photos" };
-    for (const b of ["nav-reports", "nav-analytics", "nav-flags", "nav-support", "nav-users", "nav-photos"]) {
+                    users: "nav-users", user: "nav-users", photos: "nav-photos", verify: "nav-verify" };
+    for (const b of ["nav-reports", "nav-analytics", "nav-flags", "nav-support", "nav-users", "nav-photos",
+                     "nav-verify"]) {
       if (navOf[id] === b) $(b).setAttribute("aria-current", "page");
       else $(b).removeAttribute("aria-current");
     }
@@ -75,6 +78,7 @@
     $("nav-support").hidden = !can("support.read");
     $("nav-users").hidden = !can("users.read");
     $("nav-photos").hidden = !can("media.review");
+    $("nav-verify").hidden = !can("verification.review");
     if (can("reports.read")) { show("queue"); await loadQueue(); }
     else if (can("support.read")) { show("support"); await loadSupport(); }
     else if (can("analytics.read")) { show("analytics"); await loadAnalytics(); }
@@ -690,6 +694,109 @@
         (!approve && r.object === "failed" ? " " + t("photosDeleteFailed") : "");
       await loadPhotos();
     } catch (e) { $("photos-error").textContent = errorCopy(e); }
+  }
+
+  // ------------------------------------------------------------- video verification (CR-085, 2026-12-11)
+  // Owner only. Compare the guided capture with the person's APPROVED photos, in the order the prompts were asked.
+  // Every link is signed and short-lived; nothing is stored by the page; a name is placed with textContent only.
+  // EVERY decision deletes the capture. A synthetic DEV capture says so.
+  $("nav-verify").addEventListener("click", async () => { show("verify"); await loadVerify(); });
+  $("verify-refresh").addEventListener("click", () => loadVerify());
+  const VERIFY_REASONS = ["face_not_visible", "not_matching", "prompts_not_followed", "poor_quality", "other"];
+  async function loadVerify() {
+    $("verify-error").textContent = "";
+    try {
+      const r = await call({ action: "queue" }, "admin-verification");
+      renderVerify(r.attempts || []);
+      const lib = await call({ action: "library" }, "admin-verification");
+      renderLibrary(lib.captures || []);
+    } catch (e) { $("verify-error").textContent = errorCopy(e); }
+  }
+  // CR-087: every KEPT capture part, each with whether the person allows it for AI training.
+  function renderLibrary(items) {
+    const tbody = $("verify-library").querySelector("tbody");
+    tbody.replaceChildren();
+    $("verify-library").hidden = items.length === 0;
+    $("verify-library-empty").hidden = items.length > 0;
+    for (const c of items) {
+      const tr = document.createElement("tr");
+      const link = el("a", t(c.part === "video" ? "verifyPartVideo" : "verifyPartSelfie"));
+      if (c.url) { link.href = c.url; link.target = "_blank"; link.rel = "noopener noreferrer"; }
+      const cells = [c.display_name || t("photosNoName"), null, fmtDate(c.captured_at), t("verifyState_" + c.attempt_state),
+                     c.training_allowed ? t("verifyTrainingAllowed") : t("verifyTrainingNotAllowed")];
+      cells.forEach((v, i) => { const td = document.createElement("td"); if (i === 1) td.append(link); else td.textContent = v; tr.append(td); });
+      tbody.append(tr);
+    }
+  }
+  function media(url, type, alt) {
+    if (!url) return el("p", t("photosNoImage"), "hint");
+    const m = document.createElement(type === "video/mp4" ? "video" : "img");
+    m.src = url;
+    if (type === "video/mp4") { m.controls = true; m.muted = true; m.setAttribute("aria-label", alt); }
+    else { m.alt = alt; m.referrerPolicy = "no-referrer"; }
+    return m;
+  }
+  function renderVerify(attempts) {
+    const list = $("verify-list");
+    list.replaceChildren();
+    $("verify-empty").hidden = attempts.length > 0;
+    for (const a of attempts) {
+      const name = a.display_name || t("photosNoName");
+      const li = el("li", null, "photo-card");
+      const cap = el("figure");
+      cap.append(media(a.capture_url, a.content_type, t("verifyCaptureAlt").replace("{name}", name)));
+      cap.append(el("figcaption", `${name} · ${t("verifyPrompts")}: ${(a.prompts || []).map((p) => t("verifyPrompt_" + p)).join(" → ")}` +
+        ` · ${fmtDate(a.captured_at)}` + (a.synthetic ? ` · ${t("verifySynthetic")}` : "")));
+      li.append(cap);
+      // CR-086: the automatically taken selfie, beside the video.
+      if (a.selfie_url) {
+        const sf = el("figure");
+        sf.append(media(a.selfie_url, "image/png", t("verifySelfieAlt").replace("{name}", name)));
+        sf.append(el("figcaption", t("verifySelfie")));
+        li.append(sf);
+      }
+      // CR-087: the person's AI-training permission, as a word (never colour alone).
+      li.append(el("p", a.training_allowed ? t("verifyTrainingAllowed") : t("verifyTrainingNotAllowed"), "hint"));
+      const refs = el("div", null, "actions");
+      (a.reference_urls || []).forEach((u, i) =>
+        refs.append(media(u, "image/jpeg", t("verifyReferenceAlt").replace("{name}", name).replace("{n}", String(i + 1)))));
+      li.append(el("p", t("verifyReferences"), "hint"), refs);
+      const approve = el("button", t("verifyApprove"), "primary");
+      approve.type = "button";
+      approve.setAttribute("aria-label", t("verifyApprove") + ": " + name);
+      approve.addEventListener("click", () => decideVerify(a, true, null, name));
+      const reasonId = "verify-reason-" + a.attempt_id;
+      const label = el("label", t("verifyReason"));
+      label.htmlFor = reasonId;
+      const reason = document.createElement("select");
+      reason.id = reasonId;
+      reason.append(el("option", t("verifyReasonPick")));
+      reason.firstChild.value = "";
+      for (const code of VERIFY_REASONS) { const o = el("option", t("verifyReason_" + code)); o.value = code; reason.append(o); }
+      const reject = el("button", t("verifyReject"));
+      reject.type = "button";
+      reject.setAttribute("aria-label", t("verifyReject") + ": " + name);
+      reject.addEventListener("click", () => {
+        if (!reason.value) { $("verify-error").textContent = t("verifyReasonNeeded"); reason.focus(); return; }
+        decideVerify(a, false, reason.value, name);
+      });
+      const actions = el("div", null, "actions");
+      actions.append(approve);
+      const rejectRow = el("div", null, "actions");
+      rejectRow.append(reject);
+      li.append(actions, label, reason, rejectRow);
+      list.append(li);
+    }
+  }
+  async function decideVerify(a, approve, reason, name) {
+    $("verify-error").textContent = "";
+    $("verify-result").textContent = "";
+    try {
+      const r = await call({ action: "decide", attempt_id: a.attempt_id, approve, ...(reason ? { reason } : {}) },
+                           "admin-verification");
+      $("verify-result").textContent = (approve ? t("verifyApproved") : t("verifyRejected")).replace("{name}", name);
+      await loadVerify();
+    } catch (e) { $("verify-error").textContent = errorCopy(e); }
   }
 
   // ------------------------------------------------------------- users (CR-062, 2026-11-27)

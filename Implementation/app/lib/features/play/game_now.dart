@@ -126,6 +126,11 @@ class GameNowController extends ChangeNotifier {
   bool get failed => _failed;
   bool _busy = false;
   bool get busy => _busy;
+
+  /// 0137: the SERVER refused to join because this person's profile essentials are not complete. Never a guess: set
+  /// only by that refusal, cleared by the next attempt.
+  bool _essentialsNeeded = false;
+  bool get essentialsNeeded => _essentialsNeeded;
   Timer? _timer;
   bool _detached = false;
 
@@ -177,6 +182,9 @@ class GameNowController extends ChangeNotifier {
     notifyListeners();
     final r = await _client.enter(game);
     _busy = false;
+    _essentialsNeeded =
+        r is Failure<GameNowStatus> &&
+        r.failure.code == 'profile_essentials_incomplete';
     _apply(r);
   }
 
@@ -216,10 +224,14 @@ class GameNowScreen extends StatefulWidget {
     required this.controller,
     required this.onBack,
     required this.gameName,
+    this.onCompleteProfile,
     super.key,
   });
 
   final GameNowController controller;
+
+  /// Opens the person's own profile editor, after a refusal for unfinished profile essentials (0137).
+  final VoidCallback? onCompleteProfile;
   final VoidCallback onBack;
   final String Function(String wire) gameName;
 
@@ -345,7 +357,21 @@ class _GameNowScreenState extends State<GameNowScreen> {
                   ChoiceRow(title: l10n.gameNowTryAgain, onTap: c.reset),
                 ],
               },
-              if (c.failed) ...[
+              if (c.essentialsNeeded) ...[
+                const SizedBox(height: Space.s6),
+                Semantics(
+                  key: const ValueKey('game-now-essentials'),
+                  liveRegion: true,
+                  child: TwinninText.title(l10n.essentialsGateTitle),
+                ),
+                const SizedBox(height: Space.s2),
+                TwinninText.body(l10n.essentialsGateBody, ink: InkLevel.mid),
+                if (widget.onCompleteProfile != null)
+                  ChoiceRow(
+                    title: l10n.essentialsGateAction,
+                    onTap: widget.onCompleteProfile,
+                  ),
+              ] else if (c.failed) ...[
                 const SizedBox(height: Space.s6),
                 Semantics(
                   liveRegion: true,

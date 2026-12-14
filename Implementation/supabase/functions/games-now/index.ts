@@ -67,6 +67,8 @@ serve(
       [SqlState.insufficientPrivilege]: Errors.notEligible(),
       [SqlState.checkViolation]: new DomainError("decision_final", 409),
       [SqlState.invalidParameter]: new DomainError("decision_window_ended", 409),
+      // 0137: joining Game Now is a request and needs the caller's own six profile essentials.
+      TWE01: new DomainError("profile_essentials_incomplete", 403),
     };
 
     let rows: Row[] = [];

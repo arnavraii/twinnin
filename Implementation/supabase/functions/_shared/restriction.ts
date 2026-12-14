@@ -48,12 +48,15 @@ export const RESTRICTION_TARGETS: Readonly<Record<string, string | null>> = {
   "profile-upsert": "profile.edit",
   "interests-set": "profile.edit",
   "profile-prompts-set": "profile.edit",
+  "profile-details-set": "profile.edit",
   "profile-onboarding-complete": "profile.edit",
   "preferences-update": "profile.edit",
   "location-update": "profile.edit",
   "media-slot": "profile.edit",
   // Secret Spark (0127): uploading is profile building; sharing and viewing are messaging an unlocked connection.
   "secret-spark-slot": "profile.edit",
+  // 0140 (CR-085): video verification is profile building. Withdrawing a consent is PROTECTED (below).
+  "verification": "profile.edit",
   "secret-spark-confirm": "profile.edit",
   "secret-spark-grant": "connection.basic_messaging",
   "secret-spark-view": "connection.basic_messaging",
@@ -77,6 +80,7 @@ export const RESTRICTION_TARGETS: Readonly<Record<string, string | null>> = {
   "media-list": null,
   "interests-list": null,
   "profile-prompts": null,
+  "profile-details": null,
   "profile-readiness": null,
   "entitlements-view": null,
   "flags-view": null,
@@ -112,4 +116,6 @@ export const RESTRICTION_TARGETS: Readonly<Record<string, string | null>> = {
   "age-eligibility-status": null,
   "age-eligibility-submit": null,
   "assurance-start": null,
+  // 0140 (CR-085): withdrawing a verification or AI-training consent is never blocked (rule 57).
+  "verification-withdraw": null,
 };

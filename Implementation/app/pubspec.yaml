@@ -68,6 +68,8 @@ dependencies:
   # IMPORTED BY EXACTLY ONE FILE, lib/domain/resource_store.dart. It holds policy data
   # only — names and numbers of public services — never anything about the person.
   shared_preferences: ^2.5.6
+  camera: ^0.12.2
+  google_mlkit_face_detection: ^1.0.3
   # CR-073 (product owner, 2026-12-05): PhotoGuard is REMOVED from the app — tflite_flutter and image are no longer
   # dependencies and no model ships. Moderation is server-side only (publication policy, reports, admin review).
 

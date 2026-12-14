@@ -18,6 +18,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../app/support_controller.dart';
 import '../../design/components/back.dart';
+import '../../design/components/chemistry_background.dart';
 import '../../design/components/pill.dart';
 import '../../design/components/screen.dart';
 import '../../design/components/text.dart';
@@ -104,6 +105,9 @@ class HelpScreen extends StatelessWidget {
       final cases = controller.cases;
       return ProtectedSurface(
         child: TwinninScreen(
+          background: const TwinninChemistryBackground(
+            variant: ChemistryVariant.safety,
+          ),
           surfaceClass: SurfaceClass.workshop,
           chrome: BackChrome(onBack: onBack),
           bottomAction: Pill(
@@ -223,6 +227,9 @@ class _HelpComposeScreenState extends State<HelpComposeScreen> {
       final ready = _category != null && _body.text.trim().isNotEmpty && !busy;
       return ProtectedSurface(
         child: TwinninScreen(
+          background: const TwinninChemistryBackground(
+            variant: ChemistryVariant.safety,
+          ),
           surfaceClass: SurfaceClass.workshop,
           chrome: BackChrome(onBack: widget.onBack),
           bottomAction: Pill(
@@ -326,6 +333,9 @@ class _HelpThreadScreenState extends State<HelpThreadScreen> {
       final busy = widget.controller.busy;
       return ProtectedSurface(
         child: TwinninScreen(
+          background: const TwinninChemistryBackground(
+            variant: ChemistryVariant.safety,
+          ),
           surfaceClass: SurfaceClass.workshop,
           chrome: BackChrome(onBack: widget.onBack),
           bottomAction: Pill(

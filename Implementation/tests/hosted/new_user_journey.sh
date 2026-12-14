@@ -550,6 +550,34 @@ PY2
     ;;
 esac
 
+# 0137 (owner, 2026-12-10; rule 58 — the fixture meets the product): a Spark needs the six profile essentials, and
+# "Looking for" is the one a person sets on its own (the Build Your Story callout, which this run does not tap). Set
+# AS THIS USER through the app's own endpoint — never a SQL write — so the like below is a real request.
+python -I - "$EMAIL" <<'PY3'
+import json, os, sys, urllib.request
+api = os.environ["SUPABASE_URL"].rstrip("/")
+anon, svc = os.environ["SUPABASE_ANON_KEY"], os.environ["SUPABASE_SERVICE_ROLE_KEY"]
+
+def post(url, headers, body):
+    req = urllib.request.Request(url, data=json.dumps(body).encode(), method="POST")
+    for k, v in headers.items():
+        req.add_header(k, v)
+    with urllib.request.urlopen(req, timeout=90) as r:
+        return json.loads(r.read().decode() or "{}")
+
+link = post(f"{api}/auth/v1/admin/generate_link",
+            {"apikey": svc, "authorization": "Bearer " + svc, "content-type": "application/json"},
+            {"type": "magiclink", "email": sys.argv[1]})
+ver = post(f"{api}/auth/v1/verify", {"apikey": anon, "content-type": "application/json"},
+           {"type": "magiclink", "email": sys.argv[1], "token": link.get("email_otp", "")})
+out = post(f"{api}/functions/v1/profile-details-set",
+           {"apikey": anon, "authorization": "Bearer " + ver["access_token"],
+            "x-region": "ca-central-1", "content-type": "application/json"},
+           {"details": {"intent": "long_term", "height_cm": 175, "smoking": "never", "drinking": "socially",
+                        "cannabis": "never"}})  # CR-082 (0139): height and lifestyle are essentials
+print("    'Looking for', height and lifestyle set:", "ok" if out.get("saved", True) else out)
+PY3
+
 echo "--- discoverable"
 # THE COUNTERPART HAS TO BE A PROFILE SOMEBODY CAN LOOK AT.
 #

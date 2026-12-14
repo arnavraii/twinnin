@@ -33,7 +33,10 @@ serve(
     if (body.seeking_genders !== undefined) {
       if (
         !Array.isArray(body.seeking_genders) ||
-        body.seeking_genders.some((g) => typeof g !== "string")
+        body.seeking_genders.some((g) => typeof g !== "string") ||
+        // CR-079: only the matching categories that exist (empty = everyone). An unknown one would match nobody.
+        body.seeking_genders.some((g) => !["women", "men", "unspecified"].includes(g)) ||
+        body.seeking_genders.length > 3
       ) {
         throw Errors.invalid("seeking_genders_invalid");
       }

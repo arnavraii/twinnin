@@ -103,6 +103,8 @@ class _AccountContactScreenState extends State<AccountContactScreen> {
     // the provider(s), "or", the phone number with its flag and +1, and the screen's ONE gold fill, "Send me a code".
     return BrandFrame(
       scene: TheatreScene.opening, // CHEMISTRY THEATRE (2026-12-05)
+      field: ChemistryVariant
+          .onboarding, // CHEMISTRY FIELD (2026-12-06): the start of the path
       child: ListView(
         padding: const EdgeInsets.symmetric(horizontal: Space.s6),
         children: [
@@ -145,7 +147,11 @@ class _AccountContactScreenState extends State<AccountContactScreen> {
             _MethodRow(
               label: l10n.accountApple,
               onTap: widget.busy ? null : widget.onApple,
-              leading: const Icon(Icons.apple, size: 26, color: BrandGold.textPrimary),
+              leading: const Icon(
+                Icons.apple,
+                size: 26,
+                color: BrandGold.textPrimary,
+              ),
             ),
           if (widget.onGoogle != null || widget.onApple != null) ...[
             const SizedBox(height: Space.s3),
@@ -184,7 +190,11 @@ class _AccountContactScreenState extends State<AccountContactScreen> {
           Row(
             children: [
               const ExcludeSemantics(
-                child: Icon(Icons.lock_outline, size: 18, color: BrandGold.champagneSolid),
+                child: Icon(
+                  Icons.lock_outline,
+                  size: 18,
+                  color: BrandGold.champagneSolid,
+                ),
               ),
               const SizedBox(width: Space.s2),
               Expanded(
@@ -212,7 +222,11 @@ class _AccountContactScreenState extends State<AccountContactScreen> {
 
 /// One way in, as an editorial row: the mark, the words, a quiet chevron, a hairline beneath. 56 dp tall.
 class _MethodRow extends StatelessWidget {
-  const _MethodRow({required this.label, required this.onTap, required this.leading});
+  const _MethodRow({
+    required this.label,
+    required this.onTap,
+    required this.leading,
+  });
 
   final String label;
   final VoidCallback? onTap;
@@ -237,7 +251,9 @@ class _MethodRow extends StatelessWidget {
           children: [
             SizedBox(width: 32, child: Center(child: leading)),
             const SizedBox(width: Space.s4),
-            Expanded(child: BrandText(label, TypeScale.bodyL, BrandGold.textPrimary)),
+            Expanded(
+              child: BrandText(label, TypeScale.bodyL, BrandGold.textPrimary),
+            ),
             const Icon(Icons.chevron_right, color: BrandGold.mid),
           ],
         ),
@@ -522,6 +538,7 @@ class _AccountCodeScreenState extends State<AccountCodeScreen> {
       intro: l10n.accountCodeSentTo(widget.contact),
       onBack: widget.onBack,
       scene: TheatreScene.points,
+      pathProgress: 0.1,
       sceneLit: length.clamp(0, 6),
       action: BrandButton(
         label: l10n.accountCodeConfirm,
@@ -554,17 +571,29 @@ class _AccountCodeScreenState extends State<AccountCodeScreen> {
         if (widget.invalid) ...[
           const SizedBox(height: Space.s3),
           // A rejected code is a fact, not an accusation: no shake, no error sound, no red.
-          BrandText(l10n.accountCodeInvalid, TypeScale.caption, BrandGold.textSecondary),
+          BrandText(
+            l10n.accountCodeInvalid,
+            TypeScale.caption,
+            BrandGold.textSecondary,
+          ),
         ],
         const SizedBox(height: Space.s4),
         Row(
           children: [
             const ExcludeSemantics(
-              child: Icon(Icons.lock_outline, size: 18, color: BrandGold.champagneSolid),
+              child: Icon(
+                Icons.lock_outline,
+                size: 18,
+                color: BrandGold.champagneSolid,
+              ),
             ),
             const SizedBox(width: Space.s2),
             Expanded(
-              child: BrandText(l10n.authCodePrivate, TypeScale.caption, BrandGold.textSecondary),
+              child: BrandText(
+                l10n.authCodePrivate,
+                TypeScale.caption,
+                BrandGold.textSecondary,
+              ),
             ),
           ],
         ),

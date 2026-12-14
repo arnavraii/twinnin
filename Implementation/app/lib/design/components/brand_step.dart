@@ -30,8 +30,22 @@ class BrandStepScreen extends StatelessWidget {
     this.action,
     this.scene = TheatreScene.trail,
     this.sceneLit = 0,
+    this.pathProgress,
+    this.heading,
+    this.stepLabel = false,
     super.key,
   });
+
+  /// A step's own heading in place of the two-tone [title] (the Spark Profile's "Create Your Spark Profile", whose
+  /// gold word sits mid-line). [title] still names the screen for anything that reads it.
+  final Widget? heading;
+
+  /// Shows "Step n of m" as words under the progress, from the same [step] — never an invented count.
+  final bool stepLabel;
+
+  /// CHEMISTRY FIELD: an onboarding screen BEFORE the numbered profile steps (the code, the date of birth) gives its own
+  /// place on the path; null derives it from [step].
+  final double? pathProgress;
 
   /// [TheatreScene.points] only: how many points are lit.
   final int sceneLit;
@@ -74,6 +88,16 @@ class BrandStepScreen extends StatelessWidget {
         child: BrandFrame(
           scene: scene,
           sceneLit: sceneLit,
+          // CHEMISTRY FIELD (2026-12-06): during onboarding, the two paths move closer step by step — from the flow's
+          // REAL position, never an invented one. Editing from You (no step) keeps the scene alone.
+          field: step == null && pathProgress == null
+              ? null
+              : ChemistryVariant.onboarding,
+          fieldProgress:
+              pathProgress ??
+              (step == null || step.$2 <= 1
+                  ? 0
+                  : (step.$1 - 1) / (step.$2 - 1)),
           child: Padding(
             // No Scaffold: the keyboard inset is applied here, so the action stays above it and the content scrolls.
             padding: EdgeInsets.only(
@@ -93,15 +117,30 @@ class BrandStepScreen extends StatelessWidget {
                         if (step != null) ...[
                           const SizedBox(height: Space.s4),
                           BrandStepProgress(step: step.$1, total: step.$2),
+                          if (stepLabel) ...[
+                            const SizedBox(height: Space.s2),
+                            ExcludeSemantics(
+                              // The progress bar above already announces it.
+                              child: BrandText(
+                                L10n.of(
+                                  context,
+                                ).profileStepOf(step.$1, step.$2),
+                                TypeScale.caption,
+                                BrandGold.textSecondary,
+                                align: TextAlign.center,
+                              ),
+                            ),
+                          ],
                         ],
                         const SizedBox(height: Space.s6),
-                        BrandTwoToneTitle(
-                          title,
-                          goldWords: goldWords,
-                          breakBeforeGold: breakBeforeGold,
-                          align: TextAlign.start,
-                          trailing: titleTrailing,
-                        ),
+                        heading ??
+                            BrandTwoToneTitle(
+                              title,
+                              goldWords: goldWords,
+                              breakBeforeGold: breakBeforeGold,
+                              align: TextAlign.start,
+                              trailing: titleTrailing,
+                            ),
                         if (intro != null) ...[
                           const SizedBox(height: Space.s3),
                           BrandText(

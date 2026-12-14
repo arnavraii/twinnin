@@ -14,7 +14,8 @@
  * just an information leak (TDD E2).
  */
 
-import { type Caller, type Db, Errors, json, serve } from "../_shared/domain.ts";
+import { type Caller, type Db, DomainError, Errors, json, serve } from "../_shared/domain.ts";
+import { sqlState } from "../_shared/game.ts";
 import { log, logError } from "../_shared/log.ts";
 
 interface Body {
@@ -57,6 +58,11 @@ serve(
         p_decision: body.decision,
       });
     } catch (err) {
+      // 0137: a Spark is a REQUEST and needs the caller's own six profile essentials. The refusal is about the
+      // caller's OWN profile (never the subject's), so it may name itself; a pass never reaches it.
+      if (sqlState(err) === "TWE01") {
+        throw new DomainError("profile_essentials_incomplete", 403);
+      }
       logError("discovery.decide_failed", err, {
         user_id: caller.userId,
         correlation_id: caller.correlationId,

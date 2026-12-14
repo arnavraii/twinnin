@@ -26,8 +26,13 @@ class TwinninScreen extends StatelessWidget {
     this.lightPool = true,
     this.mediaToTopEdge = false,
     this.padBottomAction = true,
+    this.background,
     super.key,
   });
+
+  /// CHEMISTRY FIELD (2026-12-06): a painted atmosphere between the ground and the content — background only, it
+  /// ignores pointers and carries no meaning ([TwinninChemistryBackground]).
+  final Widget? background;
 
   final SurfaceClass surfaceClass;
   final Widget child;
@@ -104,64 +109,70 @@ class TwinninScreen extends StatelessWidget {
           // Material" error decoration. `transparency` contributes no ground,
           // no elevation and no shape, so the Nocturne surface above is still
           // what gets drawn.
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: lightPool ? _pool(surface) : null,
-            ),
-            child: AnnotatedRegion<SystemUiOverlayStyle>(
-              value: overlay,
-              child: Material(
-                type: MaterialType.transparency,
-                child: SafeArea(
-                  // Media reaching the top edge passes under the status bar;
-                  // `scrim.top` keeps the status area legible over it.
-                  top: !mediaToTopEdge,
-                  bottom: bottomAction == null,
-                  // The keyboard inset, applied to the WHOLE screen body.
-                  //
-                  // There is no Scaffold here, so nothing shrinks the layout
-                  // when the IME appears — and a device run found what that
-                  // costs. On the date-of-birth screen the Continue action is
-                  // the last item in a ListView. With the viewport still at
-                  // full height the list had nothing to scroll, so the action
-                  // sat under a docked keyboard and could not be reached at
-                  // all: not by scrolling, not by tapping. The only way out was
-                  // to dismiss a keyboard nobody had said to dismiss.
-                  //
-                  // Insetting here rather than around the action fixes every
-                  // screen at once, and for the right reason: a scroll view
-                  // whose viewport is honest about its height becomes
-                  // scrollable by itself. `SafeArea` consumes `padding`, which
-                  // the framework already reduces by the insets, so the two do
-                  // not double up.
-                  child: Padding(
-                    padding: EdgeInsets.only(
-                      bottom: MediaQuery.viewInsetsOf(context).bottom,
-                    ),
-                    child: Column(
-                      children: [
-                        ?chrome,
-                        Expanded(child: child),
-                        if (bottomAction != null)
-                          _BottomAction(
-                            child: padBottomAction
-                                ? Padding(
-                                    padding: const EdgeInsets.fromLTRB(
-                                      Layout.gutter,
-                                      Space.s3,
-                                      Layout.gutter,
-                                      Space.s4,
-                                    ),
-                                    child: bottomAction,
-                                  )
-                                : bottomAction!,
-                          ),
-                      ],
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              ?background,
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: lightPool ? _pool(surface) : null,
+                ),
+                child: AnnotatedRegion<SystemUiOverlayStyle>(
+                  value: overlay,
+                  child: Material(
+                    type: MaterialType.transparency,
+                    child: SafeArea(
+                      // Media reaching the top edge passes under the status bar;
+                      // `scrim.top` keeps the status area legible over it.
+                      top: !mediaToTopEdge,
+                      bottom: bottomAction == null,
+                      // The keyboard inset, applied to the WHOLE screen body.
+                      //
+                      // There is no Scaffold here, so nothing shrinks the layout
+                      // when the IME appears — and a device run found what that
+                      // costs. On the date-of-birth screen the Continue action is
+                      // the last item in a ListView. With the viewport still at
+                      // full height the list had nothing to scroll, so the action
+                      // sat under a docked keyboard and could not be reached at
+                      // all: not by scrolling, not by tapping. The only way out was
+                      // to dismiss a keyboard nobody had said to dismiss.
+                      //
+                      // Insetting here rather than around the action fixes every
+                      // screen at once, and for the right reason: a scroll view
+                      // whose viewport is honest about its height becomes
+                      // scrollable by itself. `SafeArea` consumes `padding`, which
+                      // the framework already reduces by the insets, so the two do
+                      // not double up.
+                      child: Padding(
+                        padding: EdgeInsets.only(
+                          bottom: MediaQuery.viewInsetsOf(context).bottom,
+                        ),
+                        child: Column(
+                          children: [
+                            ?chrome,
+                            Expanded(child: child),
+                            if (bottomAction != null)
+                              _BottomAction(
+                                child: padBottomAction
+                                    ? Padding(
+                                        padding: const EdgeInsets.fromLTRB(
+                                          Layout.gutter,
+                                          Space.s3,
+                                          Layout.gutter,
+                                          Space.s4,
+                                        ),
+                                        child: bottomAction,
+                                      )
+                                    : bottomAction!,
+                              ),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
+            ],
           ),
         ),
       ),

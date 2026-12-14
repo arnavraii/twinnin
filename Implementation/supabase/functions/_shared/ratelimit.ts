@@ -33,6 +33,7 @@ export const RATE_BUCKETS: Readonly<Record<string, readonly string[] | null>> = 
   "profile-upsert": [G, "profile_write_minute"],
   "interests-set": [G, "profile_write_minute"],
   "profile-prompts-set": [G, "profile_write_minute"],
+  "profile-details-set": [G, "profile_write_minute"],
   "preferences-update": [G, "profile_write_minute"],
   "location-update": [G, "profile_write_minute"],
   "media-slot": [G, "media_write_minute"],
@@ -69,6 +70,7 @@ export const RATE_BUCKETS: Readonly<Record<string, readonly string[] | null>> = 
   "dates-booking": [G],
   "media-list": [G],
   "secret-spark-status": [G],
+  "verification": [G],
   "secret-spark-view": [G],
   "secret-spark-shared": [G],
   "secret-spark-remove": [G],
@@ -76,6 +78,7 @@ export const RATE_BUCKETS: Readonly<Record<string, readonly string[] | null>> = 
   "media-review": [G],
   "interests-list": [G],
   "profile-prompts": [G],
+  "profile-details": [G],
   "profile-readiness": [G],
   "profile-onboarding-complete": [G, "profile_write_minute"],
   "entitlements-view": [G],
@@ -104,6 +107,8 @@ export const RATE_BUCKETS: Readonly<Record<string, readonly string[] | null>> = 
   "age-eligibility-status": null,
   "age-eligibility-submit": null,
   "assurance-start": null,
+  // 0140 (CR-085): withdrawing a verification or AI-training consent is never throttled (rule 57).
+  "verification-withdraw": null,
 };
 
 /** Endpoints that must never be throttled, whatever the table above says. Asserted by test. */

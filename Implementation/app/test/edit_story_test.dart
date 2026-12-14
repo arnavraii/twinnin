@@ -160,12 +160,12 @@ void main() {
       await _pump(t, _editor(c));
       // Rule 58, CR-076 (Chemistry Theatre): About You and What You're Looking For are now EXPANDABLE chapters with a
       // summary; they are opened first. Every row, its screen and its shown/private label are asserted as before.
-      await t.tap(find.text('ABOUT YOU'));
-      await t.pumpAndSettle();
+      // Rule 58, CR-079 Profile Details redesign (owner, 2026-12-10): the structured fields — gender and age among
+      // them — moved to the Profile Details panel (tested in about_you_test.dart). The editor keeps the story's own
+      // words: Name, About me and Interests, each still opening its screen and saying honestly that it is shown.
       await t.tap(find.text('WHAT YOU’RE LOOKING FOR'));
       await t.pumpAndSettle();
       for (final (row, call) in [
-        ('Gender', 'about'),
         ('Dating preferences', 'preferences'),
         ('Comfort level', 'comfort'),
         ('Interests', 'interests'),
@@ -177,15 +177,10 @@ void main() {
         await t.tap(find.text(row));
         expect(c.log, [call], reason: row);
       }
-      // Gender, preferences and comfort are never served to anyone (discovery-feed): PRIVATE. Name, age, bio and
-      // interests are: SHOWN. Distance is a band only.
-      expect(find.text('Private — used for matching'), findsNWidgets(3));
-      expect(find.text('Shown on your story'), findsNWidgets(4));
+      // Preferences and comfort are never served to anyone: PRIVATE. Name, bio and interests are: SHOWN.
+      expect(find.text('Private — used for matching'), findsNWidgets(2));
+      expect(find.text('Shown on your story'), findsNWidgets(3));
       expect(find.textContaining('never a location'), findsOneWidget);
-      // Age is the server's and cannot be edited here.
-      c.log.clear();
-      await t.tap(find.text('Age'));
-      expect(c.log, isEmpty);
     },
   );
 

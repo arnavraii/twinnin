@@ -29,6 +29,10 @@ begin
   end loop;
   perform app.set_profile_prompts(p_user, '[{"question":"ideal_sunday","answer":"A long walk."},
     {"question":"ask_me_about","answer":"Sourdough."},{"question":"small_joy","answer":"Fresh snow."}]'::jsonb);
+  -- CR-079 (rule 58: the fixture moves to meet the product): "Looking for" is required for Discover.
+  -- CR-082 (0139): height and the three lifestyle answers are essentials too.
+  perform app.set_profile_details(p_user,
+    '{"intent":"long_term","height_cm":175,"smoking":"never","drinking":"socially","cannabis":"never"}'::jsonb);
 end $$;
 
 create or replace function fixtures.seed_policy(
@@ -163,6 +167,21 @@ as $$
 begin
   perform app.set_user_location(p_a, 43.6532, -79.3832);  -- Toronto
   perform app.set_user_location(p_b, 43.6610, -79.3900);  -- ~1 km away
+end;
+$$;
+
+-- 0137 (owner, 2026-12-10): a REQUEST (Spark, Game Now) needs the sender's profile essentials (ten since 0139). A suite whose
+-- bare users send one gives them the essentials here — the same domain functions a person's actions reach.
+create or replace function fixtures.give_essentials(p_user uuid)
+returns void
+language plpgsql
+as $$
+begin
+  insert into app.profile_preferences (user_id) values (p_user) on conflict (user_id) do nothing;
+  -- CR-082 (0139): height and the three lifestyle answers are essentials too.
+  perform app.set_profile_details(p_user,
+    '{"intent":"long_term","height_cm":175,"smoking":"never","drinking":"socially","cannabis":"never"}'::jsonb);
+  perform app.set_user_location(p_user, 43.6532, -79.3832);  -- Toronto
 end;
 $$;
 

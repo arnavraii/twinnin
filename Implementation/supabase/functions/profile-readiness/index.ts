@@ -48,6 +48,29 @@ serve(
       onboarding_completed: boolean;
     }>("app.profile_requirements_status", { p_user_id: caller.userId });
     const q = minimums[0];
+    // CR-079: "Looking for", where the current policy requires it for Discover.
+    const intent = (await db.callFn<{ intent_required: boolean; intent_set: boolean }>(
+      "app.profile_intent_status",
+      { p_user_id: caller.userId },
+    ))[0];
+    // 0137: the profile essentials (ten since 0139 / CR-082), fact by fact, and whether this person may send a request.
+    const ess = (await db.callFn<{
+      name_set: boolean;
+      age_set: boolean;
+      gender_set: boolean;
+      interested_in_set: boolean;
+      looking_for_set: boolean;
+      location_set: boolean;
+      height_set: boolean;
+      smoking_set: boolean;
+      drinking_set: boolean;
+      cannabis_set: boolean;
+      complete: boolean;
+    }>("app.profile_essentials", { p_user_id: caller.userId }))[0];
+    const maySend = (await db.callFn<{ may_send_requests: boolean }>(
+      "app.may_send_requests",
+      { p_user_id: caller.userId },
+    ))[0];
     const eligible = await db.callFn<{ is_interactive: boolean }>(
       "app.is_interactive",
       { p_user_id: caller.userId },
@@ -73,6 +96,24 @@ serve(
         policy_version: q?.policy_version ?? null,
         // The server's record that onboarding was finished (CR-075); never a client's.
         onboarding_completed: q?.onboarding_completed ?? false,
+        intent_required: intent?.intent_required ?? false,
+        intent_set: intent?.intent_set ?? false,
+      },
+      // The person's OWN essentials; never anyone else's. Fails closed: unread is "may not send".
+      essentials: {
+        name: ess?.name_set ?? false,
+        age: ess?.age_set ?? false,
+        gender: ess?.gender_set ?? false,
+        interested_in: ess?.interested_in_set ?? false,
+        looking_for: ess?.looking_for_set ?? false,
+        location: ess?.location_set ?? false,
+        // CR-082 (0139): provided, never shown — each value's visibility stays the person's own switch.
+        height: ess?.height_set ?? false,
+        smoking: ess?.smoking_set ?? false,
+        drinking: ess?.drinking_set ?? false,
+        cannabis: ess?.cannabis_set ?? false,
+        complete: ess?.complete ?? false,
+        may_send_requests: maySend?.may_send_requests ?? false,
       },
       // SEPARATE FACTS, reported separately. Eligibility is not completeness,
       // completeness is not reachability, and none of them implies another.

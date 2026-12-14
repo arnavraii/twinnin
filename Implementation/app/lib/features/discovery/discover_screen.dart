@@ -27,18 +27,21 @@ import 'package:flutter/material.dart'
 import 'package:flutter/widgets.dart';
 
 import '../../design/components/brand_gold.dart';
-import '../../design/components/theatre.dart';
 import '../../design/components/media.dart';
 import '../../design/components/pill.dart';
 import '../../design/components/text.dart';
 import '../../design/surface.dart';
+import '../../design/theme.dart';
 import '../../design/tokens/colours.dart';
 import '../../design/tokens/motion.dart';
 import '../../design/tokens/shape.dart';
 import '../../design/tokens/space.dart';
 import '../../design/tokens/typography.dart';
 import '../../domain/discovery.dart';
+import '../../domain/result.dart';
 import '../../domain/story.dart';
+import '../account/about_you.dart' show detailLabel, heightLabel, optionLabel;
+import '../onboarding/profile_screen.dart' show identityLabel;
 import '../../l10n/app_localizations.dart';
 import '../../l10n/distance_band.dart';
 
@@ -54,6 +57,7 @@ class DiscoverScreen extends StatefulWidget {
     this.preview = false,
     this.pendingPhotos = const {},
     this.embedded = false,
+    this.requestGate,
     super.key,
   });
 
@@ -83,6 +87,11 @@ class DiscoverScreen extends StatefulWidget {
   /// Inside the Edit Your Story PREVIEW tab (2026-12-05): the editor's own header and tabs replace the top bar.
   final bool embedded;
 
+  /// 0137: set while the SERVER says this person may not send a request yet (their profile essentials are not
+  /// complete). A Spark or an invitation then explains what is missing instead of sending; a Pass is untouched. The
+  /// server refuses on its own either way — this only says so before anyone taps into a refusal.
+  final RequestGate? requestGate;
+
   @override
   State<DiscoverScreen> createState() => _DiscoverScreenState();
 }
@@ -90,10 +99,6 @@ class DiscoverScreen extends StatefulWidget {
 class _DiscoverScreenState extends State<DiscoverScreen> {
   String? _warmed;
   final _progress = ValueNotifier<double>(0);
-
-  /// CHEMISTRY THEATRE (2026-12-05): a person's story opens from its COVER (page 11). The owner's preview opens
-  /// straight into the story.
-  late bool _opened = widget.preview;
 
   @override
   void dispose() {
@@ -112,7 +117,6 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
     super.didUpdateWidget(old);
     if (old.candidate.id != widget.candidate.id) {
       _progress.value = 0;
-      _opened = widget.preview;
     }
     _warm();
   }
@@ -132,6 +136,18 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
       onError: (_, _) {},
     );
   }
+
+  /// One person's story, keyed by them, reporting its scroll only while it is the person on screen.
+  Widget _tracked(String id, Widget story) => KeyedSubtree(
+    key: ValueKey(id),
+    child: NotificationListener<ScrollMetricsNotification>(
+      onNotification: (n) => id == widget.candidate.id && _track(n.metrics),
+      child: NotificationListener<ScrollUpdateNotification>(
+        onNotification: (n) => id == widget.candidate.id && _track(n.metrics),
+        child: story,
+      ),
+    ),
+  );
 
   bool _track(ScrollMetrics m) {
     final max = m.maxScrollExtent;
@@ -158,11 +174,38 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
     if (send == true && mounted) decide(DiscoveryDecision.like);
   }
 
+  /// The profile essentials are not complete: say what a request needs, and offer to finish the profile.
+  Future<void> _explainGate(RequestGate gate) async {
+    final complete = await showModalBottomSheet<bool>(
+      context: context,
+      backgroundColor: const Color(0x00000000),
+      barrierColor: BrandGold.veil,
+      isScrollControlled: true,
+      builder: (sheet) => EssentialsGateSheet(
+        missing: gate.missing,
+        onComplete: () => Navigator.of(sheet).pop(true),
+        onLater: () => Navigator.of(sheet).pop(false),
+      ),
+    );
+    if (complete == true && mounted) gate.onComplete();
+  }
+
   @override
   Widget build(BuildContext context) {
     final motion = MotionPolicy.of(context);
-    final decide = widget.busy || widget.preview ? null : widget.onDecide;
-    final sparkWith = decide == null ? null : _confirmSpark;
+    final gate = widget.requestGate;
+    final open = widget.busy || widget.preview ? null : widget.onDecide;
+    // A REQUEST (Spark, invitation) waits for the essentials; a Pass never does.
+    final void Function(DiscoveryDecision)? decide = open == null
+        ? null
+        : gate == null
+        ? open
+        : (d) => d == DiscoveryDecision.pass ? open(d) : _explainGate(gate);
+    final void Function(SparkPreview)? sparkWith = decide == null
+        ? null
+        : gate == null
+        ? _confirmSpark
+        : (_) => _explainGate(gate);
     final hero = widget.photos?.isNotEmpty == true
         ? widget.photos!.first
         : null;
@@ -176,51 +219,42 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
         type: MaterialType.transparency,
         child: ColoredBox(
           color: BrandGold.black,
-          child: SafeArea(
-            bottom: false,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (!widget.embedded)
-                  _TopBar(
-                    onBack: widget.onBack,
-                    onFilters: widget.preview ? null : widget.onFilters,
-                    title: widget.preview
-                        ? L10n.of(context).storyPreviewTitle
-                        : null,
-                  ),
-                if (_opened) _ProgressLine(progress: _progress),
-                if (!_opened)
-                  Expanded(
-                    child: _Cover(
-                      key: ValueKey('cover-${widget.candidate.id}'),
-                      candidate: widget.candidate,
-                      photo: hero,
-                      loading: widget.photos == null,
-                      onOpen: () => setState(() => _opened = true),
-                      onPass: decide == null
-                          ? null
-                          : () => decide(DiscoveryDecision.pass),
-                      onSpark: sparkWith == null
-                          ? null
-                          : () => sparkWith(SparkPreview(photoUrl: hero)),
-                    ),
-                  )
-                else
-                  Expanded(
-                    child: NotificationListener<ScrollMetricsNotification>(
-                      onNotification: (n) => _track(n.metrics),
-                      child: NotificationListener<ScrollUpdateNotification>(
-                        onNotification: (n) => _track(n.metrics),
-                        // THE NEXT PROFILE: a short cross-fade, keyed by person, so each story starts at its top.
-                        child: AnimatedSwitcher(
-                          duration: motion.duration(
-                            MotionDuration.transition,
-                            isMovement: false,
-                          ),
-                          switchInCurve: motion.curve(Easings.standard),
-                          child: _Story(
-                            key: ValueKey(widget.candidate.id),
+          // CHEMISTRY FIELD (2026-12-06): the Discover aurora, behind the story — the photograph and the words always
+          // sit above it, and its two fields lean a little closer as the story is read.
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              TwinninChemistryBackground(
+                variant: ChemistryVariant.discover,
+                scrollProgress: _progress,
+              ),
+              SafeArea(
+                bottom: false,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (!widget.embedded)
+                      _TopBar(
+                        onBack: widget.onBack,
+                        onFilters: widget.preview ? null : widget.onFilters,
+                        title: widget.preview
+                            ? L10n.of(context).storyPreviewTitle
+                            : null,
+                      ),
+                    _ProgressLine(progress: _progress),
+                    Expanded(
+                      // THE NEXT PROFILE: a short cross-fade, keyed by person, so each story starts at its top. Each
+                      // story reports its OWN scroll, and only the current person's moves the bar — the outgoing story
+                      // still lays out during the fade and must never push its progress onto the next person.
+                      child: AnimatedSwitcher(
+                        duration: motion.duration(
+                          MotionDuration.transition,
+                          isMovement: false,
+                        ),
+                        switchInCurve: motion.curve(Easings.standard),
+                        child: _tracked(
+                          widget.candidate.id,
+                          _Story(
                             candidate: widget.candidate,
                             photos: widget.photos,
                             onDecide: decide,
@@ -230,24 +264,25 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                         ),
                       ),
                     ),
-                  ),
-                // ONE compact, always-reachable bar BELOW the story (never over it): Pass and Spark. The game
-                // invitation lives once, at the end of the story.
-                // The cover carries its own Pass and Spark; inside the story, the compact bar.
-                if (!widget.preview && _opened)
-                  PillAccentScope(
-                    screenName: 'DS-01 Discover',
-                    child: DiscoverActions(
-                      name: widget.candidate.displayName,
-                      onDecide: decide == null
-                          ? null
-                          : (d) => d == DiscoveryDecision.like
-                                ? _confirmSpark(SparkPreview(photoUrl: hero))
-                                : decide(d),
-                    ),
-                  ),
-              ],
-            ),
+                    // ONE compact, always-reachable bar BELOW the story (never over it): Pass and Spark. The game
+                    // invitation lives once, at the end of the story.
+                    // The cover carries its own Pass and Spark; inside the story, the compact bar.
+                    if (!widget.preview)
+                      PillAccentScope(
+                        screenName: 'DS-01 Discover',
+                        child: DiscoverActions(
+                          name: widget.candidate.displayName,
+                          onDecide: decide == null
+                              ? null
+                              : (d) => d == DiscoveryDecision.like
+                                    ? sparkWith!(SparkPreview(photoUrl: hero))
+                                    : decide(d),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -282,8 +317,8 @@ class _TopBar extends StatelessWidget {
           Expanded(
             child: BrandText(
               title ?? l10n.tabDiscover,
-              TypeScale.displayM,
-              BrandGold.light,
+              TypeScale.displayL,
+              BrandGold.ivory,
               isDisplay: true,
               header: true,
             ),
@@ -327,7 +362,10 @@ class _TopBar extends StatelessWidget {
   }
 }
 
-/// The restrained metallic-gold reading line: how far through this story the reader is.
+/// THE STORY PROGRESS BAR (owner, 2026-12-09): a 4 dp, round-ended muted dark-gold track and a brighter metallic-gold fill, with a
+/// faint glow at its leading edge — how far through THIS person's story the reader has scrolled. No circles, diamonds,
+/// steps or numbers. It is computed from the scroll position (never a hard-coded height), resets with each new person
+/// and follows a restored position.
 class _ProgressLine extends StatelessWidget {
   const _ProgressLine({required this.progress});
 
@@ -337,39 +375,67 @@ class _ProgressLine extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     label: L10n.of(context).storyProgress,
     excludeSemantics: true,
-    child: SizedBox(
-      height: 8,
-      child: ValueListenableBuilder<double>(
-        valueListenable: progress,
-        builder: (context, v, _) => LayoutBuilder(
-          builder: (context, box) {
-            final x = box.maxWidth * v.clamp(0.02, 1.0);
-            return Stack(
-              clipBehavior: Clip.none,
-              children: [
-                SizedBox(
-                  width: x,
-                  height: 2,
-                  child: const DecoratedBox(
-                    decoration: BoxDecoration(gradient: BrandGold.sheen),
-                  ),
-                ),
-                // The small crystal that travels through the chapters (page 12): a gold diamond at the line's end.
-                Positioned(
-                  left: (x - 4).clamp(0, box.maxWidth - 8),
-                  top: -3,
-                  child: Transform.rotate(
-                    angle: 0.785398,
-                    child: Container(
-                      width: 8,
-                      height: 8,
-                      color: BrandGold.brightGold,
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: Layout.gutter),
+      child: SizedBox(
+        height: 10,
+        child: ValueListenableBuilder<double>(
+          valueListenable: progress,
+          builder: (context, v, _) => LayoutBuilder(
+            builder: (context, box) {
+              final x = box.maxWidth * v.clamp(0.0, 1.0);
+              return Stack(
+                clipBehavior: Clip.none,
+                alignment: Alignment.centerLeft,
+                children: [
+                  // The track.
+                  Container(
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: BrandGold.shadow.withValues(alpha: 0.55),
+                      borderRadius: BorderRadius.circular(2),
                     ),
                   ),
-                ),
-              ],
-            );
-          },
+                  // The fill.
+                  Container(
+                    width: x,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        colors: [
+                          BrandGold.dark,
+                          BrandGold.mid,
+                          BrandGold.light,
+                        ],
+                      ),
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                  // The leading edge's faint glow — light, not a marker.
+                  if (x > 0)
+                    Positioned(
+                      left: x - 8,
+                      child: const IgnorePointer(
+                        child: SizedBox(
+                          width: 16,
+                          height: 8,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: RadialGradient(
+                                colors: [
+                                  BrandGold.champagneGlow,
+                                  Color(0x00EBC84A),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              );
+            },
+          ),
         ),
       ),
     ),
@@ -384,7 +450,6 @@ class _Story extends StatelessWidget {
     required this.onDecide,
     required this.pendingPhotos,
     this.onSparkWith,
-    super.key,
   });
 
   final Candidate candidate;
@@ -428,9 +493,9 @@ class _Story extends StatelessWidget {
         onSpark: sparkOn(SparkPreview(photoUrl: photo)),
         sparkLabel: sparkLabel,
       ),
-      StoryAnswer(:final answer, :final index) => _AnswerCard(
+      StoryAnswer(:final answer, :final index) => _AnswerPassage(
         prompt: answer,
-        variant: index,
+        style: index % 3,
         onSpark: sparkOn(
           SparkPreview(question: answer.question, answer: answer.answer),
         ),
@@ -438,7 +503,7 @@ class _Story extends StatelessWidget {
       ),
     };
 
-    // Scenes 3-4 and 5-6 sit side by side as a two-frame composition (page 12), each still sparkable.
+    // Photos 3+4 and 5+6 (and beyond) sit side by side as a two-frame composition, each still sparkable.
     bool pairs(int k) =>
         k + 1 < order.length &&
         order[k] is StoryPhoto<String, CandidatePrompt> &&
@@ -448,7 +513,12 @@ class _Story extends StatelessWidget {
 
     final identity = <Widget>[
       _Identity(candidate: c),
-      if (c.interests.isNotEmpty) _Interests(interests: c.interests),
+      // At most five key interests (owner, 2026-12-09), in the person's own order — text-first chips.
+      if (c.interests.isNotEmpty)
+        _Interests(interests: c.interests.take(5).toList()),
+      // The real Chemistry Cue: ONLY when the server says an interest is shared.
+      if (c.interests.any((i) => i.shared))
+        _SharedCue(interest: c.interests.firstWhere((i) => i.shared).label),
       if (bio.isNotEmpty) _About(name: c.displayName, bio: bio),
     ];
     final heroFirst = order.isNotEmpty && order.first is StoryPhoto;
@@ -461,7 +531,12 @@ class _Story extends StatelessWidget {
       if (!heroFirst) ...identity,
       for (var k = 0; k < order.length; k++)
         if (!(k > 0 && pairs(k - 1))) ...[
-          if (k == beyondAt) _Chapter(2, l10n.storyChapterBeyond),
+          if (k == beyondAt) ...[
+            _Chapter(2, l10n.storyChapterBeyond),
+            // CR-079: the person's shown facts, at the start of Beyond the Photo.
+            if (_AtAGlance.facts(context, c).isNotEmpty)
+              _AtAGlance(candidate: c),
+          ],
           if (pairs(k))
             _PhotoPair(
               left: order[k] as StoryPhoto<String, CandidatePrompt>,
@@ -475,6 +550,9 @@ class _Story extends StatelessWidget {
           // The identity sits UNDER the hero, never over it.
           if (k == 0 && heroFirst) ...identity,
         ],
+      // Without a Beyond-the-Photo chapter, At a glance still has a place: just before Let's Connect.
+      if (beyondAt < 0 && _AtAGlance.facts(context, c).isNotEmpty)
+        _AtAGlance(candidate: c),
       _Chapter(3, l10n.storyChapterConnect),
       if (c.secretSpark) _SecretTeaser(name: c.displayName),
       _Invitation(
@@ -486,22 +564,24 @@ class _Story extends StatelessWidget {
     ];
 
     return ListView.builder(
-      padding: const EdgeInsets.fromLTRB(
-        Layout.gutter,
-        Space.s3,
-        Layout.gutter,
-        Space.s8,
-      ),
+      padding: const EdgeInsets.fromLTRB(0, Space.s3, 0, Space.s8),
       itemCount: passages.length,
+      // The HERO is wider and more cinematic: it reaches closer to the screen edges than everything else.
       itemBuilder: (context, i) => Padding(
-        padding: EdgeInsets.only(top: i == 0 ? 0 : Space.s4),
+        padding: EdgeInsets.fromLTRB(
+          passages[i] is _Hero ? Space.s2 : Layout.gutter,
+          i == 0 ? 0 : Space.s4,
+          passages[i] is _Hero ? Space.s2 : Layout.gutter,
+          0,
+        ),
         child: passages[i],
       ),
     );
   }
 }
 
-/// A chapter marker: a short gold rule and "01 / 03 — FIRST IMPRESSION", read as a heading.
+/// A chapter heading — a SECTION LABEL, never a control: a short gold dash and the name in gold capitals
+/// ("— FIRST IMPRESSION"). Never numbered, no dots (owner, 2026-12-09). A screen reader hears the name as a heading.
 class _Chapter extends StatelessWidget {
   const _Chapter(this.index, this.name);
 
@@ -509,20 +589,33 @@ class _Chapter extends StatelessWidget {
   final String name;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: Space.s2),
-    child: Semantics(
-      header: true,
-      child: Row(
+  Widget build(BuildContext context) => Semantics(
+    header: true,
+    container: true,
+    label: name,
+    excludeSemantics: true,
+    // A later chapter gets more room above it: the space marks the turn, with no arrow or divider.
+    child: Padding(
+      padding: EdgeInsets.only(top: index == 1 ? Space.s2 : Space.s8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 18,
-            height: 1.4,
-            decoration: const BoxDecoration(gradient: BrandGold.sheen),
-          ),
-          const SizedBox(width: Space.s2),
-          Flexible(
-            child: TheatreChapterMarker(index: index, total: 3, label: name),
+          Row(
+            children: [
+              // The restrained dash before the name ("— FIRST IMPRESSION"): drawn, not a character.
+              Container(width: 16, height: 1.4, color: BrandGold.mid),
+              const SizedBox(width: Space.s2),
+              Flexible(
+                child: BrandText(
+                  name.toUpperCase(),
+                  TypeScale.label.copyWith(
+                    letterSpacing: 1.6,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  BrandGold.brightGold,
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -546,10 +639,10 @@ class _Hero extends StatelessWidget {
       children: [
         LayoutBuilder(
           builder: (context, box) {
-            // Portrait, and never taller than most of the window, so the name is always just below it.
-            final height = (box.maxWidth * 5 / 4).clamp(
+            // A tall cinematic portrait, never taller than most of the window, so the name is always just below it.
+            final height = (box.maxWidth * 4 / 3).clamp(
               0.0,
-              MediaQuery.sizeOf(context).height * 0.62,
+              MediaQuery.sizeOf(context).height * 0.66,
             );
             return _Framed(
               height: height,
@@ -725,7 +818,8 @@ class _Fact extends StatelessWidget {
   );
 }
 
-/// Compact interest tags. One the viewer also chose carries the gold edge and a check — a fact, never a score.
+/// Their key interests as text-first chips (owner, 2026-12-09: no per-interest icons). One the viewer also chose has a
+/// gold edge and says so to assistive technology — a fact, never a score.
 class _Interests extends StatelessWidget {
   const _Interests({required this.interests});
 
@@ -745,39 +839,72 @@ class _Interests extends StatelessWidget {
             excludeSemantics: true,
             child: Container(
               padding: const EdgeInsets.symmetric(
-                horizontal: Space.s3,
-                vertical: 6,
+                horizontal: Space.s4,
+                vertical: Space.s2,
               ),
               decoration: ShapeDecoration(
                 color: BrandGold.card,
                 shape: StadiumBorder(
                   side: BorderSide(
-                    color: i.shared ? BrandGold.light : BrandGold.cardEdge,
+                    color: i.shared ? BrandGold.light : BrandGold.hairlineGold,
                     width: i.shared ? 1.2 : 1,
                   ),
                 ),
               ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (i.shared) ...[
-                    const Icon(Icons.check, size: 14, color: BrandGold.light),
-                    const SizedBox(width: 4),
-                  ],
-                  Flexible(
-                    child: BrandText(
-                      i.label,
-                      TypeScale.label,
-                      i.shared ? BrandGold.light : BrandGold.textPrimary,
-                    ),
-                  ),
-                ],
+              child: BrandText(
+                i.label,
+                TypeScale.body,
+                i.shared ? BrandGold.light : BrandGold.textPrimary,
               ),
             ),
           ),
       ],
     );
   }
+}
+
+/// THE CHEMISTRY CUE: "You both enjoy Hiking" — shown ONLY when the server marks an interest as shared. A fact about
+/// two people's choices, never a score, never inferred.
+class _SharedCue extends StatelessWidget {
+  const _SharedCue({required this.interest});
+
+  final String interest;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Row(
+        children: [
+          const ExcludeSemantics(
+            child: Icon(
+              Icons.auto_awesome,
+              size: 20,
+              color: BrandGold.brightGold,
+            ),
+          ),
+          const SizedBox(width: Space.s2),
+          Expanded(
+            child: BrandText(
+              L10n.of(context).storySharedInterest(interest),
+              TypeScale.bodyL.copyWith(fontWeight: FontWeight.w500),
+              BrandGold.light,
+            ),
+          ),
+        ],
+      ),
+      const SizedBox(height: Space.s3),
+      // A thin line of gold light under the cue — light, never a divider box.
+      Container(
+        height: 1,
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            colors: [Color(0x00F0C94A), BrandGold.mid, Color(0x00F0C94A)],
+          ),
+        ),
+      ),
+    ],
+  );
 }
 
 /// Their bio, quietly, inside First Impression.
@@ -791,139 +918,130 @@ class _About extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      BrandText(
-        L10n.of(context).discoverAboutTitle(name),
-        TypeScale.label.copyWith(fontWeight: FontWeight.w600),
-        BrandGold.light,
+      Semantics(
+        header: true,
+        child: BrandText(
+          L10n.of(context).storyInTheirWords.toUpperCase(),
+          TypeScale.label.copyWith(
+            letterSpacing: 1.4,
+            fontWeight: FontWeight.w600,
+          ),
+          BrandGold.light,
+        ),
       ),
-      const SizedBox(height: Space.s1),
-      BrandText(bio, TypeScale.bodyL, BrandGold.textPrimary),
+      const SizedBox(height: Space.s2),
+      // Their own words, set as an editorial quote: a gold mark and a larger serif italic line.
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const ExcludeSemantics(
+            child: Icon(
+              Icons.format_quote_rounded,
+              size: 30,
+              color: BrandGold.mid,
+            ),
+          ),
+          const SizedBox(width: Space.s2),
+          Expanded(
+            child: BrandText(
+              bio,
+              TypeScale.displayM.copyWith(
+                fontStyle: FontStyle.italic,
+                fontWeight: FontWeight.w400,
+                fontSize: 22,
+                height: 1.4,
+              ),
+              BrandGold.textPrimary,
+              isDisplay: true,
+            ),
+          ),
+        ],
+      ),
     ],
   );
 }
 
-/// A question and the person's own answer. Three variants rotate so a story never reads as identical boxes: a quote
-/// card, an open passage held by a gold rule, and a warm framed card with the question above a hairline.
-class _AnswerCard extends StatelessWidget {
-  const _AnswerCard({
+/// A question and the person's own answer, in ONE of three controlled styles that rotate by position, so a story never
+/// reads as identical boxes: (0) a dark framed card, (1) an editorial passage with no card, (2) a gold accent line.
+/// The answer is set in serif; the words are theirs and never translated. Its Spark sits BESIDE it, never over a photo.
+class _AnswerPassage extends StatelessWidget {
+  const _AnswerPassage({
     required this.prompt,
-    required this.variant,
+    required this.style,
     required this.onSpark,
     required this.sparkLabel,
   });
 
   final CandidatePrompt prompt;
-  final int variant;
+  final int style;
   final VoidCallback? onSpark;
   final String sparkLabel;
 
   @override
   Widget build(BuildContext context) {
-    final answerStyle = TypeScale.title.copyWith(
-      fontWeight: FontWeight.w400,
-      height: 1.45,
+    final body = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          header: true,
+          child: BrandText(
+            prompt.question,
+            TypeScale.body.copyWith(fontWeight: FontWeight.w600),
+            BrandGold.light,
+          ),
+        ),
+        const SizedBox(height: Space.s2),
+        BrandText(
+          prompt.answer,
+          TypeScale.displayM.copyWith(fontSize: 22, height: 1.35),
+          BrandGold.ivory,
+          isDisplay: true,
+        ),
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: _SparkMoment(onSpark: onSpark, label: sparkLabel),
+        ),
+      ],
     );
-    final question = Semantics(
-      header: true,
-      child: BrandText(
-        prompt.question,
-        TypeScale.bodyL.copyWith(fontWeight: FontWeight.w600),
-        BrandGold.light,
-      ),
-    );
-    final answer = BrandText(prompt.answer, answerStyle, BrandGold.textPrimary);
-    final spark = Align(
-      alignment: Alignment.centerRight,
-      child: _SparkMoment(onSpark: onSpark, label: sparkLabel),
-    );
-    return switch (variant % 3) {
+    return switch (style) {
+      // The dark framed card: OPAQUE charcoal (rule 27), a faint gold edge.
       0 => Container(
         padding: const EdgeInsets.fromLTRB(
           Space.s4,
           Space.s4,
+          Space.s3,
           Space.s2,
-          Space.s1,
-        ),
-        decoration: BoxDecoration(
-          color: BrandGold.card,
-          borderRadius: BorderRadius.circular(Radii.object),
-          border: Border.all(color: BrandGold.cardEdge),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            question,
-            const SizedBox(height: Space.s1),
-            const Align(
-              alignment: Alignment.centerLeft,
-              child: ExcludeSemantics(
-                child: Icon(
-                  Icons.format_quote_rounded,
-                  size: 28,
-                  color: BrandGold.mid,
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(right: Space.s2),
-              child: answer,
-            ),
-            spark,
-          ],
-        ),
-      ),
-      1 => Container(
-        padding: const EdgeInsets.only(left: Space.s4),
-        decoration: const BoxDecoration(
-          border: Border(left: BorderSide(color: BrandGold.mid, width: 2)),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            question,
-            const SizedBox(height: Space.s2),
-            answer,
-            spark,
-          ],
-        ),
-      ),
-      _ => Container(
-        padding: const EdgeInsets.fromLTRB(
-          Space.s4,
-          Space.s4,
-          Space.s2,
-          Space.s1,
         ),
         decoration: BoxDecoration(
           gradient: const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color(0xFF1C150D), Color(0xFF120E09)],
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [BrandGold.charcoalHigh, BrandGold.charcoal],
           ),
           borderRadius: BorderRadius.circular(Radii.object),
-          border: Border.all(color: BrandGold.ring),
+          border: Border.all(color: BrandGold.hairlineGold),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            question,
-            const SizedBox(height: Space.s2),
-            Container(height: 1, color: BrandGold.cardEdge),
-            const SizedBox(height: Space.s3),
-            Padding(
-              padding: const EdgeInsets.only(right: Space.s2),
-              child: answer,
-            ),
-            spark,
-          ],
-        ),
+        child: body,
       ),
+      // The gold accent line.
+      2 => Container(
+        padding: const EdgeInsetsDirectional.only(start: Space.s4),
+        decoration: const BoxDecoration(
+          border: BorderDirectional(
+            start: BorderSide(color: BrandGold.mid, width: 2),
+          ),
+        ),
+        child: body,
+      ),
+      // Editorial: no card at all.
+      _ => body,
     };
   }
 }
 
-/// The locked Secret Spark teaser: a lock, a name and one sentence. NO image, thumbnail, blur, colour or metadata
-/// derived from the photo — the feed carries only a yes/no flag.
+/// THE SECRET SPARK CARD: a rose-tinted, OPAQUE panel (rule 27) with the lock, the title and one sentence, and the
+/// brand's own crystal heart. The heart is PAINTED BRAND ARTWORK — never an image, thumbnail, blur, colour or anything
+/// else derived from the private photo; the feed carries only a yes/no flag.
 class _SecretTeaser extends StatelessWidget {
   const _SecretTeaser({required this.name});
 
@@ -935,56 +1053,64 @@ class _SecretTeaser extends StatelessWidget {
     return Semantics(
       container: true,
       child: Container(
-        padding: const EdgeInsets.all(Space.s4),
+        padding: const EdgeInsets.fromLTRB(
+          Space.s4,
+          Space.s4,
+          Space.s3,
+          Space.s4,
+        ),
         decoration: BoxDecoration(
-          color: BrandGold.card,
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFF2A0F1C), Color(0xFF1A0B14), Color(0xFF120A10)],
+          ),
           borderRadius: BorderRadius.circular(Radii.object),
-          border: Border.all(color: BrandGold.cardEdge),
+          border: Border.all(color: BrandGold.rose.withValues(alpha: 0.45)),
         ),
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Container(
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(color: BrandGold.ring),
-                color: BrandGold.black,
-              ),
-              child: const ExcludeSemantics(
-                child: Icon(
-                  Icons.lock_outline,
-                  size: 22,
-                  color: BrandGold.light,
-                ),
-              ),
-            ),
-            const SizedBox(width: Space.s3),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  BrandText(
-                    l10n.secretTeaserTitle,
-                    TypeScale.bodyL.copyWith(fontWeight: FontWeight.w600),
-                    BrandGold.light,
-                    header: true,
+                  Row(
+                    children: [
+                      const ExcludeSemantics(
+                        child: Icon(
+                          Icons.lock_rounded,
+                          size: 22,
+                          color: BrandGold.brightGold,
+                        ),
+                      ),
+                      const SizedBox(width: Space.s2),
+                      Flexible(
+                        child: BrandText(
+                          l10n.secretTeaserTitle,
+                          TypeScale.displayM.copyWith(fontSize: 22),
+                          BrandGold.light,
+                          isDisplay: true,
+                          header: true,
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: Space.s1),
-                  // CHEMISTRY THEATRE (page 20): a private sealed invitation, not a public tease — no image at all.
-                  BrandText(
-                    l10n.secretTeaserHeadline,
-                    TypeScale.title,
-                    BrandGold.textPrimary,
-                  ),
-                  const SizedBox(height: Space.s1),
+                  const SizedBox(height: Space.s2),
                   BrandText(
                     l10n.secretTeaserBody(name),
                     TypeScale.body,
                     BrandGold.textSecondary,
                   ),
                 ],
+              ),
+            ),
+            const SizedBox(width: Space.s3),
+            const ExcludeSemantics(
+              child: SizedBox(
+                width: 76,
+                height: 70,
+                child: CustomPaint(painter: _CrystalHeart()),
               ),
             ),
           ],
@@ -994,7 +1120,119 @@ class _SecretTeaser extends StatelessWidget {
   }
 }
 
-/// The Chemistry Invitation: game-led, once, at the end of the story. The existing invite-to-play decision.
+/// The brand's crystal heart, painted: rose facets lit from the upper left, a gold rim and a small keyhole. Artwork
+/// only — it carries no meaning the words beside it do not already say.
+class _CrystalHeart extends CustomPainter {
+  const _CrystalHeart();
+
+  @override
+  void paint(Canvas canvas, Size s) {
+    final w = s.width, h = s.height;
+    final heart = Path()
+      ..moveTo(w * 0.5, h * 0.96)
+      ..cubicTo(w * 0.12, h * 0.70, -w * 0.02, h * 0.38, w * 0.16, h * 0.16)
+      ..cubicTo(w * 0.30, -h * 0.02, w * 0.48, h * 0.06, w * 0.5, h * 0.24)
+      ..cubicTo(w * 0.52, h * 0.06, w * 0.70, -h * 0.02, w * 0.84, h * 0.16)
+      ..cubicTo(w * 1.02, h * 0.38, w * 0.88, h * 0.70, w * 0.5, h * 0.96)
+      ..close();
+    final rect = Offset.zero & s;
+    // A soft rose light behind it.
+    canvas.drawCircle(
+      Offset(w * 0.5, h * 0.52),
+      w * 0.62,
+      Paint()
+        ..shader =
+            RadialGradient(
+              colors: [
+                BrandGold.rose.withValues(alpha: 0.35),
+                BrandGold.rose.withValues(alpha: 0),
+              ],
+            ).createShader(
+              Rect.fromCircle(
+                center: Offset(w * 0.5, h * 0.52),
+                radius: w * 0.62,
+              ),
+            ),
+    );
+    canvas.drawPath(
+      heart,
+      Paint()
+        ..shader = const RadialGradient(
+          center: Alignment(-0.4, -0.5),
+          radius: 1.1,
+          colors: [
+            Color(0xFFF07AA8),
+            BrandGold.rose,
+            BrandGold.roseDeep,
+            Color(0xFF3A0820),
+          ],
+          stops: [0, 0.35, 0.75, 1],
+        ).createShader(rect),
+    );
+    // Facets: a few straight cuts, lighter on the lit side.
+    canvas.save();
+    canvas.clipPath(heart);
+    final cut = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.8;
+    for (final (a, b, alpha) in [
+      (Offset(w * 0.5, h * 0.24), Offset(w * 0.5, h * 0.96), 0.30),
+      (Offset(w * 0.16, h * 0.16), Offset(w * 0.5, h * 0.60), 0.35),
+      (Offset(w * 0.84, h * 0.16), Offset(w * 0.5, h * 0.60), 0.18),
+      (Offset(w * 0.04, h * 0.42), Offset(w * 0.96, h * 0.42), 0.16),
+      (Offset(w * 0.30, h * 0.02), Offset(w * 0.24, h * 0.70), 0.22),
+      (Offset(w * 0.70, h * 0.02), Offset(w * 0.76, h * 0.70), 0.12),
+    ]) {
+      canvas.drawLine(
+        a,
+        b,
+        cut..color = BrandGold.highlight.withValues(alpha: alpha),
+      );
+    }
+    // The upper-left highlight plane.
+    canvas.drawPath(
+      Path()
+        ..moveTo(w * 0.16, h * 0.16)
+        ..lineTo(w * 0.36, h * 0.10)
+        ..lineTo(w * 0.30, h * 0.40)
+        ..close(),
+      Paint()..color = BrandGold.highlight.withValues(alpha: 0.22),
+    );
+    canvas.restore();
+    // The gold rim.
+    canvas.drawPath(
+      heart,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.4
+        ..shader = const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [BrandGold.highlight, BrandGold.mid, BrandGold.dark],
+        ).createShader(rect),
+    );
+    // A small keyhole: the photo is kept, by choice.
+    final k = Offset(w * 0.5, h * 0.50);
+    final ink = Paint()..color = const Color(0xFF2A0716);
+    canvas.drawCircle(k, w * 0.065, ink);
+    canvas.drawPath(
+      Path()
+        ..moveTo(k.dx - w * 0.04, k.dy + h * 0.02)
+        ..lineTo(k.dx + w * 0.04, k.dy + h * 0.02)
+        ..lineTo(k.dx + w * 0.025, k.dy + h * 0.17)
+        ..lineTo(k.dx - w * 0.025, k.dy + h * 0.17)
+        ..close(),
+      ink,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_CrystalHeart old) => false;
+}
+
+/// The Chemistry Invitation, once, at the end of the story — a gold-edged card with the game mark, "Start with a game,
+/// {name}", the four approved steps (owner, 2026-12-09: compact, no arrows) and the existing invite-to-play decision.
+/// Chat is the LAST step, never the first (rules 16, 78).
 class _Invitation extends StatelessWidget {
   const _Invitation({required this.name, required this.onInvite});
 
@@ -1004,6 +1242,12 @@ class _Invitation extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = L10n.of(context);
+    final steps = [
+      l10n.storyFlowBothSpark,
+      l10n.storyFlowPlay,
+      l10n.storyFlowKeepTalking,
+      l10n.storyFlowChat,
+    ];
     return Container(
       padding: const EdgeInsets.all(Space.s5),
       decoration: BoxDecoration(
@@ -1018,34 +1262,55 @@ class _Invitation extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const ExcludeSemantics(
-            child: Row(
-              children: [
-                Icon(
-                  Icons.sports_esports_outlined,
-                  size: 28,
-                  color: BrandGold.light,
-                ),
-                SizedBox(width: Space.s2),
-                Icon(Icons.auto_awesome, size: 20, color: BrandGold.mid),
-              ],
+          const Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: ExcludeSemantics(
+              child: Icon(
+                Icons.sports_esports_rounded,
+                size: 30,
+                color: BrandGold.brightGold,
+              ),
             ),
-          ),
-          const SizedBox(height: Space.s3),
-          BrandText(
-            l10n.sparkInviteTitle(name),
-            TypeScale.displayM,
-            BrandGold.textPrimary,
-            isDisplay: true,
-            header: true,
           ),
           const SizedBox(height: Space.s2),
           BrandText(
-            l10n.sparkInviteBody,
-            TypeScale.body,
-            BrandGold.textSecondary,
+            l10n.sparkInviteTitle(name),
+            TypeScale.displayM,
+            BrandGold.ivory,
+            isDisplay: true,
+            header: true,
           ),
-          const SizedBox(height: Space.s5),
+          const SizedBox(height: Space.s4),
+          // The four steps, compact: a small gold numeral and the step, one per line.
+          for (var k = 0; k < steps.length; k++)
+            Padding(
+              padding: const EdgeInsets.only(bottom: Space.s2),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(
+                    width: 24,
+                    child: ExcludeSemantics(
+                      child: BrandText(
+                        '${k + 1}',
+                        TypeScale.body.copyWith(fontWeight: FontWeight.w600),
+                        BrandGold.mid,
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: BrandText(
+                      steps[k],
+                      TypeScale.body,
+                      k == steps.length - 1
+                          ? BrandGold.light
+                          : BrandGold.textPrimary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          const SizedBox(height: Space.s4),
           // Its own accessibility node (it would otherwise merge with the passage's text).
           Semantics(
             container: true,
@@ -1128,10 +1393,19 @@ class _SparkMoment extends StatelessWidget {
 /// A person's photo. A signed link that has expired or fails shows the stand-in field, never a broken glyph. Decoded
 /// near its display size rather than at the photo's full resolution.
 class PersonPhoto extends StatelessWidget {
-  const PersonPhoto({required this.url, this.fit = BoxFit.cover, super.key});
+  const PersonPhoto({
+    required this.url,
+    this.fit = BoxFit.cover,
+    this.alignment = Alignment.center,
+    super.key,
+  });
 
   final String url;
   final BoxFit fit;
+
+  /// Where a cover crop keeps its weight. No focal-point data exists, so a portrait favours its upper part, where a
+  /// face usually is — never a guess about the person.
+  final Alignment alignment;
 
   @override
   Widget build(BuildContext context) => Image(
@@ -1141,11 +1415,14 @@ class PersonPhoto extends StatelessWidget {
       policy: ResizeImagePolicy.fit,
     ),
     fit: fit,
+    alignment: alignment,
     excludeFromSemantics: true,
     gaplessPlayback: true,
-    errorBuilder: (context, _, _) => const PlaceholderMedia(label: false),
+    // DISCOVER LANDING (2026-12-06): a link that fails shows the dark faceted silhouette, never a grey block.
+    errorBuilder: (context, _, _) => const PhotoUnavailable(),
     frameBuilder: (context, child, frame, sync) =>
-        sync || frame != null ? child : const PlaceholderMedia(label: false),
+        // CHEMISTRY FIELD (2026-12-06): a photo still arriving is a dark skeleton, never a bright block.
+        sync || frame != null ? child : const PhotoSkeleton(),
   );
 }
 
@@ -1167,9 +1444,14 @@ class DiscoverActions extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = L10n.of(context);
     return Container(
+      // CHEMISTRY FIELD (2026-12-06): the controls stand IN the scene — the aurora continues behind them, deepened
+      // toward the bottom so the two buttons keep their contrast — never on a separate black band.
       decoration: const BoxDecoration(
-        color: BrandGold.black,
-        border: Border(top: BorderSide(color: BrandGold.cardEdge)),
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0x00070708), Color(0xB3070708)],
+        ),
       ),
       padding: const EdgeInsets.fromLTRB(
         Layout.gutter,
@@ -1182,7 +1464,7 @@ class DiscoverActions extends StatelessWidget {
         children: [
           _CircleAction(
             glyph: Icons.close,
-            label: l10n.sparkPass,
+            label: l10n.discoverPassProfile,
             onPressed: onDecide == null
                 ? null
                 : () => onDecide!(DiscoveryDecision.pass),
@@ -1210,6 +1492,7 @@ class _CircleAction extends StatelessWidget {
     this.gold = false,
   });
 
+  static const size = 60.0;
   final IconData glyph;
   final String label;
   final VoidCallback? onPressed;
@@ -1231,18 +1514,19 @@ class _CircleAction extends StatelessWidget {
           opacity: onPressed == null ? 0.5 : 1.0,
           duration: motion.duration(MotionDuration.instant, isMovement: false),
           child: Container(
-            width: 60,
-            height: 60,
+            width: size,
+            height: size,
             alignment: Alignment.center,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              gradient: gold ? BrandGold.sheen : null,
+              // Metallic champagne to gold, lit from above — never a flat, bright, casino yellow.
+              gradient: gold ? BrandGold.buttonGradient : null,
               color: gold ? null : BrandGold.card,
               border: gold ? null : Border.all(color: BrandGold.ring),
             ),
             child: Icon(
               glyph,
-              size: 26,
+              size: size * 0.43,
               color: gold ? BrandGold.onGold : BrandGold.light,
             ),
           ),
@@ -1258,9 +1542,16 @@ class _CircleAction extends StatelessWidget {
 /// centre, a display headline and the onward routes as pills. **A quiet room,
 /// not a broken screen** (M2-Surface-Language §1).
 class DiscoverEmpty extends StatelessWidget {
-  const DiscoverEmpty({required this.onAdjustPreferences, super.key});
+  const DiscoverEmpty({
+    required this.onAdjustPreferences,
+    this.onRetry,
+    super.key,
+  });
 
   final VoidCallback onAdjustPreferences;
+
+  /// Looks again with the SAME preferences — never widens anything without the person's say.
+  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -1290,6 +1581,14 @@ class DiscoverEmpty extends StatelessWidget {
                 onPressed: onAdjustPreferences,
                 emphasis: PillEmphasis.filled,
               ),
+              if (onRetry != null) ...[
+                const SizedBox(height: Space.s3),
+                Pill(
+                  label: l10n.errorRetry,
+                  onPressed: onRetry!,
+                  emphasis: PillEmphasis.outlined,
+                ),
+              ],
             ],
           ),
         ),
@@ -1310,176 +1609,281 @@ class SparkPreview {
   final String? answer;
 }
 
-/// DISCOVER COVER (page 11): open someone's story. The full-bleed hero, a scrim beneath the words (rule 26), a faint
-/// rose and teal frame of light, the chapter marker, name and age, the distance BAND, at most three interests (more on
-/// request), and ONE filled action — Open Story. Pass and Spark are secondary. No stacked cards, no swipe.
-class _Cover extends StatefulWidget {
-  const _Cover({
-    required this.candidate,
-    required this.photo,
-    required this.loading,
-    required this.onOpen,
-    required this.onPass,
-    required this.onSpark,
-    super.key,
+// ================================================================ DISCOVER LANDING (owner's brief, 2026-12-06)
+
+/// THE FIRST IMPRESSION: the Discover landing for ONE person. The editorial title and Filters, the Chemistry Trail
+/// (chapter 1 of the person's story), ONE tall hero card that opens the story, and Pass and Spark below it — never over
+/// the photograph. No deck, no stack, no swipe. A Spark is an expression of interest: it never opens chat (rules 16, 78).
+///
+/// The same frame holds the loading skeleton ([DiscoverLoading]), so nothing moves when the person arrives.
+class _FirstImpression extends StatelessWidget {
+  const _FirstImpression({
+    required this.card,
+    required this.actions,
+    this.onFilters,
   });
 
-  final Candidate candidate;
-  final String? photo;
-  final bool loading;
-  final VoidCallback onOpen;
-  final VoidCallback? onPass;
-  final VoidCallback? onSpark;
-
-  @override
-  State<_Cover> createState() => _CoverState();
-}
-
-class _CoverState extends State<_Cover> {
-  bool _allInterests = false;
+  final Widget card;
+  final Widget actions;
+  final VoidCallback? onFilters;
 
   @override
   Widget build(BuildContext context) {
     final l10n = L10n.of(context);
-    final c = widget.candidate;
-    final shown = _allInterests ? c.interests : c.interests.take(3).toList();
-    final more = c.interests.length - shown.length;
-    return Stack(
-      fit: StackFit.expand,
+    final compact =
+        MediaQuery.sizeOf(context).width < 380 ||
+        MediaQuery.textScalerOf(context).scale(14) / 14 > 1.3;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (widget.photo != null)
-          Semantics(
-            image: true,
-            label: l10n.discoverPhotoPosition(1, 1),
-            child: PersonPhoto(url: widget.photo!),
-          )
-        else
-          PlaceholderMedia(label: !widget.loading),
-        // Faint rose and teal framing light along the two edges: two people, never a state colour.
-        const IgnorePointer(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  Color(0x33B42A68),
-                  Color(0x00000000),
-                  Color(0x00000000),
-                  Color(0x3318A0A3),
-                ],
-                stops: [0, 0.12, 0.88, 1],
-              ),
-            ),
-          ),
-        ),
-        // The scrim the words sit on, darkest at the bottom.
-        const IgnorePointer(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                stops: [0, 0.45, 0.75, 1],
-                colors: [
-                  Color(0x00070708),
-                  Color(0x33070708),
-                  Color(0xCC070708),
-                  Color(0xF5070708),
-                ],
-              ),
-            ),
-          ),
-        ),
-        // Anchored to the bottom, and scrollable when large text needs more room than the cover has.
-        Positioned.fill(
-          child: SingleChildScrollView(
-            reverse: true,
+        _LandingHeader(onFilters: onFilters, compact: compact),
+        Expanded(
+          child: Padding(
             padding: const EdgeInsets.fromLTRB(
               Layout.gutter,
-              Space.s4,
+              Space.s2,
               Layout.gutter,
-              Space.s4,
+              0,
             ),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                TheatreChapterMarker(
-                  index: 1,
-                  total: 3,
-                  label: l10n.storyChapterFirst,
-                ),
-                const SizedBox(height: Space.s2),
-                _Identity(candidate: c),
-                if (shown.isNotEmpty) ...[
-                  const SizedBox(height: Space.s3),
-                  _Interests(interests: shown),
-                  if (more > 0) ...[
-                    const SizedBox(height: Space.s2),
-                    Semantics(
-                      button: true,
-                      child: BrandTap(
-                        radius: BorderRadius.circular(16),
-                        onTap: () => setState(() => _allInterests = true),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            vertical: Space.s2,
-                          ),
-                          child: BrandText(
-                            l10n.coverMoreInterests(more),
-                            TypeScale.label,
-                            BrandGold.champagneSolid,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ],
-                const SizedBox(height: Space.s5),
-                SizedBox(
-                  width: double.infinity,
-                  child: BrandButton(
-                    key: const ValueKey('discover-open-story'),
-                    label: l10n.coverOpenStory,
-                    trailing: const Icon(
-                      Icons.arrow_forward,
-                      size: 22,
-                      color: BrandGold.onGold,
-                    ),
-                    onPressed: widget.onOpen,
-                  ),
-                ),
+                _Chapter(1, l10n.storyChapterFirst),
                 const SizedBox(height: Space.s3),
-                Row(
-                  children: [
-                    Expanded(
-                      child: BrandButton(
-                        label: l10n.sparkPass,
-                        kind: BrandButtonKind.outline,
-                        onPressed: widget.onPass,
-                      ),
-                    ),
-                    const SizedBox(width: Space.s3),
-                    Expanded(
-                      child: BrandButton(
-                        label: l10n.sparkSend,
-                        kind: BrandButtonKind.outline,
-                        leading: const Icon(
-                          Icons.auto_awesome,
-                          size: 18,
-                          color: BrandGold.light,
-                        ),
-                        onPressed: widget.onSpark,
-                      ),
-                    ),
-                  ],
-                ),
+                Expanded(child: _CardBox(card: card)),
               ],
             ),
           ),
         ),
+        actions,
       ],
     );
   }
+}
+
+/// "Discover" in warm ivory editorial serif, and the Filters capsule. No card around either.
+class _LandingHeader extends StatelessWidget {
+  const _LandingHeader({required this.onFilters, required this.compact});
+
+  final VoidCallback? onFilters;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = L10n.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        Layout.gutter,
+        Space.s3,
+        Layout.gutter,
+        Space.s2,
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: BrandText(
+              l10n.tabDiscover,
+              compact ? TypeScale.displayL : TypeScale.displayXl,
+              BrandGold.ivory,
+              isDisplay: true,
+              header: true,
+              maxLines: 1,
+            ),
+          ),
+          if (onFilters != null)
+            Semantics(
+              container: true,
+              button: true,
+              label: l10n.discoverFilters,
+              excludeSemantics: true,
+              child: BrandTap(
+                radius: const BorderRadius.all(Radius.circular(28)),
+                onTap: onFilters,
+                child: Container(
+                  constraints: const BoxConstraints(minHeight: 52),
+                  padding: const EdgeInsets.symmetric(horizontal: Space.s5),
+                  decoration: const ShapeDecoration(
+                    color: BrandGold.card,
+                    shape: StadiumBorder(
+                      side: BorderSide(color: BrandGold.hairlineGold),
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.tune, size: 20, color: BrandGold.light),
+                      const SizedBox(width: Space.s2),
+                      BrandText(
+                        l10n.discoverFilters,
+                        TypeScale.body,
+                        BrandGold.textPrimary,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Sizes the hero: a tall portrait (about 0.68 wide to 1 high) that fills what the screen has and never more, with a
+/// thin line of gold light where it meets the actions — light, never a drop shadow.
+class _CardBox extends StatelessWidget {
+  const _CardBox({required this.card});
+
+  final Widget card;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final room = box.maxHeight - Space.s3;
+      final width = box.maxWidth.clamp(0.0, room * 0.8);
+      // A tall portrait: as tall as the screen allows, up to about 0.6 wide to 1 high.
+      final height = room.clamp(0.0, width / 0.6);
+      return Align(
+        alignment: Alignment.topCenter,
+        child: SizedBox(
+          width: width,
+          height: height + Space.s3,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Positioned(
+                left: Space.s6,
+                right: Space.s6,
+                bottom: Space.s1,
+                height: 2,
+                child: const IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [
+                          Color(0x00F0C94A),
+                          BrandGold.brightGold,
+                          Color(0x00F0C94A),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              Positioned(
+                left: 0,
+                right: 0,
+                top: 0,
+                height: height,
+                child: card,
+              ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+}
+
+/// The loading card: the hero's shape in charcoal, a faceted texture and a slow champagne shimmer, with quiet blocks
+/// where the name, the distance and three interests will stand. Still under reduced motion.
+class _SkeletonCard extends StatelessWidget {
+  const _SkeletonCard();
+
+  @override
+  Widget build(BuildContext context) {
+    Widget block(double w, double h, {double r = 8}) => Container(
+      width: w,
+      height: h,
+      decoration: BoxDecoration(
+        color: BrandGold.champagneSolid.withValues(alpha: 0.07),
+        borderRadius: BorderRadius.circular(r),
+      ),
+    );
+    return ExcludeSemantics(
+      child: Container(
+        foregroundDecoration: const BoxDecoration(
+          borderRadius: _heroRadius,
+          border: Border.fromBorderSide(BorderSide(color: BrandGold.cardEdge)),
+        ),
+        child: ClipRRect(
+          borderRadius: _heroRadius,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              const PhotoSkeleton(),
+              Positioned(
+                left: Space.s5,
+                right: Space.s5,
+                bottom: Space.s5,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    block(170, 30),
+                    const SizedBox(height: Space.s3),
+                    block(120, 14),
+                    const SizedBox(height: Space.s4),
+                    Wrap(
+                      spacing: Space.s2,
+                      runSpacing: Space.s2,
+                      children: [
+                        block(64, 30, r: 15),
+                        block(84, 30, r: 15),
+                        block(72, 30, r: 15),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The height Pass and Spark take, kept while loading so nothing jumps when the person arrives.
+const _heroRadius = BorderRadius.all(Radius.circular(30));
+
+const _actionsHeight = 88.0 + Space.s3 * 2;
+
+/// DISCOVER — LOADING: the landing's own frame with the trail in place and the skeleton card where the person will
+/// stand. No spinner: we cannot know how long the feed will take.
+class DiscoverLoading extends StatelessWidget {
+  const DiscoverLoading({this.onFilters, super.key});
+
+  final VoidCallback? onFilters;
+
+  @override
+  Widget build(BuildContext context) => SurfaceScope(
+    surface: Surface.resolve(
+      surfaceClass: SurfaceClass.gallery,
+      systemBrightness: Brightness.dark,
+    ),
+    child: Material(
+      type: MaterialType.transparency,
+      child: ColoredBox(
+        color: BrandGold.black,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            const TwinninChemistryBackground(
+              variant: ChemistryVariant.discover,
+            ),
+            SafeArea(
+              bottom: false,
+              child: _FirstImpression(
+                onFilters: onFilters,
+                card: const _SkeletonCard(),
+                actions: const SizedBox(height: _actionsHeight),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 /// Scenes 3-4 (and 5-6): a two-frame cinematic composition, each frame keeping its own Spark.
@@ -1647,6 +2051,344 @@ class SparkSheet extends StatelessWidget {
                 label: l10n.sparkSheetCancel,
                 kind: BrandButtonKind.outline,
                 onPressed: onCancel,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// DS-01 Discover — the feed could not load: a compact panel and Try again.
+class DiscoverError extends StatelessWidget {
+  const DiscoverError({
+    required this.failure,
+    required this.onRetry,
+    super.key,
+  });
+
+  final DomainFailure failure;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = L10n.of(context);
+
+    final (headline, body) = switch (failure.kind) {
+      FailureKind.offline => (l10n.errorOfflineHeadline, l10n.errorOfflineBody),
+      FailureKind.unavailable => (
+        l10n.errorUnavailableHeadline,
+        l10n.errorUnavailableBody,
+      ),
+      FailureKind.rejected || FailureKind.unauthenticated => (
+        l10n.errorRejectedHeadline,
+        l10n.errorRejectedBody,
+      ),
+    };
+
+    // DISCOVER LANDING (2026-12-06): a compact, OPAQUE charcoal panel over the aurora (rule 27) with a muted-gold
+    // glyph and the approved wording — never raw error text, a server code or an identifier.
+    return PillAccentScope(
+      screenName: 'DS-01 Discover error',
+      child: ContentColumn(
+        child: Center(
+          child: Container(
+            padding: const EdgeInsets.all(Space.s6),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [BrandGold.charcoalHigh, BrandGold.charcoal],
+              ),
+              borderRadius: BorderRadius.circular(Radii.object),
+              border: Border.all(color: BrandGold.cardEdge),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ExcludeSemantics(
+                  child: Icon(
+                    failure.kind == FailureKind.offline
+                        ? Icons.wifi_off_rounded
+                        : Icons.cloud_off_outlined,
+                    size: 32,
+                    color: BrandGold.mid,
+                  ),
+                ),
+                const SizedBox(height: Space.s4),
+                TwinninText.displayM(headline, align: TextAlign.center),
+                const SizedBox(height: Space.s3),
+                TwinninText.body(
+                  body,
+                  ink: InkLevel.mid,
+                  align: TextAlign.center,
+                ),
+                const SizedBox(height: Space.s6),
+                Pill(
+                  label: l10n.errorRetry,
+                  onPressed: onRetry,
+                  emphasis: PillEmphasis.filled,
+                  expand: true,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// CR-079 — AT A GLANCE: ONLY the About You values this person chose to show (the server sends nothing else), as
+/// compact text-first chips in natural words ("Non-smoker", "No children"). System icons only for standardized facts.
+/// Never a hidden value, "Not set", "Private", "Matching only", a date of birth or "Interested in". The highest-signal
+/// facts first and at most [cap] of them — never every field; omitted entirely when nothing is shown.
+class _AtAGlance extends StatelessWidget {
+  const _AtAGlance({required this.candidate});
+
+  final Candidate candidate;
+
+  static const cap = 10;
+
+  /// The shown facts, highest signal first: what they are looking for and how, lifestyle, family, work and languages,
+  /// then identity and the rest.
+  static List<(IconData?, String)> facts(BuildContext context, Candidate c) {
+    final l10n = L10n.of(context);
+    final locale = Localizations.localeOf(context);
+    final d = c.details;
+    String? text(String k) => d[k] is String ? d[k] as String : null;
+    List<String> list(String k) =>
+        d[k] is List ? [for (final v in d[k] as List) '$v'] : const [];
+    String? own(String key) {
+      final code = text(key);
+      if (code == null) return null;
+      return code == 'self_describe'
+          ? (text('${key}_self') ?? optionLabel(l10n, key, code))
+          : optionLabel(l10n, key, code);
+    }
+
+    // A phrase that reads alone; empty (an unknown code) falls back to "Field: value".
+    String? phrase(String key, String Function(String) say) {
+      final code = text(key);
+      if (code == null) return null;
+      final p = say(code);
+      return p.isNotEmpty
+          ? p
+          : l10n.glanceFieldValue(detailLabel(l10n, key), own(key)!);
+    }
+
+    final out = <(IconData?, String)>[];
+    void add(IconData? icon, String? value) {
+      if (value != null && value.trim().isNotEmpty) out.add((icon, value));
+    }
+
+    add(Icons.favorite_border_rounded, own('intent'));
+    add(null, own('relationship_style'));
+    // The icon follows the answer: a no-smoking mark only for someone who does not smoke.
+    add(
+      text('smoking') == 'never'
+          ? Icons.smoke_free_rounded
+          : Icons.smoking_rooms_outlined,
+      phrase('smoking', l10n.glanceSmoking),
+    );
+    add(Icons.local_bar_outlined, phrase('drinking', l10n.glanceDrinking));
+    add(Icons.child_care_rounded, phrase('children', l10n.glanceChildren));
+    add(null, phrase('family_plans', l10n.glanceFamilyPlans));
+    add(Icons.work_outline_rounded, text('occupation'));
+    final languages = list('languages');
+    add(
+      Icons.translate_rounded,
+      languages.isEmpty
+          ? null
+          : [
+              for (final l in languages) optionLabel(l10n, 'languages', l),
+            ].join(' + '),
+    );
+    add(null, own('pronouns'));
+    final gender = text('gender');
+    add(
+      null,
+      gender == null
+          ? null
+          : (gender == 'self_describe'
+                ? text('gender_self')
+                : identityLabel(l10n, gender)),
+    );
+    if (d['trans'] == true) add(null, l10n.glanceTrans);
+    final cm = d['height_cm'];
+    add(
+      Icons.straighten_rounded,
+      cm is int ? heightLabel(l10n, cm, locale) : null,
+    );
+    add(Icons.school_outlined, own('education'));
+    add(Icons.home_outlined, text('hometown'));
+    add(Icons.eco_outlined, phrase('cannabis', l10n.glanceCannabis));
+    add(null, own('orientation'));
+    add(null, own('religion'));
+    final ethnicity = list('ethnicity');
+    add(
+      null,
+      ethnicity.isEmpty
+          ? null
+          : [
+              for (final e in ethnicity)
+                e == 'self_describe'
+                    ? (text('ethnicity_self') ??
+                          optionLabel(l10n, 'ethnicity', e))
+                    : optionLabel(l10n, 'ethnicity', e),
+            ].join(', '),
+    );
+    return out.take(cap).toList();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = L10n.of(context);
+    final shown = facts(context, candidate);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Semantics(
+          header: true,
+          child: BrandText(
+            l10n.glanceTitle.toUpperCase(),
+            TypeScale.label.copyWith(
+              letterSpacing: 1.4,
+              fontWeight: FontWeight.w600,
+            ),
+            BrandGold.light,
+          ),
+        ),
+        const SizedBox(height: Space.s3),
+        Wrap(
+          spacing: Space.s2,
+          runSpacing: Space.s2,
+          children: [
+            if (candidate.age > 0)
+              _GlanceChip(icon: null, label: '${candidate.age}'),
+            for (final (icon, label) in shown)
+              _GlanceChip(icon: icon, label: label),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _GlanceChip extends StatelessWidget {
+  const _GlanceChip({required this.icon, required this.label});
+
+  final IconData? icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(
+      horizontal: Space.s3,
+      vertical: Space.s2,
+    ),
+    decoration: const ShapeDecoration(
+      color: BrandGold.card,
+      shape: StadiumBorder(side: BorderSide(color: BrandGold.hairlineGold)),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (icon != null) ...[
+          ExcludeSemantics(child: Icon(icon, size: 16, color: BrandGold.light)),
+          const SizedBox(width: Space.s1),
+        ],
+        Flexible(
+          child: BrandText(label, TypeScale.body, BrandGold.textPrimary),
+        ),
+      ],
+    ),
+  );
+}
+
+/// 0137: what a request needs, while the SERVER says the profile essentials are not complete.
+class RequestGate {
+  const RequestGate({required this.missing, required this.onComplete});
+
+  /// The essentials still to add, already named ("Looking for"), or null when the server did not say which.
+  final String? missing;
+
+  /// Opens the person's own profile editor.
+  final VoidCallback onComplete;
+}
+
+/// FINISH YOUR PROFILE ESSENTIALS FIRST. Opaque charcoal with a thin gold edge, like the Spark sheet (rule 27): what a
+/// Spark or Game Now needs, what is still missing, "Complete my profile" and "Not now". Never a warning colour — an
+/// unfinished profile is not a failure.
+class EssentialsGateSheet extends StatelessWidget {
+  const EssentialsGateSheet({
+    required this.missing,
+    required this.onComplete,
+    required this.onLater,
+    super.key,
+  });
+
+  final String? missing;
+  final VoidCallback onComplete;
+  final VoidCallback onLater;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = L10n.of(context);
+    return Container(
+      key: const ValueKey('essentials-gate'),
+      decoration: const BoxDecoration(
+        color: BrandGold.charcoal,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        border: Border(top: BorderSide(color: BrandGold.ring)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            Layout.gutter,
+            Space.s5,
+            Layout.gutter,
+            Space.s4,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              BrandText(
+                l10n.essentialsGateTitle,
+                TypeScale.displayM,
+                BrandGold.headlineIvory,
+                isDisplay: true,
+                header: true,
+              ),
+              const SizedBox(height: Space.s2),
+              BrandText(
+                l10n.essentialsGateBody,
+                TypeScale.body,
+                BrandGold.textSecondary,
+              ),
+              if (missing != null) ...[
+                const SizedBox(height: Space.s2),
+                BrandText(
+                  l10n.profileEssentialsMissing(missing!),
+                  TypeScale.body.copyWith(fontWeight: FontWeight.w600),
+                  BrandGold.light,
+                ),
+              ],
+              const SizedBox(height: Space.s5),
+              BrandButton(
+                key: const ValueKey('essentials-gate-complete'),
+                label: l10n.essentialsGateAction,
+                onPressed: onComplete,
+              ),
+              const SizedBox(height: Space.s2),
+              BrandButton(
+                label: l10n.essentialsGateLater,
+                kind: BrandButtonKind.outline,
+                onPressed: onLater,
               ),
             ],
           ),

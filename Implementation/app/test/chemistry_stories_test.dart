@@ -60,48 +60,100 @@ Future<void> _pump(
 double _top(WidgetTester t, Finder f) => t.getTopLeft(f).dy;
 
 void main() {
-  testWidgets('the canonical order, with the three chapters', (t) async {
+  // Rule 58 (owner, 2026-12-09, the six-photo composition): P1 · name · interests · shared cue · In their words ·
+  // Q1 · P2 · Q2 · Photos 3+4 SIDE BY SIDE · Q3 · Photos 5+6 SIDE BY SIDE · Let's Connect · Secret Spark · invitation.
+  // A pair shares one top with the left photo first; every other item is strictly below the one before it.
+  testWidgets('the six-photo composition, with the three chapters', (t) async {
     await _pump(
       t,
       DiscoverScreen(
-        candidate: _rae,
+        candidate: const Candidate(
+          id: 'c1',
+          displayName: 'Rae',
+          age: 29,
+          bio: 'Her own words.',
+          effectiveCeiling: IntensityLevel.icebreaker,
+          interests: [
+            CandidateInterest(code: 'hiking', label: 'Hiking', shared: true),
+            CandidateInterest(code: 'coffee', label: 'Coffee'),
+          ],
+          prompts: [
+            CandidatePrompt(question: 'Question one', answer: 'Answer one'),
+            CandidatePrompt(question: 'Question two', answer: 'Answer two'),
+            CandidatePrompt(question: 'Question three', answer: 'Answer three'),
+          ],
+          secretSpark: true,
+        ),
         photos: const [
           'https://x.invalid/1',
           'https://x.invalid/2',
           'https://x.invalid/3',
           'https://x.invalid/4',
+          'https://x.invalid/5',
+          'https://x.invalid/6',
         ],
         onDecide: (_) {},
       ),
     );
-    final order = [
+    Finder photo(int n) => find.bySemanticsLabel('Photo $n of 6');
+    final order = <Object>[
       find.textContaining('FIRST IMPRESSION'),
-      find.bySemanticsLabel('Photo 1 of 4'),
+      photo(1),
+      find.text('Rae, 29'),
+      find.text('Coffee'),
+      find.text('You both enjoy Hiking'),
+      find.text('IN THEIR WORDS'),
       find.text('Answer one'),
       find.textContaining('BEYOND THE PHOTO'),
-      find.bySemanticsLabel('Photo 2 of 4'),
+      photo(2),
       find.text('Answer two'),
+      (photo(3), photo(4)),
       find.text('Answer three'),
-      find.bySemanticsLabel('Photo 3 of 4'),
-      find.bySemanticsLabel('Photo 4 of 4'),
+      (photo(5), photo(6)),
       find.textContaining("LET'S CONNECT"),
       find.text('Secret Spark'),
+      find.text('You both Spark'),
       find.text('Spark and invite to play'),
     ];
-    // Rule 58, CR-076 (2026-12-05): scenes 3 and 4 are now a two-frame composition, SIDE BY SIDE — the same top,
-    // with 3 on the left. Every other item is still strictly below the one before it.
+    double topOf(Object o) =>
+        _top(t, o is (Finder, Finder) ? o.$1 : o as Finder);
     for (var i = 1; i < order.length; i++) {
-      final paired = order[i - 1] == order.firstWhere((f) => f.toString().contains('Photo 3 of 4'));
       expect(
-        paired
-            ? _top(t, order[i - 1]) == _top(t, order[i]) &&
-                  t.getTopLeft(order[i - 1]).dx < t.getTopLeft(order[i]).dx
-            : _top(t, order[i - 1]) < _top(t, order[i]),
+        topOf(order[i - 1]) < topOf(order[i]),
         isTrue,
         reason: 'item $i out of order',
       );
     }
+    for (final (left, right) in [(photo(3), photo(4)), (photo(5), photo(6))]) {
+      expect(_top(t, left), _top(t, right), reason: 'a pair shares one top');
+      expect(t.getTopLeft(left).dx < t.getTopLeft(right).dx, isTrue);
+    }
   });
+
+  testWidgets(
+    'the shared-interest cue appears ONLY when the server marks one shared',
+    (t) async {
+      await _pump(
+        t,
+        DiscoverScreen(
+          candidate: const Candidate(
+            id: 'c9',
+            displayName: 'Rae',
+            age: 29,
+            effectiveCeiling: IntensityLevel.icebreaker,
+            interests: [CandidateInterest(code: 'coffee', label: 'Coffee')],
+          ),
+          photos: const ['https://x.invalid/1'],
+          onDecide: (_) {},
+        ),
+      );
+      expect(
+        find.text('Coffee'),
+        findsOneWidget,
+      ); // positive control: the interests are shown
+      expect(find.textContaining('You both enjoy'), findsNothing);
+    },
+  );
 
   testWidgets('missing items are skipped: two photos and one answer', (
     t,
@@ -159,32 +211,33 @@ void main() {
     );
   });
 
-  testWidgets(
-    'Spark is the Like; the invitation is invite-to-play; Pass passes',
-    (t) async {
-      final chose = <DiscoveryDecision>[];
-      await _pump(
-        t,
-        DiscoverScreen(
-          candidate: _rae,
-          photos: const ['https://x.invalid/1', 'https://x.invalid/2'],
-          onDecide: chose.add,
-        ),
-      );
-      await t.tap(find.bySemanticsLabel('Send Rae a Spark').first);
-      // Rule 58, CR-076: a Spark is confirmed on the "Send a Spark?" sheet; only "Send Spark" sends the same Like.
-      await t.pumpAndSettle();
-      await t.tap(find.text('Send Spark'));
-      await t.pumpAndSettle();
-      await t.tap(find.text('Spark and invite to play'));
-      await t.tap(find.bySemanticsLabel('Pass'));
-      expect(chose, [
-        DiscoveryDecision.like,
-        DiscoveryDecision.inviteToPlay,
-        DiscoveryDecision.pass,
-      ]);
-    },
-  );
+  testWidgets('Spark is the Like; the invitation is invite-to-play; Pass passes', (
+    t,
+  ) async {
+    final chose = <DiscoveryDecision>[];
+    await _pump(
+      t,
+      DiscoverScreen(
+        candidate: _rae,
+        photos: const ['https://x.invalid/1', 'https://x.invalid/2'],
+        onDecide: chose.add,
+      ),
+    );
+    await t.tap(find.bySemanticsLabel('Send Rae a Spark').first);
+    // Rule 58, CR-076: a Spark is confirmed on the "Send a Spark?" sheet; only "Send Spark" sends the same Like.
+    await t.pumpAndSettle();
+    await t.tap(find.text('Send Spark'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Spark and invite to play'));
+    // Rule 58, CR-078 (owner, 2026-12-09): the Pass control's accessible label is now "Pass on this profile" —
+    // the same control and the same pass decision.
+    await t.tap(find.bySemanticsLabel('Pass on this profile'));
+    expect(chose, [
+      DiscoveryDecision.like,
+      DiscoveryDecision.inviteToPlay,
+      DiscoveryDecision.pass,
+    ]);
+  });
 
   testWidgets('the PREVIEW hides every action and marks a waiting photo', (
     t,
@@ -201,7 +254,9 @@ void main() {
       ),
     );
     expect(find.bySemanticsLabel('Send Rae a Spark'), findsNothing);
-    expect(find.bySemanticsLabel('Pass'), findsNothing);
+    // Rule 58, CR-078 (owner, 2026-12-09): the Pass control's accessible label is now "Pass on this profile" —
+    // the same control and the same pass decision.
+    expect(find.bySemanticsLabel('Pass on this profile'), findsNothing);
     expect(find.text('Pending review — only you can see this'), findsOneWidget);
     await t.tap(find.text('Spark and invite to play'), warnIfMissed: false);
   });

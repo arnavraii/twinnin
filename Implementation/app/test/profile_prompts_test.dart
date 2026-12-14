@@ -272,8 +272,9 @@ void main() {
       ),
     );
     final scrollable = find.byType(Scrollable).first;
+    // Rule 58 (owner, 2026-12-09): answers were briefly set in quotation marks; found by their words either way.
     await t.scrollUntilVisible(
-      find.text('Sourdough'),
+      find.textContaining('Sourdough'),
       200,
       scrollable: scrollable,
     );

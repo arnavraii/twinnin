@@ -13,8 +13,16 @@ import '../../l10n/app_localizations.dart';
 import '../tokens/colours.dart';
 import '../tokens/space.dart';
 import '../tokens/typography.dart';
+import 'chemistry_background.dart';
 import 'theatre_backdrop.dart';
 
+export 'chemistry_background.dart'
+    show
+        ChemistryLink,
+        ChemistryVariant,
+        PhotoSkeleton,
+        PhotoUnavailable,
+        TwinninChemistryBackground;
 export 'theatre_backdrop.dart' show TheatreBackdrop, TheatreScene;
 
 /// The page frame: light status-bar icons, a text-style root (without one Flutter draws its debug underline), and the
@@ -28,8 +36,17 @@ class BrandFrame extends StatelessWidget {
     this.waves = false,
     this.scene,
     this.sceneLit = 0,
+    this.field,
+    this.fieldProgress = 0,
     super.key,
   });
+
+  /// CHEMISTRY FIELD (2026-12-06): the living atmosphere beneath the scene ([TwinninChemistryBackground]). The scene's
+  /// own ground then steps aside so the field shows through. Null keeps the scene alone.
+  final ChemistryVariant? field;
+
+  /// [ChemistryVariant.onboarding] only: how far along the path the person is (0..1).
+  final double fieldProgress;
 
   /// [TheatreScene.points] only: how many points are lit.
   final int sceneLit;
@@ -55,7 +72,13 @@ class BrandFrame extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            if (scene != null) TheatreBackdrop(scene!, lit: sceneLit),
+            if (field != null)
+              TwinninChemistryBackground(
+                variant: field!,
+                progress: fieldProgress,
+              ),
+            if (scene != null)
+              TheatreBackdrop(scene!, lit: sceneLit, opaque: field == null),
             if (backdrop != null)
               Image(
                 image: backdrop!,

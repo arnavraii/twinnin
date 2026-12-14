@@ -467,7 +467,12 @@ class _Move extends StatelessWidget {
 
 /// One approved prompt as an editorial tile: the question in the serif, a gold edge and its story number when chosen.
 class _PromptTile extends StatelessWidget {
-  const _PromptTile({required this.text, required this.order, required this.onTap, required this.enabled});
+  const _PromptTile({
+    required this.text,
+    required this.order,
+    required this.onTap,
+    required this.enabled,
+  });
 
   final String text;
 
@@ -488,11 +493,17 @@ class _PromptTile extends StatelessWidget {
         onTap: enabled ? onTap : null,
         child: Container(
           constraints: const BoxConstraints(minHeight: 56),
-          padding: const EdgeInsets.symmetric(horizontal: Space.s4, vertical: Space.s3),
+          padding: const EdgeInsets.symmetric(
+            horizontal: Space.s4,
+            vertical: Space.s3,
+          ),
           decoration: BoxDecoration(
             color: chosen ? BrandGold.charcoalHigh : BrandGold.charcoal,
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: chosen ? BrandGold.mid : BrandGold.cardEdge, width: chosen ? 1.4 : 1),
+            border: Border.all(
+              color: chosen ? BrandGold.mid : BrandGold.cardEdge,
+              width: chosen ? 1.4 : 1,
+            ),
           ),
           child: Row(
             children: [
@@ -502,10 +513,21 @@ class _PromptTile extends StatelessWidget {
                         width: 26,
                         height: 26,
                         alignment: Alignment.center,
-                        decoration: const BoxDecoration(shape: BoxShape.circle, gradient: BrandGold.buttonGradient),
-                        child: BrandText('${order + 1}', TypeScale.label, BrandGold.onGold),
+                        decoration: const BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: BrandGold.buttonGradient,
+                        ),
+                        child: BrandText(
+                          '${order + 1}',
+                          TypeScale.label,
+                          BrandGold.onGold,
+                        ),
                       )
-                    : const Icon(Icons.format_quote, size: 22, color: BrandGold.textMuted),
+                    : const Icon(
+                        Icons.format_quote,
+                        size: 22,
+                        color: BrandGold.textMuted,
+                      ),
               ),
               const SizedBox(width: Space.s3),
               Expanded(

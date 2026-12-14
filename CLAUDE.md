@@ -966,16 +966,74 @@ These come from M0 and apply from M1 onward.
     is published on DEV — the documented residual risk. "Pending review" shows only for a photo genuinely waiting. PRODUCTION AUTO-PUBLICATION STAYS DISABLED until the
     safeguards listed in CR-071 exist; never mark a beta or production database `dev`.**
     **Photo verification / face matching stay blocked (rules 12, 64, 65).**
+    **CR-085 (owner, 2026-12-11): VIDEO SELFIE VERIFICATION is BUILT DISABLED (0140). Two SEPARATE consents
+    (`video_verification` required to verify; `ai_training` optional, unchecked, never a condition); manual review by
+    `verification.review` (OWNER ONLY, trigger); since CR-087 captures (an automatic SELFIE + the guided VIDEO, CR-086)
+    are KEPT and each is LABELLED `training_allowed` live from the consent — a label is never a use; "Photo verified" is its own concept
+    (rule 64). Three gates each need TWO keys — a switch (OFF) AND, for training, a `policy.biometric_approvals` row
+    naming D1, C16 (+ period) and C17 (EMPTY); the reward also needs a `premium` entitlement (none — pricing gate closed).
+    Withdrawal (`verification-withdraw`) is never blocked, deletes every capture, and an earned reward is never revoked.
+    CR-086: the in-app camera (ML Kit on-device face detection, C17 X18) only GUIDES the capture — never an approval
+    signal (rule 6, CR-073). Both consents are offered as in production; recording the training consent collects
+    nothing. The DEV-only erase (0144) refuses outside a database marked `dev`. Never record a biometric approval or
+    open training use or the reward without the owner's recorded decision and counsel's answers.**
+    **CR-084 (owner, 2026-12-10): the ONE exception to rule 59 — DEV synthetic accounts may carry photos of three named,
+    CONSENTING adults (Ammu on the `woman` accounts; Ravi and Subh on the two `man` accounts), metadata stripped, listed
+    in `tests/hosted/consented_photos_manifest.json` and removable with `seed_consented_photos.py --remove`. Never their
+    names or other details, never a real account, never beta or production, never anyone else's photo.**
     **CR-074 (2026-12-05): the You tab is THREE destinations — Edit your story (ONE editor for photos, answers, about
     you, Secret Spark and a Preview built from APPROVED photos only; its minimums are CR-075's), Safety & privacy (the CR-063 banner and statuses,
     safety, privacy and account rows) and Membership & Connect Minutes (the SERVER's plan; Premium and Connect Minutes
     "Not available yet" — no price, purchase, balance or Boost until the pricing gate opens; the brief's Connect Minutes
     model vs the draft's Boosts is an OPEN owner decision). Photo editing is ONE component (`PhotoGridEditor`); About you
     lists only fields the server stores, each labelled by what `discovery-feed` actually serves.**
+    **CR-079 (owner, 2026-12-09): ABOUT YOU — structured details live in `app.profile_details`, written ONLY by
+    `app.set_profile_details` (the whole set, validated) and read by another person ONLY through
+    `app.public_profile_details`, which serves a value ONLY when its own `*_public` flag is on. Never a hidden value, the
+    matching category, a date of birth or "Interested in". Gender identity stays on `app.profiles` (M0 10.1's options,
+    one shared list, ONE change per 90 days, audited without values); "Interested in" stays `seeking_genders`; trans
+    status is a separate display attribute, never a matching input (rule 20). Orientation, religion, ethnicity and
+    relationship style are SENSITIVE: private by default; their consent design and privacy assessment are OPEN and never
+    reported done. "Looking for" is PROMPTED, NEVER BLOCKING (owner, 2026-12-10, policy v3 `require_intent = false`
+    — the switch stays policy data; never an eligibility filter between two people). "Looking for" is ALWAYS PUBLIC once set (0136
+    trigger — never a toggle). PROFILE ESSENTIALS are six SERVER facts (name, age, gender identity, "Interested in",
+    "Looking for", approximate location), counted "n/6" and never a DISCOVER gate; optional fields are NEVER counted or warned
+    about. Statuses: Visible / Matching only (gender by default, "Interested in" always) / Private. Trans disclosure is
+    the "Show that I'm trans" switch NESTED in the gender sheet — off by default, never inferred, never matching. The structured fields live on the
+    PROFILE DETAILS panel (two-column tiles, Public/Private marks that tell the truth — age is PUBLIC), edited in bottom
+    sheets that save ON CLOSE, never as long forms on Edit your story.**
+    **CR-080 (owner, 2026-12-10): "INTERESTED IN" HOLDS BOTH WAYS in Discover (0137), as in Game Now — the subject's
+    preference must include the viewer's category; none stated is "everyone". NO REQUEST UNTIL THE SIX ESSENTIALS ARE
+    COMPLETE: a Spark (`like`/`invite_to_play`) and joining Game Now are refused 403 `profile_essentials_incomplete`
+    (TWE01) inside the DOMAIN functions, by `app.may_send_requests` over `app.profile_essentials` (the ONE definition;
+    "age" is the profile's shown age, 0138) and the append-only policy switch `require_essentials_to_send` (v4). NEVER
+    gated: a pass, accepting or answering, invitations inside an existing match, chat, calls, dates and every safety
+    path. It is NOT a Discover gate — nobody leaves Discover for a missing essential. The app explains from the
+    server's readiness `essentials` or refusal (never its own guess) and offers "Complete my profile".**
+    **CR-082 (owner, 2026-12-10): HEIGHT and the three LIFESTYLE answers (smoking, drinking, cannabis) are ESSENTIALS
+    too — TEN in `app.profile_essentials` (0139), counted "n/10", required to SEND a request and never a Discover gate.
+    Mandatory to PROVIDE, NEVER to SHOW: each keeps its own visibility switch, private by default; "Prefer not to say"
+    is an answer. EDIT YOUR STORY holds no profile details (amends CR-074's "ONE editor"); "Complete my profile" opens
+    Profile Details.**
+    **CR-083 (owner brief, 2026-12-10): the You tab is the PROFILE DASHBOARD — three SEPARATE destinations: the photo's
+    pencil and the Edit Story card open EDIT STORY; the filter icon and card open DATING PREFERENCES (existing
+    preferences only, each showing its STORED value or "Couldn't load", never a default); the gear opens ACCOUNT
+    SETTINGS (Personal details = Profile Details, notifications, language, region, Safety & privacy, sign-in). No
+    metric, verified badge, Premium promotion, pause, last-active or AI switch is shown — none is real.**
+    **CR-078 (2026-12-06; AMENDED by the owner 2026-12-09): DISCOVER OPENS ON THE STORY — no cover, no "open story"
+    tap (the owner retired it). The header is the ivory title + Filters; Pass is "Pass on this profile"; Spark still
+    confirms on the sheet. The story is THREE chapters, each headed by its NAME alone (no dots, no arrows;
+    announced as ONE sentence); order P1 Q1 P2 Q2 P3 Q3 P4 (`storyOrder`), the name UNDER the hero. NO verified badge (rule 64). Loading, empty, error and
+    photo-unavailable states keep the aurora and never show a grey block or an error code.**
+    **CR-077 (2026-12-06): CHEMISTRY FIELD — main screens stand on ONE shared painted background,
+    `TwinninChemistryBackground` (discover/play/connections/you/onboarding/safety/neutral): background only (no text,
+    control or data, ignores pointers, no semantics), low opacity, ONE slow drift per field (never per row), still under
+    reduced motion, never animated on safety, never a blur. It may reflect only a state the screen already knows. Rows
+    and fields over it stay OPAQUE (rule 27). Tests run it still (`flutter_test_config.dart`).**
     **CR-076 (owner, 2026-12-05): CHEMISTRY THEATRE is the visual direction** (`TWINNIN_CHEMISTRY_THEATRE_DESIGN.md`).
     Backdrops are PAINTED layers (`theatre_backdrop.dart`) that never carry text, controls, logos or data; ROSE and TEAL
-    mean two people and are never a state colour or a fill; gold stays an accent. Discover opens on a person's COVER and
-    the story opens in place; a Spark is confirmed on an opaque sheet that says it does not open chat. The duo stage
+    mean two people and are never a state colour or a fill; gold stays an accent. Discover opens on the person's STORY (CR-078
+    amendment); a Spark is confirmed on an opaque sheet that says it does not open chat. The duo stage
     shows who is playing and NEVER whether the other has answered (rule 29); renderers keep their own composition (rule
     79). No verified badge, no invented chemistry data or connection states. CR-076 supersedes CR-069's removed Welcome line.
     **CR-075 (owner's APPROVED decision, 2026-12-05): EVERY PROFILE NEEDS SIX PUBLIC PHOTOS AND THREE ANSWERED

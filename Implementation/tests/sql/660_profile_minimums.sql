@@ -37,6 +37,9 @@ begin
   perform app.set_user_location(s, 43.65, -79.38);
   perform app.set_user_location(v, 43.66, -79.39);
   update app.profile_preferences set seeking_genders = '{}' where user_id in (s, v);
+  -- Rule 58, CR-079 (owner, 2026-12-09): "Looking for" is now also required for Discover (suite 670 tests it). It is set
+  -- here so this suite keeps testing exactly what it tested: the photo and answer minimums.
+  perform app.set_profile_details(s, '{"intent":"long_term"}'::jsonb);
 
   -- ================================================================ A. policy data
   select * into r from app.profile_requirements_current();
@@ -52,7 +55,10 @@ begin
   -- ================================================================ B. onboarding vs discover
   select * into r from app.profile_requirements_status(s);
   perform pg_temp.chk('B1 a new profile meets neither', r.photos_counted = 0 and r.answers = 0
-    and not r.onboarding_met and not r.discover_met and r.policy_version = 1, r::text);
+    and not r.onboarding_met and not r.discover_met
+    -- Rule 58, CR-079: the minimums' policy is now version 2 (it added the "Looking for" requirement); the status names
+    -- the CURRENT version, whatever it is (rule 45).
+    and r.policy_version = (select max(version) from policy.profile_requirements), r::text);
 
   for i in 1 .. 6 loop
     select id into v_id from app.claim_media_slot(s, s || '/p' || i || '.jpg', 'image/jpeg', 1000);

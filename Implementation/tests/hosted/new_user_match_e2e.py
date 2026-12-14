@@ -266,10 +266,20 @@ def build_profile(label, jurisdiction, coords, name):
           status == 200 and out.get("located") is True,
           "%s %s" % (status, str(out)[:160]))
 
+    # 7b. 0137 (owner, 2026-12-10; rule 58 — the fixture meets the product): a REQUEST (Spark, Game Now) needs the
+    #     profile essentials. "Looking for" and (CR-082, 0139) height and the three lifestyle answers are the ones a
+    #     person sets on Profile Details. Through the app's endpoint; none is made public.
+    status, out = call("profile-details-set", {"details": {
+        "intent": "long_term", "height_cm": 175, "smoking": "never", "drinking": "socially", "cannabis": "never"}})
+    check("%s: 'Looking for', height and lifestyle save" % label, status == 200, "%s %s" % (status, str(out)[:160]))
+
     # 8. The server's own answer about whether anybody can see them.
     status, ready = call("profile-readiness", {})
     check("%s: the server reports them DISCOVERABLE" % label,
           ready.get("discoverable") is True, str(ready)[:220])
+    check("%s: the server reports every essential met, so they may send a request" % label,
+          (ready.get("essentials") or {}).get("may_send_requests") is True,
+          json.dumps(ready.get("essentials"))[:220])
 
     return {"label": label, "email": email, "id": uid, "call": call, "token": tok}
 

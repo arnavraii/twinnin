@@ -5185,3 +5185,881 @@ keeps the approved "IN PROGRESS"). Renamed (unapproved) strings: main photo → 
 cover first, confirm a Spark, numbered chapters, side-by-side scenes, prompt tiles, renamed copy, expandable chapters).
 New goldens: `theatre-07/08/13/14`, `ds-01-story-cover`; onboarding, Discover and profile goldens regenerated.
 Emulator, physical-device and iOS review: NOT run by Claude.
+
+### CR-077 — Chemistry Field: the living background system (product owner's brief "Unique Living Background System", 2026-12-06; BUILT on DEV)
+
+**Problem.** After CR-076 the main screens still stood on large areas of plain black, and Discover's loading state was a
+flat grey block.
+
+**Change (visual only — no screen function, navigation, copy, data or backend behaviour changed).** One reusable widget,
+`TwinninChemistryBackground` (`lib/design/components/chemistry_background.dart`), painted (never an image, never text or
+controls), ignoring pointers and excluded from semantics, with seven variants:
+- `discover`: Chemistry Aurora. Rose from the upper left, teal from the lower right, a thin gold light where they
+  overlap. It leans closer as the story is read.
+- `play`: Duo Stage. The central gold glow is stronger while a game session is in hand.
+- `connections`: Connection Constellation, with nearest-neighbour threads, some of them incomplete.
+- `you`: Crystal Identity Field, a faceted halo behind the header.
+- `onboarding`: Path to Connection. The paths come in from the side margins and run under the pinned action, never
+  behind fields. They move closer with the flow's REAL step.
+- `safety`: Protected Space, charcoal with a champagne arc. Never animated.
+- `neutral`.
+
+Inputs: variant, intensity, accent position, motion (null follows the platform), scroll progress, onboarding progress,
+link (apart / playing / connected).
+
+`TwinninScreen` gains a `background` slot and `BrandFrame` gains a `field`. Where the field is applied:
+- the four root tabs, from the shell;
+- the Discover story and the Play lobby, which paint their own so they can follow scroll and session state;
+- the You tab;
+- Safety & privacy, the Safety centre, safety resources, the restriction notice, Help and the account sub-screens;
+- notifications (`neutral`);
+- jurisdiction, sign-in, code, date of birth and the numbered profile steps.
+
+When a field is beneath a scene, `TheatreBackdrop` steps aside (`opaque: false`).
+
+**Loading.** `PhotoSkeleton` is a charcoal frame in the photo's shape with a very slow champagne shimmer. It replaces the
+grey placeholder while a photo is still arriving and the grey feed-loading plane.
+
+**Motion.** There is one 16-second drift controller per field, never one per row. The gold meeting point breathes
+gently. Reduced motion renders the same composition still. No blur is used; glow is drawn as widening strokes, as in
+CR-076.
+
+**Discover controls.** The Pass/Spark row is no longer a black band: the aurora continues behind it, deepened toward the
+bottom for contrast.
+
+**Deliberately NOT followed (binding rules win).**
+- **Connection rows are not translucent.** Rule 27 forbids translucency behind body text. Rows stay opaque charcoal with
+  a subtle inner highlight and the low-opacity gold edge, and the constellation shows in the gutters.
+- **No "game in progress" mark on a connection row.** `connections-list` does not report per-match game state, and an
+  invented state is forbidden. Rows keep the two states the server reports: matched (now a dim, incomplete line) and
+  chat unlocked (a solid gold line).
+- **No real profile images were added to Connections.** The rows already show the person's approved photo through
+  `PersonAvatar` where one exists; the goldens use initials because fixtures carry no images.
+
+**Tests.**
+- New `test/chemistry_background_test.dart`:
+  - every variant paints, kept as `goldens/field-*.png`;
+  - a tap beneath the field still lands, with a positive control;
+  - semantics are untouched;
+  - the drift runs (positive control), is still under reduced motion, stops when reduced motion is switched on, and
+    never runs on `safety`.
+- `flutter_test_config.dart` turns the drift off so `pumpAndSettle` and the goldens see the still composition.
+- New goldens: `field-applied-connections` and `field-applied-play`. The affected screen goldens were regenerated.
+
+Emulator, physical-device and iOS review: NOT run by Claude (the owner runs the emulator).
+
+---
+
+## CR-078 — Discover landing: the First Impression (owner's brief, 2026-12-06)
+
+**Status:** BUILT on DEV under the owner's brief ("Discover screen redesign — Chemistry Field + First Impression"),
+which asked for implementation without routine visual approval. App only: no backend, matching, eligibility, filter,
+copy-of-record, monetization or moderation change.
+
+**What changed (`lib/features/discovery/discover_screen.dart`).**
+- **Header:** the screen title is now warm ivory editorial serif (`BrandGold.ivory`, the existing display face, no new
+  font). The Filters capsule is 52 dp high and opens the existing preferences.
+- **Chemistry Trail:**
+  - It shows chapter 1 of 3, and the active chapter is FILLED, not just coloured.
+  - **Vertical** beside the card only when the screen is at least 380 dp wide, text is at most 130 %, and every word of
+    the coming chapters fits its column. It is never broken mid-word; French chapter names are longer.
+  - Otherwise it is **one compact line** above the card.
+  - Screen readers hear one sentence: "Chemistry Story, chapter 1 of 3, First Impression."
+- **Hero card:**
+  - One tall portrait with a 30 radius, a muted-gold hairline, and a thin line of gold *light* beneath it (no drop
+    shadow).
+  - It shows the first APPROVED photo, cropped toward its upper part.
+  - A scrim covers the lower third only.
+  - Name and age are in ivory serif, followed by the distance BAND and at most three interests plus a "+N more" tag.
+  - The whole card opens the story, announced as "Open {name}'s story". The filled "Open Story" button is removed, so
+    Spark is the one filled accent.
+- **Pass and Spark:**
+  - Circles below the card, never over the photo.
+  - Pass: 76 dp, charcoal with a gold X. It is announced as "Pass on this profile" and never shown in red.
+  - Spark: 88 dp, metallic champagne-to-gold with a soft pool of gold light. It is announced as "Send {name} a Spark".
+  - A Spark still goes through the existing confirmation sheet and the existing like. It never opens chat (rules 16,
+    78).
+- **States:**
+  - **Loading** (`DiscoverLoading`) keeps the header and trail and shows a charcoal skeleton card. The skeleton has
+    faceted planes, blocks for name, distance and three interests, and a ~2 s shimmer that is still under reduced
+    motion. The shell now treats loading as edge to edge, so nothing jumps when the person arrives.
+  - **Photo unavailable** (`PhotoUnavailable`) is a dark faceted field with a neutral silhouette, replacing the stand-in
+    field everywhere a person's photo fails.
+  - **Empty** keeps the aurora and the approved copy, and adds "Try again" (the same feed load with the same
+    preferences; nothing is widened).
+  - **Error** (`DiscoverError`, moved from the shell) is a compact, opaque charcoal panel with a muted-gold glyph, the
+    approved wording and Try again. No server code is shown.
+- **New copy:** `discoverChapterOf`, `discoverOpenStoryOf` and `discoverPassProfile`. The French drafts are unreviewed
+  and listed in `PENDING-TRANSLATIONS.md`.
+
+**Deliberately NOT followed (binding rules win).**
+- **No verification badge** beside the name, although the reference image shows one. No verified state exists for any
+  account (photo and identity verification are not in MVP), and a rolled-up badge is forbidden (rule 64).
+- **No translucent chips or Filters fill.** They are opaque charcoal (rule 27).
+- **No focal-point cropping.** The server sends no focal data, so the crop simply favours the upper part of the photo.
+- **"+N more"** (approved copy) is used rather than a bare "+N".
+
+**Tests.**
+- New `test/discover_landing_test.dart`, 11 tests:
+  - the trail's announcement;
+  - vertical vs compact, with a positive control;
+  - the card opens the story, with a positive control;
+  - Pass records the pass;
+  - Spark only opens the confirmation;
+  - three interests, a count, and no badge;
+  - the actions sit below the card at 48 dp or more;
+  - a failed photo shows the silhouette;
+  - loading keeps the trail;
+  - no overflow at 320 dp and 200 % text in English and French.
+- New goldens: `discover-landing`, `-small`, `-200`, `-fr`, `discover-loading`, `discover-empty` and `discover-error`.
+  The affected Discover and story goldens were regenerated.
+
+Emulator, physical-device and iOS review: NOT run by Claude (the owner runs the emulator).
+
+### CR-078 amendment — story first (owner, 2026-12-09)
+
+The owner decided to retire the cover: "on click of discover profile it opens the story mode, lets not do that, lets
+keep the story screen directly."
+
+- **Discover now opens ON the person's Chemistry Story.** There is no cover, and no "open story" tap. The removed
+  parts are the cover's hero card, the trail beside the card, the large Pass and Spark under the card, and the
+  `discoverOpenStoryOf` copy.
+- **What stays from CR-078:**
+  - the warm-ivory editorial title in the story header, beside Filters;
+  - the "Pass on this profile" label on the story's Pass control;
+  - the metallic champagne-to-gold Spark;
+  - the dark faceted photo-unavailable silhouette;
+  - the loading frame (trail and skeleton card) and the empty and error states.
+- **Unchanged:** Spark still confirms on the sheet, and nothing on Discover opens a chat.
+- **Tests:** `discover_landing_test.dart` was rewritten for the story-first screen, with a rule-58 note. The cover's
+  golden and the "open story" taps in the other tests were removed, each with a rule-58 note.
+
+### CR-078 amendment 2 — the story restructured (owner, 2026-12-09)
+
+The owner gave the story's structure: the same content, arranged as three chapters.
+
+- **Each chapter opens with the three-node Chemistry Trail.** That chapter's node is filled, and the chapter's name
+  sits beneath in gold capitals. A screen reader hears it as ONE heading, for example "Chemistry Story, chapter 2 of
+  3, Beyond the Photo."
+- **A muted down arrow** separates the chapters. It is decoration only.
+- **First Impression:**
+  - the hero photo, with the name, age and distance band directly UNDER it (the owner's 2026-12-04 rule, kept);
+  - interests as ONE line, for example "Cooking • Hiking • Wine". A shared interest is shown in gold and announced
+    "in common";
+  - "IN THEIR WORDS" over the bio;
+  - Question 1.
+- **Beyond the Photo:** Photo 2 · Question 2 · Photo 3, narrower and set off-centre · Question 3 · Photo 4. Photos 5
+  and beyond sit in pairs.
+- **Canonical order change (`storyOrder`, used by Discover, the editor and the preview):** Question 3 now follows
+  Photo 3. The old order was Q2 → Q3 → P3.
+- **Answers are open passages.** The question is in gold and the answer beneath it, and each keeps its Spark. Answers
+  1 and 3 are in localized quotation marks (“…”, « … »); the person's words are never translated.
+- **Let's Connect:**
+  - the Secret Spark teaser, when one exists;
+  - "Start with a game, {name}";
+  - the four steps: You both Spark ↓ Play together ↓ Both choose Keep Talking ↓ Chat unlocks;
+  - "Spark and invite to play".
+- **New copy:** `storyInTheirWords`, `storyQuoted`, `storyFlowBothSpark`, `storyFlowPlay`, `storyFlowKeepTalking` and
+  `storyFlowChat`. The French drafts are unreviewed and listed in `PENDING-TRANSLATIONS.md`.
+- **Tests:** the following were updated for the new order, quoted answers and unpaired Photos 3 and 4, each with a
+  rule-58 note: `story_order_test`, the canonical-order and skip tests in `chemistry_stories_test`, and
+  `profile_prompts_test`. The goldens were regenerated.
+- **Follow-up (owner, 2026-12-09): "remove the dots, just keep the chapter name" and "remove the down arrow too".**
+  - Each chapter heading is now its NAME alone, in gold capitals, and is still announced as one heading.
+  - The trail of dots is gone everywhere, including the loading frame, which now names "FIRST IMPRESSION" above the
+    skeleton card. The arrows between chapters are gone too.
+  - The turn between chapters is marked by extra space. The arrows inside the four "how it works" steps under Let's
+    Connect stay.
+  - The loading-trail test was replaced, with a rule-58 note.
+- **Follow-up (owner, 2026-12-09): "remove the arrows in the steps too".** The four Let's Connect steps are now plain lines with space between them and no arrows.
+
+### CR-078 amendment 3 — Discover / Chemistry Story brief (owner, 2026-12-09)
+
+Built from the owner's brief, sections 1 to 5. The brief arrived truncated partway through section 5, and the rest is
+pending.
+
+- **One vertically scrolling story.** It was already in place: no tap-to-open, no cards, no swipe, and no details
+  screen.
+- **Story progress bar:**
+  - a 2.5 dp muted dark-gold track with a brighter metallic-gold fill and a faint glow at the leading edge;
+  - no circles, diamonds, steps or numbers;
+  - computed from the actual scroll position as a fraction of the story's own scroll extent, with no hard-coded
+    heights, so it fills by the end of Let's Connect;
+  - it resets for each person and follows a restored position.
+- **Defect found and fixed.** During the cross-fade to the next person, the outgoing story still laid out and pushed
+  ITS progress onto the new person's bar. Each story now reports its scroll only while it is the person on screen.
+  This is covered by the "resets for the next person" test.
+- **Chapters are section labels:** "— FIRST IMPRESSION", with a drawn gold dash, never numbered. A screen reader hears
+  the name as a heading; the `discoverChapterOf` copy was removed.
+- **Background (Discover variant):**
+  - it no longer drifts, and moves only as a slight parallax with the scroll;
+  - burgundy upper-left and teal lower-right;
+  - two barely visible champagne curves that lean together like the halves of the Twinnin heart;
+  - five tiny fixed gold points of light.
+  - Other variants are unchanged.
+- **First Impression:** the portrait is in the 20-radius frame with a gold hairline, the name and age sit beneath it,
+  then the distance band, then **at most five** key interests.
+- **Tests:**
+  - `discover_landing_test`: progress follows the scroll (empty, growing, full, no marker); it resets for the next
+    person, with a positive control; labels are dashed and never numbered; at most five interests.
+  - `chemistry_background_test`: Discover never drifts; the drift control now uses Play, with a rule-58 note.
+
+### CR-078 amendment 4 — mockup review applied, decisions kept (owner, 2026-12-09)
+
+The owner reviewed a two-screen mockup. They instructed: build its differences except where they conflict with
+decisions already made.
+
+- **Built:**
+  - **Field:** a stronger rose/teal field that wraps the story's edges (rose down the left, teal up the right) and stays
+    behind content.
+  - **Hero:** a wider, taller hero (4:3 portrait, at most 66 % of the window) that reaches closer to the screen edges.
+  - **Prompts:** three controlled styles rotating by position — a dark framed card, editorial with no card, and a gold
+    accent line. Answers are set in serif and are no longer quoted, so the `storyQuoted` copy was removed.
+  - **Shared-interest cue:** "You both enjoy {interest}" with a gold line beneath, shown ONLY when the server marks an
+    interest as shared (new copy `storySharedInterest`).
+  - **Secret Spark:** a rose-tinted opaque card with PAINTED brand crystal-heart artwork, never derived from the photo.
+  - **Progress bar:** thicker (4 dp) with round ends.
+- **Decisions kept (A–G):**
+  - A. the name stays under the hero;
+  - B. nothing is drawn over a photo, and each Spark sits beside or below its item;
+  - C. no down arrows;
+  - D. the four steps, now compact with small gold numerals inside the gold-edged invitation card;
+  - E. "— LET'S CONNECT", then Secret Spark, then the invitation;
+  - F. no card overlaps a photo;
+  - G. "IN THEIR WORDS" stays over the bio, which is set as a larger serif italic quote.
+- **Icons:** only system concepts (location, Spark, game, lock, filters, navigation). Interests are text-first chips
+  again, with a gold edge when shared.
+- **Six-photo order (`storyOrder`):** P1 · name/age/location · interests · cue · In their words · Q1 · P2 · Q2 ·
+  P3+P4 (pair) · Q3 · P5+P6 (pair) · Let's Connect. Photos beyond six follow, paired. Missing items collapse with no
+  blank space.
+- **Tests:** `story_order_test` (the six-photo order and the extension rule), the six-photo composition test with its
+  pairs, and the cue that appears ONLY with a server-shared interest (with a positive control). Rule-58 notes were
+  added.
+
+---
+
+## CR-079 — About You: structured profile details (owner's brief, 2026-12-09) — DRAFT, awaiting decisions
+
+**Problem.** The owner's brief adds Basics, Relationship, Family, Lifestyle and Background details to You → Edit Your
+Story, and a public "At a glance" summary in Discover → Beyond the Photo. Most of these fields are new personal data
+outside the frozen M0 taxonomy (M0 §10), and several are sensitive.
+
+**Already in the schema (reuse; never duplicate):**
+- `app.profiles.gender_identity`, `gender_self_describe` and the hidden `matching_category` (M0 10.1);
+- `app.profile_preferences.seeking_genders` (M0 10.3, "Interested in");
+- the declared DOB, from which age is derived (rule 14).
+
+**Conflicts between the brief and M0 (frozen):**
+- **Gender identity.** M0 10.1 has NINE options (woman, man, non_binary, genderqueer, genderfluid, agender, bigender,
+  two_spirit, self_describe), and calls Two-Spirit's absence "a visible gap". The brief lists four.
+- **Gender changes** are rate-limited to once per 90 days and audited (M0 10.4).
+- **Interested in** includes an explicit `everyone` (M0 10.3).
+- **Looking for** (M0 10.5 `profiles.intent`) uses exactly the brief's five values. It is displayed but NOT a hard
+  eligibility filter in MVP, and it is not built yet.
+- **Trans status** (M0 10.2 `trans_visibility`) is a separate optional display attribute (rule 20 / F2). It is not built
+  yet, and the brief does not mention it.
+
+**Sensitive data.**
+- Orientation, religion, ethnicity and relationship style (sex life) are SENSITIVE: express consent under Québec Law
+  25, and opt-in consent under several US state regimes (M0 C7).
+- Every new personal-data column also needs a `privacy.table_inventory` classification (suite 420), an
+  `privacy.export_rules` rule (suite 450) and a retention class. No retention period may be invented (rule 52).
+
+**Proposed change.**
+- A forward migration adds nullable columns, each with its own `*_public` flag. A value is served to another person
+  ONLY by the server, and ONLY when its flag is on.
+- "Use for matching only" is offered ONLY where the matching engine already consumes the field: gender identity (via
+  the matching category) and Interested in. Every other field is Show / Hide, so no unsupported privacy state is
+  invented.
+- The editor gets an About You section with Basics, Relationship, Family, Lifestyle and Background rows, plus one
+  picker per field.
+- `discovery-feed` serves only public values. "At a glance" renders when there are at least two of them.
+- No onboarding step is added (rule 19).
+
+**Affected:**
+- M0 §10, the frozen taxonomy (amended by this CR, never edited);
+- `app.profiles`, `app.update_own_profile`, `discovery-feed`;
+- `privacy.table_inventory` and `privacy.export_rules`;
+- the Edit Your Story and Discover story screens;
+- the C17 register (no new processor).
+
+**Status: BUILT on DEV (2026-12-09), following the owner's decisions on the draft.**
+
+**Decisions (owner, 2026-12-09):**
+1. **Keep M0's gender options.** Genderqueer and bigender were added to the server's set, and onboarding and the
+   editor now share ONE list. The 90-day change limit is enforced by a trigger and audited WITHOUT values.
+2. **Build the sensitive fields fully now.** Orientation, religion, ethnicity and relationship style are built.
+   - They are PRIVATE BY DEFAULT and offered hidden in the picker.
+   - Each is served only when its own flag is on.
+   - "Prefer not to say" can never be shown.
+   - **STILL OPEN, never reported done:**
+     - Law 25 express-consent design and a privacy assessment for the sensitive categories;
+     - US state opt-in (M0 C7);
+     - adding them to the counsel handoff.
+     - Cannabis is also treated as sensitive in the picker.
+3. **"Looking for" is required for Discover.** It is `policy.profile_requirements` v2 (`require_intent`), read by
+   `app.profile_completeness`. It is never an eligibility filter between two people (M0 10.5). Synthetic DEV
+   accounts were seeded by `tests/hosted/seed_profile_details.py`, synthetic only. **The owner's real account must set
+   "Looking for" in the app to reappear in Discover.**
+4. **Trans status (M0 10.2)** was added under gender identity: not shown by default, never a matching input.
+
+**As built:**
+- **Server:**
+  - migration 0134 adds `app.profile_details` and `app.set_profile_details`, the ONLY writer, which replaces the whole
+    set;
+  - `app.own_profile_details`, and `app.public_profile_details`, the ONLY public read;
+  - `app.profile_intent_status`;
+  - privacy inventory and export rules, plus the export of `gender_identity_changed_at`.
+- **Endpoints:** `profile-details` and `profile-details-set`, both new and classified in the restriction and
+  rate-limit maps. `discovery-feed` serves public details only. `profile-readiness` reports `intent_required` and
+  `intent_set`. `profile-upsert` handles M0 options and the 90-day refusal. `preferences-update` accepts only real
+  matching categories.
+- **App:**
+  - About You shows five collapsed groups (Basics, Relationship, Family, Lifestyle, Background). Each row shows label ·
+    value · visibility · chevron.
+  - One picker per field, plus gender and "Interested in" pickers. Each save is re-read from the server.
+  - Height is in ft/in for the US and cm elsewhere.
+  - The banner says when "Looking for" is the only thing missing.
+  - Discover → Beyond the Photo → "At a glance" shows only public values, and only when there are at least two.
+- **Fixtures:** `fixtures.finish_profile` sets "Looking for" (rule 58). Suites 230 and 660 set it where they build a
+  profile step by step, each with a rule-58 note.
+
+**Finding, not changed (the owner's brief says "do not alter current matching rules").** `app.discovery_feed` checks
+"Interested in" in ONE direction: the actor's preference against the subject's category. M0 10.3 requires BOTH, and
+Game Now already checks both. It did not matter while the app never sent "Interested in". Now that it does, someone
+can see a person who is not interested in their gender. **A fix needs the owner's go-ahead.**
+
+**Evidence:**
+- SQL 670 (29/29), 420 (20/20) and 450 (43/43), run on hosted DEV inside a rolled-back transaction;
+- hosted E2E `tests/hosted/profile_details_e2e.py`, 21/21 (real sign-ins, Alice's real feed checked against the
+  database);
+- Flutter: `test/about_you_test.dart` 16/16, and the full suite, 996 passed;
+- Deno: 97 passed.
+- NOT RUN: suites 230 and 660 (local only; Docker is not running).
+- Emulator: NOT run by Claude (the owner runs it).
+
+### CR-079 amendment — Profile Details redesign; "Looking for" prompted, not blocking (owner, 2026-12-10)
+
+The owner's brief, implemented without a design checkpoint (as instructed).
+
+- **"Looking for" is PROMPTED, NOT BLOCKING.** This SUPERSEDES the 2026-12-09 "required for Discover".
+  - Migration 0135 adds `policy.profile_requirements` v3 (`require_intent = false`). It is append-only, and v1 and v2
+    are kept as the record.
+  - Nobody leaves Discover for missing it. The editor shows ONE gold "Complete your profile / Add what you're looking
+    for" callout while it is unset; the callout opens the Looking For sheet and disappears once it is set.
+  - Suite 670 D1 and the hosted E2E now assert "not required", each with a rule-58 note.
+- **Edit your story is focused on the Chemistry Story.**
+  - It keeps photos, questions, About you (Name, About me, Interests), the "What you're looking for" settings, Secret
+    Spark, Preview and the CR-075 counts.
+  - The five long-form groups are REMOVED.
+  - **Profile Details** opens from a sliders icon in the header (beside Done) and from ONE summary row. The row shows
+    PUBLIC values only, with age always public and lifestyle values labelled, for example "31 · Man · Smoking: Never",
+    plus "x of 17 details completed".
+- **Profile Details panel.** Essentials (Age, Gender identity, Pronouns, Orientation, Interested in, Trans status),
+  Relationship, Lifestyle and Background are shown as compact two-column tiles, falling back to ONE column at large text
+  or narrow widths. Each tile shows a label, its value, and an eye + "Public" or a lock + "Private".
+  - **Deliberate deviation:** the brief shows Age with a lock, but age is shown with the name under every photo in
+    Discover. It is therefore honestly marked **Public**.
+- **Field → select.** Every tile opens a BOTTOM SHEET: options, a self-description where the field has one, and
+  Visibility as two explicit choices (Show on my story / Keep private).
+  - The sheet saves when it CLOSES (Done, swipe or a tap outside), once, and only if something changed.
+  - A NEW sensitive value starts private; "prefer not to say" stays locked private.
+  - A self-description without words is not saved, and the person is told.
+  - The gender sheet lists M0's options, and a 90-day refusal is explained.
+  - Trans status has its own sheet and is never touched by a gender save.
+  - Age opens an explanation only.
+- **Bug found and fixed:** the model's typed readers cast blindly, so opening any single-choice sheet would have
+  crashed. They now answer "not set" for a value of another shape.
+- **Unchanged:** the schema, privacy enforcement (`app.public_profile_details`), matching, M0 gender options and the
+  90-day rule, At a glance in Discover, and the open privacy items for the sensitive fields.
+- **Copy:** ten keys from the 2026-12-09 pickers that are now unused were removed; seventeen new keys have unreviewed
+  French drafts.
+- **Tests:**
+  - `about_you_test.dart` was rewritten for the panel and sheets, with a rule-58 note: 16 tests, including
+    one-save-on-close, nothing sent when unchanged, PUBLIC-only summary, the prompt shown only while unset, and two
+    columns vs one;
+  - the `edit_story_test` row test was updated (rule 58);
+  - goldens: `about-you-editor-top`, `about-you-editor`, `about-you-panel`, `about-you-sheet-drinking`,
+    `about-you-sheet-gender` and `about-you-at-a-glance`.
+
+### CR-079 amendment 2 — field classification: essentials vs optional, Visible / Matching only / Private (owner, 2026-12-10)
+
+The owner's field-classification brief, implemented without a design checkpoint (as instructed). Matching, game and chat
+flows are unchanged.
+
+- **Six classifications, never conflated.** Each structured field records `requiredToProvide`, `requiredPublic`,
+  `sensitive` and `recommended` (`DetailSpec`, `domain/profile_details.dart`); `canShowPublicly` is true for all of
+  them, and `matchingOnly` is false (gender identity and "Interested in" are the matching-only fields and live outside
+  the list). `countsTowardEssentials` is `requiredToProvide`.
+- **Profile essentials, not "x of 17".** "x of 17 details completed" is REMOVED. The panel and the editor's summary row
+  say **"Profile essentials n/6"** (or "Profile essentials complete", with a check), plus "Still to add: …" naming what
+  is missing. The six, each from a SERVER fact: display name, age (from the declared date of birth), gender identity,
+  "Interested in" (always answered — none chosen is "Everyone"), "Looking for", and an approximate location (readiness
+  `has_location`, never the cell). Photos, questions and interests keep their own CR-075 counters and are never counted
+  again. Optional fields are never counted, never a percentage, never a warning. No count is shown until every input
+  has been read.
+- **"Looking for" is an essential, ALWAYS PUBLIC once supplied, and still PROMPTED, NEVER BLOCKING.**
+  - **Migration 0136:** a trigger sets `intent_public` to exactly "a value is set", whatever a caller sends (rule 6).
+    Existing rows were aligned: on DEV, 272 rows held a hidden value, ALL on synthetic accounts (measured with
+    `app.is_synthetic_account` before the migration). No real person's hidden choice was published, and no other
+    environment exists.
+  - Its sheet has NO visibility choice; it explains that it is shown whenever set.
+  - Policy v3 is unchanged: nobody leaves Discover for missing it, and nothing is defaulted. The callout reads
+    "Complete your essentials / Add what you're looking for".
+  - **New profiles are asked for it during setup.** Onboarding's Build Your Story step (the same editor) now shows the
+    same callout and sheet. This adds no screen and no required tap: Continue still waits only for the CR-075 minimums
+    (rule 19 noted; the owner directed it).
+- **Statuses.** Tiles say **Visible** (eye), **Matching only** (sliders), **Private** (lock) or **Recommended** (plus,
+  only when unset). "Not set" appears only in the person's own editor.
+  - Age is Visible, with no toggle ("Based on your date of birth").
+  - Gender identity reads "Matching only" by default; its sheet offers "Show on my story" / "Matching only".
+  - "Interested in" is always Matching only.
+- **Layout.**
+  - ESSENTIALS: Age, Gender identity, Pronouns, Interested in, Looking for. Essentials carry a gold edge and gold label.
+  - "Add more about you" (with its supporting line), then four groups: RELATIONSHIP (Relationship style, Children, Want
+    children), LIFESTYLE (Smoking, Drinking, Cannabis), BACKGROUND (Height, Job, Education, Hometown, Languages) and
+    OPTIONAL IDENTITY (Orientation, Religion, Ethnicity).
+  - Sensitive tiles are understated: a black fill and muted value.
+- **Trans disclosure is NESTED in the gender sheet** as "More about my gender → Show that I'm trans". It is OFF unless
+  turned on, never changed by choosing an identity, never counted and never a matching input. The separate tile and
+  sheet are removed.
+- **Sensitive fields:** orientation, relationship style, religion and ethnicity.
+  - **Cannabis is no longer sensitive**, per the brief's classification. A NEW cannabis value is now offered public,
+    like the other lifestyle fields; existing values keep their visibility.
+  - The FIRST time a sensitive field is set, the sheet explains, before the options, that it is optional, private unless
+    chosen, and changeable later.
+  - Their consent design and privacy assessment stay OPEN (DEV only).
+- **At a glance (Discover)** now uses natural words ("Non-smoker", "Social drinker", "No children", "Wants children",
+  "English + Hindi"), in high-signal order: intent and relationship style, lifestyle, family, work and languages, then
+  identity and the rest.
+  - It shows at most ten facts, so it is never every field.
+  - It shows from ONE public value (it is omitted when there is none).
+  - The smoking icon follows the answer.
+- **Unchanged:** M0's nine gender options plus "prefer not to say", the 90-day rule, the location model, the privacy
+  enforcement in `app.public_profile_details`, and the open one-directional "Interested in" finding.
+- **Copy:** 20 keys added, with unreviewed French drafts; "Complete your profile" became "Complete your essentials"
+  (never fr-reviewed); 8 unused keys removed. The pending register is at 397.
+- **Tests:**
+  - Suite 670 now has 33 checks: D5 (hidden is coerced public) and D6 (positive control: unset is never public).
+  - The hosted E2E now has 22 checks, adding "sent as hidden is stored PUBLIC".
+  - `about_you_test.dart` now has 22 tests, with a rule-58 note.
+  - Goldens: the six About You goldens were regenerated, plus `about-you-panel-optional` and
+    `about-you-sheet-gender-trans`.
+
+## CR-080 — "Interested in" both ways; no request until the profile essentials are complete (owner, 2026-12-10)
+
+**Owner's instruction (2026-12-10):** "go ahead and fix the two-direction Interested in check, also provide a check
+until the profile details is complete user cant send request". It closes the CR-079 finding, and it is the separate
+approval the field-classification brief required before any new hard gate.
+
+1. **Two-way "Interested in" (0137).** `app.discovery_feed` checked only the viewer's preference against the subject's
+   matching category. M0 10.3 requires both directions, and Game Now (`app.game_now_compatible`) already applied both.
+   - The subject's `seeking_genders` must now include the viewer's category too. None stated is "everyone".
+   - A viewer without a category is never assumed to fit (fails closed).
+   - Age and distance stay one-directional in Discover, as before; they were not part of this decision.
+2. **No request without the six essentials (0137, 0138).**
+   - **What counts:** `app.profile_essentials(user)` is the ONE definition. Each column is a server fact: display name,
+     age, gender identity, "Interested in", "Looking for" and a location cell. "Interested in" is a preferences row,
+     where none chosen means "everyone"; the location is a fact, never the cell.
+   - **What is gated:** the check lives INSIDE the domain functions, so every path is covered:
+     `app.record_discovery_decision` refuses `like` and `invite_to_play`, and `app.game_now_enter` refuses joining Game
+     Now, with SQLSTATE TWE01. The endpoints answer **403 `profile_essentials_incomplete`**. The refusal is about the
+     caller's OWN profile, never the subject's.
+   - **Never gated:** a pass, accepting or answering, invitations inside an existing match, Keep Talking, chat, calls,
+     date plans, and every safety path.
+   - **Policy, not code:** the switch is `policy.profile_requirements.require_essentials_to_send`, v4 (append-only;
+     v1–v3 kept as the record). `app.may_send_requests` FAILS CLOSED without a policy row.
+   - **NOT a Discover gate:** v3 stands, and nobody is removed from Discover for a missing essential.
+   - **0138 correction:** the age essential is the profile's SHOWN age (rule 14's derived copy), not
+     `declared_birth_date`. The hosted positive control found 133 eligible SYNTHETIC legacy accounts with an age on the
+     profile but no declared date. They showed an age everywhere yet were refused, so the server and the app
+     disagreed. Eligibility is unchanged and still rests on the declared date. The real DEV account holds both.
+3. **The app.**
+   - **Readiness** now reports the person's own `essentials` fact by fact, plus `may_send_requests` (fails closed).
+   - **Discover:** while the server says no, a Spark or the invitation opens "Finish your profile essentials first",
+     naming what is missing, with "Complete my profile" (which opens Edit Your Story) and "Not now". A Pass is
+     untouched. A server refusal turns the same explanation on, and it is cleared after the profile is reopened and the
+     server is asked again.
+   - **Game Now:** the refusal is explained the same way.
+   - **Profile Details** counts the server's essentials when present, so the panel and the gate can never disagree.
+4. **Copy:** 4 new keys (unreviewed French drafts). The English names Game Now by its UI title, "Play now".
+5. **Tests:**
+   - **Suite 680** (new, runs on DEV): 20 checks.
+     - Two-way positive and negative cases, plus "no preference is everyone".
+     - Like, `invite_to_play` and Game Now refused, while a pass is not.
+     - Each essential checked on its own, each refusal paired with a positive control.
+     - Policy append-only; no client grants.
+   - **Suite 480** gives the drill's likers the essentials through the new `fixtures.give_essentials` (rule 58). The
+     same function is installed on DEV.
+   - **`request_gate_e2e.py`** (new, hosted): 10 checks through the gateway, with Bob restored in `finally`.
+   - **`new_user_match_e2e.build_profile`** now sets "Looking for" through `profile-details-set` and asserts
+     `may_send_requests` (rule 58). The suites built on it use the same helper.
+   - **`request_gate_test.dart`** (new): 7 tests.
+   - **Not runnable here:** suites 130, 240, 410 and 550 seed their own policy and run only in the local container
+     (Docker is not running). Reviewed by reading: every user who sends a like or joins Game Now already has the six
+     essentials, or the suite writes its rows directly, so the new check never runs.
+
+## CR-081 — Spark Profile: the "About you" step redesigned as the Neon Heart (owner brief, 2026-12-10)
+
+**Status:** BUILT on the client (visual only). No migration, endpoint, API contract or stored value changed.
+
+- **What changed:** the profile step's layout and look. It is headed "Create Your Spark Profile" with the flow's real
+  "Step n of m". The order is name, then gender, then the Spark Line. The Spark Line is a prompt selector (arrows,
+  swipe and chips) over one answer field that grows with its text. There is a collapsible Preview, and Continue
+  responds to a press. The backdrop is a new painted scene, `TheatreScene.heart`. It is gold on the upper curves and
+  pink-magenta on the sides, and it dims across the reading column. It lights up once on entry and is excluded from
+  semantics. Two backdrop-only tokens were added: `BrandGold.neonPink` and `BrandGold.amber`.
+- **What did not change:**
+  - Continue still needs a name and a gender (plus the self-description when that option is chosen).
+  - The limits are still 40, 500 and 60.
+  - The gender list, its order and its stored values are the same, and gender is still "Used for matching and is not
+    shown as a label".
+  - The line is still the one `bio` field. A prompt is its opening phrase, exactly as the old starters wrote it. An
+    existing line that does not open with a prompt is kept whole, "in your own words".
+  - A prompt is never chosen if the answer would no longer fit.
+- **Departures from the brief, by rule:**
+  - Fields are opaque, not translucent (rule 27).
+  - There is no blurred glow or drop shadow. Focus is a reserved gold ring.
+  - The painted silhouettes were left out: drawn by hand they read as shapes, not people, and the logo already shows
+    two faces in a heart. A licensed illustration would be needed to add them.
+- **Verification:**
+  - `test/spark_profile_test.dart` (24 tests): small phone, 200% text, keyboard open, tablet, reduced motion and
+    48 dp targets.
+  - The `pb-about-brand` golden was regenerated.
+  - No emulator run: the owner runs the emulator.
+- **Copy:** 15 new keys with unreviewed fr-CA drafts, added to the pending register.
+
+## CR-082 — Edit profile / Edit your story split; height and lifestyle are profile essentials (owner, 2026-12-10)
+
+**Owner's instructions (2026-12-10):** "point Edit profile straight to profile details, and edit your stories to
+stories remove profile details from stories", then "make height and lifestyle section as mandatory".
+
+1. **You tab: two destinations, no overlap (client only).** This amends CR-074's "ONE editor".
+   - **Edit profile** opens **Profile Details** directly (`openProfileDetails`).
+   - **Edit your story** opens the story: photos, answers, About you (name, about me, interests), what you're looking
+     for, Secret Spark, story order and Preview. Its Profile Details summary row and header icon are removed.
+   - The CR-080 essentials gate's "Complete my profile" (Discover and Game Now) now opens Profile Details, where every
+     essential is added.
+   - Kept on the story: the "Looking for" prompt while it is unset (CR-079: prompted, never blocking).
+2. **Height and lifestyle are essentials (0139).** `app.profile_essentials` gains `height_set`, `smoking_set`,
+   `drinking_set` and `cannabis_set`, so there are TEN essentials. They are required by the same 0137 gate:
+   - **Gated:** a Spark and joining Game Now (403 `profile_essentials_incomplete`).
+   - **Never gated:** Discover visibility (policy v3/v4 stand), a pass, and everything 0137 never gated.
+   - **Mandatory to PROVIDE, never to SHOW.** Each keeps its own visibility switch, private by default.
+   - **"Prefer not to say" is an answer** for smoking, drinking and cannabis.
+   - The return type changed, so the function was dropped and recreated; 0137 and 0138 are not edited (rule 53).
+     `app.may_send_requests` is unchanged.
+   - **Open owner decision:** height has no "Prefer not to say" in 0134's schema, so a person must state a height to
+     send a request. Nothing was invented to soften that.
+3. **The app.**
+   - `profile-readiness` reports `height`, `smoking`, `drinking` and `cannabis`, deployed to DEV as v72.
+   - `ProfileEssentials` and `Essential` carry the four new facts, and the panel counts "n/10".
+   - On Profile Details, Height sits in Essentials. Lifestyle is a required section directly below, above "Add more
+     about you". Its tiles carry the essential emphasis.
+4. **Copy:** `detailsAddMoreBody` no longer says optional details describe "your lifestyle". Its French draft was
+   unreviewed and is updated as a draft. The pending register stays at 416.
+5. **Tests:**
+   - **Suite 680** has 24 checks (B13–B16 added): each new essential refuses on its own, "Prefer not to say" counts
+     (positive control), and none of the four is public by default.
+   - **Fixtures:** `fixtures.finish_profile` and `fixtures.give_essentials` set height and lifestyle (rule 58), and
+     are reinstalled on DEV.
+   - **On DEV:** suites 480 (65), 670 (33) and 680 (24) pass.
+   - **Hosted:** `request_gate_e2e.py` passes 15/15, adding the four per-essential refusals and the "Prefer not to say"
+     control. `new_user_match_e2e.py` passes 96/96 (its `build_profile` sets the four).
+   - **Flutter:** 1031 tests pass. About You goldens regenerated.
+   - **Not executed:** suite 660 seeds its own jurisdiction policy and runs only in the local container.
+   - **Updated, not run:** `new_user_journey.sh` drives the emulator.
+
+## CR-083 — Profile Experience redesign: Profile Dashboard, Dating Preferences, Account Settings (owner brief, 2026-12-10)
+
+**Source:** the owner's brief `TWINNIN_Profile_Experience_Redesign_Prompt.md`, with reference screenshots used for
+structure only. This supersedes CR-082 §1 ("Edit profile → Profile Details"); the details panel is now Account
+Settings → Personal details.
+
+1. **Profile Dashboard (the You tab).**
+   - **Header:** the brand. On the right, a filter icon opens **Dating Preferences** and a gear opens **Account
+     Settings**. Both icons have 48 dp targets, tooltips and spoken labels.
+   - **The person:** the photo in a thin gold ring, or the initial placeholder; never a fabricated photo. A pencil on
+     the photo opens **Edit Story**. Below it: the name, the Spark Line exactly as stored (or an "Add your Spark Line"
+     invitation), and the server's photo/question counts (CR-075).
+   - **"Manage Your Profile":** an Edit Story card (muted magenta tint, `BrandGold.storyPanel`) and a Dating
+     Preferences card (warm gold `heroPanel`). They sit side by side on phones and stack at narrow widths or large
+     text.
+   - **Then one grouped list:** Safety & privacy, Account Settings, Membership (the existing entry, with no promotion
+     or price because the pricing gate is closed) and Help & support (still one tap away).
+   - **Shown only where they are real:** the restriction card (SF-09) and eligibility gating.
+   - **Omitted because nothing real backs them:** metrics (no honest one exists — rules 25 and 31), any verified badge
+     (rule 64) and Premium promotion.
+2. **Dating Preferences (new screen; grouped rows of existing preferences only).**
+   - The rows are "Interested in", age range, maximum distance, hide my distance, and comfort level. Each opens its
+     EXISTING editor with that editor's own save behaviour.
+   - Each row shows the STORED value. Where a value cannot be read, the row says "Couldn't load" rather than a guess.
+   - Omitted because they don't exist: flexible filters, subscriber filters, and sensitive attributes as filters.
+3. **Account Settings (new screen).**
+   - **Profile:** Personal details (the Profile Details panel).
+   - **App:** Notifications, Language, Region.
+   - **Safety:** a link to Safety & privacy.
+   - **Account:** Sign-in, with sign-out behind the no-password explanation.
+   - These account rows moved here, unchanged, from Safety & privacy, which keeps the status banner, safety and
+     privacy requests.
+   - Omitted because they are not implemented: pause profile, last-active, and AI switches.
+4. **Edit Story.**
+   - The pencil, the card and Discover's "Finish your profile" all open the SAME editor.
+   - Dating preferences and comfort are no longer repeated inside it; they live on Dating Preferences.
+5. **Defect fixed: preferences opened on defaults.**
+   - **The problem:** the Preferences screen always opened at 18–99 / 25 km whatever was stored, and Save wrote those
+     values back.
+   - **Server:** `profile-details` now also returns the caller's OWN stored `preferences` (age range, distance,
+     hide-distance). It is the same row `preferences-update` writes; there is no schema change. Deployed to DEV as v3
+     and checked live on synthetic Bob.
+   - **App:** `openPreferences` opens on the stored values.
+6. **Copy:** 25 new keys with unreviewed fr-CA drafts. The pending register is now 441.
+7. **Tests:**
+   - `test/profile_dashboard_test.dart` is new, with 27 tests:
+     - real content only; the invitation; the pencil opening Edit Story and the header re-reading afterwards;
+     - stored values and "Couldn't load"; each row opening its editor; nothing invented;
+     - 320×568, 200% text, 130% text and tablet layouts with no overflow; fr-CA at 200%;
+     - card stacking; 48 dp targets and labels.
+   - `account_surfaces_test.dart` was rewritten for the new structure (rule 58), with every earlier check kept, plus
+     tests that the three destinations stay separate.
+   - `fr_layout_m11h_test` gains Account Settings.
+   - Goldens: `profile-01` and `profile-08` regenerated; `profile-10-account-settings` and
+     `profile-11-dating-preferences` added.
+   - Emulator: not run (the owner runs it); reviewed through golden renders.
+
+## CR-084 — Consented real photos on DEV test accounts (owner, 2026-12-10)
+
+**Owner's decision (2026-12-10):** "use these photos for all the test account — Ammu pictures for female accounts and
+the other two for male accounts". The owner confirmed: "yes, they consented, record it".
+
+- **What this permits.** DEV may hold photos of THREE named, consenting adults: Ammu, Ravi and Subh. This is a
+  recorded, scoped exception to rule 59 ("no real personal information"); nothing else about rule 59 changes.
+  - It is DEV only, never beta or production.
+  - It covers photos only: no names, dates of birth, locations or any other detail of these people. The accounts stay
+    synthetic (`.invalid` addresses, synthetic names and bios).
+  - The photos are removable on request, by the person or the owner.
+- **Where the photos go.** Only synthetic, eligible DEV accounts:
+  - Ammu's 6 photos on each of the 29 accounts whose gender identity is `woman`.
+  - Ravi's 6 photos on one `man` account.
+  - Subh's 6 photos on the other `man` account.
+  - The 1,356 synthetic accounts with no stated gender are untouched. The owner's own real account is never touched.
+- **How the photos are handled.**
+  - HEIC files are decoded, orientation is applied, and every byte of metadata (EXIF GPS, device, time, ICC, XMP) is
+    discarded by re-encoding a fresh image.
+  - Each image is resized to at most 1440 px.
+  - The originals stay on the owner's machine; nothing is committed to the repository.
+- **Third parties.** Subh's photo 1 shows a second, identifiable person who is not one of the three, so it was left
+  out. Small public-place bystanders in other photos were accepted.
+- **Mechanism.** `tests/hosted/seed_consented_photos.py` is the same mechanism as `seed_profile_photos.py`:
+  - Each target account's live synthetic photos are removed through `app.remove_media` (they become `removed`) and
+    their objects are deleted.
+  - The new photos are uploaded to the private bucket and approved through `app.review_media` by
+    `seed-consented-photos`.
+  - Every copy is listed in `tests/hosted/consented_photos_manifest.json` (account ids and storage paths only). The
+    `--remove` mode takes every copy down through the same path.
+- **Residual risks.**
+  - Signed media was observed served from the CDN cache (CR-067, still DRAFT), so a removed photo may stay cached for a
+    while.
+  - Platform logs never carry image content.
+- **Extension (owner, 2026-12-11): "update and distribute gender to all accounts and then attach images".**
+  - **Genders.** 1,226 synthetic fixtures with gender `prefer_not_to_say` became `woman` (588) or `man` (638). Where the
+    fixture's name reads as one, it decides (Ada, Di, Bea, Ana… → woman; Bo, Cy, Ben, Ivo, Hal… → man). Otherwise the
+    two alternate. The matching category is derived as `profile-upsert` derives it.
+  - **Audit.** Each change passed the M0 10.4 gender-change trigger and is audited without values. The previous values
+    are in the manifest, and `--restore-genders` puts every one back.
+  - **Never changed:** the 130 `cat_a` fixtures (the hosted game suite's own isolation category), the synthetic
+    accounts with no profile, and any real account.
+  - **Photos.** Every eligible synthetic `woman` account carries Ammu's photos. Eligible `man` accounts alternate Ravi
+    and Subh.
+  - **Storage.** For these accounts the photos are re-encoded at 800 px (still with no metadata) to keep DEV storage
+    inside the free tier. The first 31 accounts keep their 1440 px copies.
+
+## CR-085 — Video selfie verification (manual review), optional AI-training contribution and one-time reward: FRAMEWORK BUILT DISABLED (owner, 2026-12-11)
+
+**Owner's instruction (2026-12-11), as pasted:**
+- **Build:** "Implement the UI, feature flags, and backend framework now using synthetic test data."
+- **Withhold:** "Do not collect real biometric training data, issue rewards, or deploy to production before approval."
+- **Keep intact:** CR-073 (PhotoGuard stays removed), age assurance and the privacy rules.
+- **Reverses:** CR-027 decision C (photo verification out of MVP), **for photo verification only**. Identity verification
+  stays out.
+
+**What is built (0140, DEV):**
+1. **Two separate consents** (`app.verification_consents`).
+   - `video_verification` is required to verify. `ai_training` is optional, needs a live verification consent, and is
+     never a condition of verifying.
+   - Each records its notice version.
+   - Records are append-only: only one withdrawal is ever written, and nothing is deleted except by account deletion.
+2. **Guided capture and manual review** (`app.photo_verification_attempts`).
+   - The capture is five server-chosen prompts, centre first. The server names the object key in the PRIVATE
+     `verification-captures` bucket, and only allow-listed technical metadata is kept.
+   - The reviewer holds `verification.review`, which is OWNER ONLY by trigger. They compare the capture with up to
+     three approved photos through 120-second signed links.
+   - **Every decision deletes the capture.** "Photo verified" is its own concept (rule 64): an approved attempt under
+     a live consent.
+3. **The training store** (`app.training_contributions` and the PRIVATE `training-captures` bucket). A copy is made
+   only on approval, only with the optional consent, and only while every key is in place.
+4. **The reward** (`app.training_rewards`).
+   - One per person, ever.
+   - Redeeming grants a **non-renewing month** (`grant_entitlement(…, 'promotion', ends_at = +1 month)`), audited.
+   - **Never revoked** by a withdrawal.
+5. **Withdrawal is never blocked** (rule 57).
+   - `verification-withdraw` is a protected endpoint and works with every switch off.
+   - It deletes what it covers at once. Withdrawing verification also withdraws training.
+6. **The three gates, all CLOSED, each needing two keys:**
+
+   | Gate | Key 1 (switch, OFF) | Key 2 |
+   |---|---|---|
+   | Verification | `video_verification` | a database marked `dev`, or a recorded `video_verification` approval |
+   | Training | `ai_training_collection` | a recorded `ai_training` approval naming D1, C16 (with a retention period), C17 and the jurisdictions |
+   | Reward | `training_reward` | training available AND a `premium` entitlement in the catalogue |
+
+   `policy.biometric_approvals` ships **empty**. There is no `premium` entitlement, because the pricing gate is not
+   opened.
+7. **Privacy registers.**
+   - Every new table is inventoried, with its export rule and its deletion path.
+   - Both buckets are inventoried and reached by the account-deletion cleanup.
+   - Settings are versioned, append-only policy data.
+8. **Endpoints.**
+   - `verification` (status, consent, start, upload, confirm, redeem), classified `profile.edit` under restriction.
+   - `verification-withdraw` (protected).
+   - `admin-verification` (queue, decide).
+   - All deployed to DEV.
+9. **Admin portal.** A "Video verification" tab (owner only): the capture beside the approved photos, the prompts in
+   order, a synthetic capture marked as such, approve, and reject with a reason code.
+10. **App.**
+    - "Photo verification" is its own row on Safety & privacy.
+    - The screen covers: not available, the two consents (the reward line only while offered), the guided capture,
+      pending, verified ("says nothing about your age or identity"), rejected with a reason sentence, withdrawal and
+      redemption.
+    - **There is no camera in this build.** The only capture source is SYNTHETIC: a bundled abstract image of nobody,
+      and the screen says so. Real capture is wired only once verification is approved to collect real video.
+11. **Copy.** 52 keys with unreviewed fr-CA drafts; the admin tab is English-only, like the Users tab.
+
+**Verification:**
+- **Suite 690** (new, on DEV, rolled back): 45 checks, covering shipped-closed, the two consents, the capture, the
+  owner-only review, every key, the reward, withdrawal with every switch off, and append-only.
+- **Suites 420, 430, 440 and 450** still pass.
+- **`verification_e2e.py`** (new, hosted, synthetic Bob and the run's own operators): 29/29. The switch was opened for
+  the run only, restored in `finally` and verified.
+- **Deno:** 97 passed.
+- **Flutter:** 1076 tests pass, including the new `video_verification_test.dart`. Two goldens were added.
+
+**OPEN, none reported done:**
+- **D1:** the biometric opinion, including counsel's question whether a human comparing a video to photos is
+  "verification by biometric characteristics" under Quebec's IT framework law.
+- **C16:** the retention period.
+- **C17:** the register entries for any training processor.
+- **Jurisdiction approvals and the CAI biometric-database declaration** before any training store holds real data.
+- **Counsel:** whether a Premium reward for biometric data keeps consent freely given (Quebec Law 25; BIPA's
+  "otherwise profit" clause).
+- **The pricing gate:** for a `premium` entitlement.
+- **A real camera capture source.**
+- **The "Photo verified" card on Account status:** it still reads the eligibility endpoint's "Not offered yet". It
+  should read `photo_verified` once verification opens.
+- **The DEV switch `video_verification` was NOT opened** (the permission was declined in-session). Opening it is the
+  owner's decision.
+
+## CR-086 — In-app camera capture for video verification (automatic selfie + guided video); both consents live (owner, 2026-12-11)
+
+**Owner's instructions (2026-12-11):**
+- "Both consent options should be present like we are running a prod model, nothing should be due for later."
+- The in-app camera takes a selfie automatically once the lighting and angle are right, then a guided video from every
+  angle.
+- The pasted guided-capture spec.
+- This is **the new CR that CR-073 requires** for an on-device face model.
+
+1. **Both consents are offered as in production (0141).**
+   - The optional AI-training consent can be **recorded** whenever verification is open (`training_offered`), and the
+     reward line is shown beside it.
+   - **Recording a consent collects nothing.** *Using* captures for training still needs the switch AND a recorded
+     D1/C16/C17 approval (empty).
+   - Rule 58: suite 690 B3 was rewritten with a note.
+2. **Two-part capture (0141, 0142).**
+   - Each attempt holds a SELFIE (`image/png` or `image/jpeg`) and the VIDEO (`video/mp4`). Both are server-named in the
+     private bucket, and an attempt is confirmed only with both parts.
+   - Both reach the review, the withdrawal and the deletion lifecycle.
+3. **The camera** (`guided_capture_screen.dart`, `capture_backend.dart`, `guidance.dart`).
+   - "Open camera" requests the camera permission only at that moment.
+   - The front camera is preferred; **Flip camera** and a camera selector cover every camera.
+   - A face-sized oval guides one instruction at a time: light, one face, closer/back, centre, look straight, eyes
+     open. The oval turns green once the face is held, then the **selfie is taken automatically**, once.
+   - The selfie is decoded and re-encoded **on the device**, so no camera metadata (EXIF) is uploaded.
+   - **The video:**
+     - a straight-ahead **baseline**;
+     - then the **server's directions in the server's order**, each followed by a return to centre;
+     - movement is measured relative to the baseline (±16° turns, +11°/−9° tilts) and must be held 450 ms;
+     - only the current direction is highlighted (it stands still under reduced motion);
+     - a lost or second face pauses the step;
+     - one continuous recording, **without audio**, at ~480p, within the 25 MB limit.
+   - The finish screen reads "Capture complete — checking your video" and never says "verified".
+   - Each failure is explained with a retry: no camera, permission denied, permission blocked, camera in use, failure,
+     too large.
+   - Camera tracks stop on flip, retry, finish and leaving the screen.
+   - Desktop and web have no on-device guidance, so each step is confirmed by hand there.
+4. **On-device face detection is Google ML Kit** (C17 **X18**, registered before the dependency).
+   - Frames never leave the device through ML Kit; the SDK may send usage metrics, and that is open before beta.
+   - It **only guides** the capture. Its output is never sent and never an approval signal (rule 6, CR-073); a human
+     decides.
+   - `photoguard_removed_test` still passes: no TFLite or screening code is in the app.
+5. **The order of directions.** The owner's example order (left, right, up, down) is replaced by the server's random
+   order, which is the anti-replay property and is unchanged.
+6. **Dependencies:** `camera`, `google_mlkit_face_detection`. iOS `NSCameraUsageDescription` added.
+7. **Open:**
+   - The MP4 container keeps the platform's technical fields (no location; the app has no location permission for the
+     camera).
+   - The ML Kit metrics opt-out.
+   - Head-angle signs (ML Kit's convention) are verified on the owner's emulator or device. If "left" registers as
+     "right", one constant flips them.
+
+## CR-087 — Verification captures KEPT and LABELLED for AI training by consent; DEV-only erase (owner, 2026-12-11)
+
+**Owner's instructions (2026-12-11):**
+- "Make sure the video and images are saved in database and each shows which are allowed for AI dataset training and
+  which are not, like for consent."
+- "Provide an erase button in the verification screen for my testing."
+
+1. **Kept (0143).**
+   - A decision **no longer deletes** the capture (this supersedes CR-085's "every decision deletes the capture").
+   - The selfie and the video stay in the private bucket, recorded on their attempt.
+   - Withdrawing verification deletes every one at once (rule 57), and the deletion lifecycle reaches them.
+   - **No retention period is set** (C16 open, rule 52), so none runs.
+2. **Labelled.** `app.verification_captures` lists every kept part with `training_allowed`.
+   - It is TRUE only under a live training consent given no later than the capture.
+   - It is computed live, so a training withdrawal flips the labels at once and keeps the captures.
+   - **A label is not a use:** training use still needs every key.
+   - The person's status counts what is kept and what is allowed. The admin queue shows the label, and a new "Kept
+     captures" table (owner only, audited) lists each part with its label and a 120 s link.
+3. **DEV-only erase (0144).**
+   - `app.verification_dev_erase` refuses (TWV14) on any database not marked `dev`, and the status offers it only there.
+   - It withdraws the caller's consents (append-only), deletes their capture objects and training copies, and removes
+     their attempts, which also resets the daily limit.
+   - It is audited. It touches only the caller's own rows.
+   - The app shows "Erase my photo and video (test)" only where the server offers it.
+
+**Verification (CR-086 + CR-087):**
+- **Suite 690:** 64 checks on DEV, rolled back. New sections I (two parts), J (kept and labelled, withdrawal flips and
+  deletes) and K (erase; refused outside dev). The rule-58 notes cover D5/D6/I5.
+- **Suites 420, 430, 440 and 450** pass.
+- **`verification_e2e.py`:** 38/38 hosted. It covers two parts, kept, labelled, the training-withdrawal flip, the
+  erase, and withdrawal deleting. The owner's DEV switch is restored to its prior value.
+- **Flutter:** guidance 10, guided capture 8, verification screen 14. Goldens regenerated.
+- **CR-086 addendum (owner, 2026-12-12): "don't mirror the image".** The front-camera preview is shown UNMIRRORED (Android
+  mirrors it by default; it is flipped back), and face positions are measured on the same unmirrored picture. A
+  debug-build-only readout under the camera frame shows the camera's own numbers (preview size, sensor rotation, frame
+  size, face box); nothing is logged or sent. **Emulator finding:** the emulator's webcam passthrough delivers a
+  portrait slice that is not centred on the laptop webcam, so a person centred in front of the laptop appears right of
+  centre. The detector confirmed it in the raw frame (face at x = 0.69). It is the emulator's framing, not the app's;
+  a real phone camera does not do this.
+
+### CR-085 addendum — Photo verification screen restructured (owner brief, 2026-12-12)
+
+UX/content only. No change to verification logic, consents, notice versions, retention, withdrawal, review or the
+reward rule. The main screen is now: "Show it's really you" + one sentence; the REQUIRED consent ("Required") with
+"How verification works ›"; a separate OPTIONAL section "Help build a safer Twinnin" with the training consent
+(unchecked by default), "Optional · Get 1 month Premium after an approved contribution" and "How will my data be
+used? ›"; Continue. Every disclosure previously on the screen (`verifyIntroBody`, `verifyWhat*`,
+`verifyBiometricNote`, `verifyWithdrawNote`; `verifyTrainingBody`, `verifyTrainingRetention`, `verifyRewardNote`) is
+kept unchanged in the two sheets. Continue depends on the required consent only. A consent already recorded shows
+ticked and is not untickable there (withdrawal stays its own button). Seven new strings; their fr-CA are unreviewed
+drafts on the pending register. Tests: `test/video_verification_test.dart` 18 (4 new); golden
+`profile-12-verification-consent` regenerated.

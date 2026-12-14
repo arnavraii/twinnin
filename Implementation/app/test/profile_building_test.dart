@@ -19,6 +19,7 @@ library;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:twinnin/domain/profile.dart';
+import 'package:twinnin/domain/profile_details.dart' show genderIdentities;
 import 'package:twinnin/features/onboarding/interests_screen.dart';
 import 'package:twinnin/features/onboarding/jurisdiction_screen.dart';
 import 'package:twinnin/features/onboarding/photos_screen.dart';
@@ -187,7 +188,9 @@ void main() {
               }) {},
         ),
       );
-      expect(genderIdentities.length, 8);
+      // Rule 58, CR-079 (owner, 2026-12-09: "keep M0's 9"): M0 10.1's Genderqueer and Bigender joined the list, which
+      // is now ONE shared list (domain/profile_details.dart). Still no folded trans option (asserted below).
+      expect(genderIdentities.length, 10);
       // RULE 58: CR-065 About You (owner's brief, 2026-11-28) puts the identities in a DROPDOWN, so the list is opened
       // first. What this proves — exactly these eight, in this order, and no folded trans option — is unchanged.
       expect(
@@ -195,14 +198,18 @@ void main() {
         findsNothing,
         reason: 'collapsed until opened',
       );
-      await t.tap(find.text('Choose one'));
+      // Rule 58 note (Spark Profile, 2026-12-10): the dropdown's prompt reads "Select your gender"; the list it opens is
+      // unchanged.
+      await t.tap(find.text('Select your gender'));
       await t.pump();
       for (final label in [
         'Woman',
         'Man',
         'Non-binary',
-        'Agender',
+        'Genderqueer',
         'Genderfluid',
+        'Agender',
+        'Bigender',
         'Two-Spirit',
         "I'll describe it myself",
         'Prefer not to say',
@@ -231,7 +238,7 @@ void main() {
                 }) => identity = genderIdentity,
           ),
         );
-        await t.tap(find.text('Choose one'));
+        await t.tap(find.text('Select your gender'));
         // Settled, not one frame (rule 58 note, 2026-12-03): the About You redesign put the logo header and the live
         // preview above the fields, so the opened list now starts low on this 1400 px view and the page SCROLLS it
         // into view (the owner's 2026-11-28 behaviour). One frame tapped the options mid-scroll; the assertions are
@@ -293,7 +300,7 @@ void main() {
             ),
           ),
         );
-        await t.tap(find.text('Choose one'));
+        await t.tap(find.text('Select your gender'));
         await t.pumpAndSettle();
         // A drag starting OUTSIDE the list (the left gutter) scrolls the page and leaves the list open.
         await t.dragFrom(const Offset(4, 200), const Offset(0, -400));
@@ -315,7 +322,7 @@ void main() {
           findsNothing,
           reason: 'a tap outside closes it',
         );
-        expect(find.text('Choose one'), findsOneWidget, reason: 'unchanged');
+        expect(find.text('Select your gender'), findsOneWidget, reason: 'unchanged');
       },
     );
 

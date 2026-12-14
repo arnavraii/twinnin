@@ -15,6 +15,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../app/account_scope.dart';
 import '../../design/components/back.dart';
+import '../../design/components/chemistry_background.dart';
 import '../../design/components/interstitial.dart';
 import '../../design/components/pill.dart';
 import '../../design/components/screen.dart';
@@ -139,6 +140,9 @@ class _Shell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => TwinninScreen(
+    background: const TwinninChemistryBackground(
+      variant: ChemistryVariant.safety,
+    ),
     surfaceClass: SurfaceClass.workshop,
     chrome: BackChrome(onBack: onBack),
     child: ContentColumn(child: child),
@@ -231,6 +235,14 @@ class _LanguageScreenState extends State<LanguageScreen> {
 
 // ================================================================ AC-05 Comfort
 
+/// A comfort level's name (level names stay English by decision). Shared with Dating Preferences, which shows it.
+String comfortLevelName(L10n l10n, ComfortLevel l) => switch (l) {
+  ComfortLevel.icebreaker => l10n.comfortIcebreaker,
+  ComfortLevel.romantic => l10n.comfortRomantic,
+  ComfortLevel.flirty => l10n.comfortFlirty,
+  ComfortLevel.chemistry => l10n.comfortChemistry,
+};
+
 class ComfortScreen extends StatefulWidget {
   const ComfortScreen({required this.client, required this.onBack, super.key});
 
@@ -245,12 +257,8 @@ class _ComfortScreenState extends State<ComfortScreen> {
   bool _busy = false;
   bool _failed = false;
 
-  static String levelName(L10n l10n, ComfortLevel l) => switch (l) {
-    ComfortLevel.icebreaker => l10n.comfortIcebreaker,
-    ComfortLevel.romantic => l10n.comfortRomantic,
-    ComfortLevel.flirty => l10n.comfortFlirty,
-    ComfortLevel.chemistry => l10n.comfortChemistry,
-  };
+  static String levelName(L10n l10n, ComfortLevel l) =>
+      comfortLevelName(l10n, l);
 
   static String levelDetail(L10n l10n, ComfortLevel l) => switch (l) {
     ComfortLevel.icebreaker => l10n.comfortIcebreakerDetail,

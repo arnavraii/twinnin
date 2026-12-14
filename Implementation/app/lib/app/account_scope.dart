@@ -11,6 +11,7 @@
 ///   in memory, because every controller is rebuilt.
 library;
 
+import '../domain/verification.dart';
 import '../domain/in_call.dart';
 import 'dart:async';
 
@@ -71,6 +72,7 @@ class AccountScope extends InheritedWidget {
     this.callGames,
     this.photosOf,
     this.entitlements,
+    this.verification,
     required super.child,
     super.key,
   });
@@ -99,6 +101,9 @@ class AccountScope extends InheritedWidget {
   /// Membership page to SHOW — never to decide anything (rule 6, M10-A). Null in a fixture build.
   final EntitlementsClient? entitlements;
 
+  /// CR-085: video selfie verification (built disabled). Null with no server.
+  final VerificationClient? verification;
+
   static AccountScope? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<AccountScope>();
 
@@ -122,5 +127,6 @@ class AccountScope extends InheritedWidget {
       locale != old.locale ||
       signOut != old.signOut ||
       profile != old.profile ||
-      gameNow != old.gameNow;
+      gameNow != old.gameNow ||
+      verification != old.verification;
 }

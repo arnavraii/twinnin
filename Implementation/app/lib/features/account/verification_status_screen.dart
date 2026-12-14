@@ -31,7 +31,7 @@
 /// Help & support stays on the tab itself: it is never gated and never more than one tap away.
 library;
 
-import 'package:flutter/material.dart' show Icons;
+import 'package:flutter/material.dart' show Icons, Tooltip;
 import 'package:flutter/widgets.dart';
 
 import '../../design/components/back.dart';
@@ -66,35 +66,50 @@ class VerificationStatusScreen extends StatelessWidget {
     this.onSafetyCentre,
     this.onEditStory,
     this.onMembership,
+    this.onDatingPreferences,
+    this.onPersonalDetails,
+    this.onPhotoVerification,
     super.key,
   });
 
-  /// The unified editor (2026-12-05). Null where there is no profile to edit yet (not eligible) or no server.
+  /// CR-085: PHOTO VERIFICATION (video selfie, manual review — built disabled). Its own row on Safety & privacy; the
+  /// screen it opens says plainly when it is not available yet. Null with no server or before eligibility.
+  final VoidCallback? onPhotoVerification;
+
+  /// EDIT STORY — the public-facing profile editor. The photo's pencil and the Edit Story card open it. Null where there
+  /// is no profile to edit yet (not eligible) or no server: both entry points are then ABSENT.
   final VoidCallback? onEditStory;
+
+  /// DATING PREFERENCES (Profile Experience redesign, 2026-12-10): the header's filter icon and the card. Null where
+  /// there is nothing to set yet (not eligible) or no server.
+  final VoidCallback? onDatingPreferences;
+
+  /// PERSONAL DETAILS on Account Settings: the Profile Details panel (gender, height, lifestyle…). Null where there is
+  /// no profile yet or no server.
+  final VoidCallback? onPersonalDetails;
 
   /// Membership & Connect Minutes. Null where there is no server.
   final VoidCallback? onMembership;
 
-  /// UI redesign §3.5: the Safety Centre. When set, it replaces the separate safety rows on this tab (they are all
-  /// inside it). Null in a build with no server, where the rows are listed here instead.
+  /// UI redesign §3.5: the Safety Centre. When set, it replaces the separate safety rows (they are all inside it).
   final VoidCallback? onSafetyCentre;
 
   final EligibilityStatus status;
 
-  /// The person at the top of the tab (`YouProfileHeader`). Null in a build with no server.
+  /// The person at the top of the dashboard (`YouProfileHeader`). Null in a build with no server.
   final Widget? header;
 
   /// M8-C. Null where there is no server to ask; the row is then ABSENT rather than disabled.
   final VoidCallback? onNotifications;
 
-  /// M10-D. AC-13 Help & support. Null only in a build with no server. Never gated.
+  /// M10-D. AC-13 Help & support. Null only in a build with no server. Never gated, never more than one tap away.
   final VoidCallback? onHelp;
 
   /// M11-A. SF-09, present only while the server says the account is restricted.
   final VoidCallback? onRestriction;
 
-  // AC-04 to AC-10, AC-14, SF-05 and sign-out (now on Safety & privacy). Each is null where it cannot work (no server,
-  // or not yet eligible), and its row is then ABSENT, never inert. Profile editing is [onEditStory].
+  // AC-04 to AC-10, AC-14, SF-05 and sign-out. Each is null where it cannot work (no server, or not yet eligible), and
+  // its row is then ABSENT, never inert.
 
   final VoidCallback? onLanguage;
 
@@ -119,26 +134,72 @@ class VerificationStatusScreen extends StatelessWidget {
           onSafetyResources: onSafetyResources,
           onBlocked: onBlocked,
           onPrivacy: onPrivacy,
+          onPhotoVerification: onPhotoVerification,
+        ),
+      ),
+    );
+
+    void openAccountSettings() => Navigator.of(context).push(
+      PageRouteBuilder<void>(
+        pageBuilder: (routeContext, _, _) => AccountSettingsScreen(
+          onBack: () => Navigator.of(routeContext).maybePop(),
+          onPersonalDetails: onPersonalDetails,
           onNotifications: onNotifications,
           onLanguage: onLanguage,
           languageLabel: languageLabel,
           onRegion: onRegion,
+          onSafetyPrivacy: openSafetyPrivacy,
           onSignOut: onSignOut,
         ),
       ),
     );
 
+    // The dashboard's quieter rows: one grouped surface, the same callbacks as before.
+    final rows = <GroupItem>[
+      GroupItem(
+        Icons.shield_outlined,
+        l10n.youSafetyPrivacyCard,
+        l10n.profileHubSafetyDetail,
+        openSafetyPrivacy,
+      ),
+      GroupItem(
+        Icons.settings_outlined,
+        l10n.profileHubAccountSettings,
+        l10n.profileHubAccountDetail,
+        openAccountSettings,
+      ),
+      if (onMembership != null)
+        GroupItem(
+          Icons.workspace_premium_outlined,
+          l10n.youMembershipCard,
+          l10n.youMembershipCardDetail,
+          onMembership!,
+        ),
+      if (onHelp != null)
+        GroupItem(
+          Icons.help_outline,
+          l10n.youHelpRow,
+          l10n.youHelpCardDetail,
+          onHelp!,
+        ),
+    ];
+
     return TwinninScreen(
+      background: const TwinninChemistryBackground(
+        variant: ChemistryVariant.you,
+      ),
       surfaceClass: SurfaceClass.workshop,
       child: ContentColumn(
         child: ListView(
           children: [
-            const SizedBox(height: Space.s8),
-            Semantics(
-              header: true,
-              child: TwinninText.displayL(l10n.statusTitle),
+            const SizedBox(height: Space.s3),
+            // HEADER: the brand, then Dating Preferences (filter) and Account Settings (gear) — two destinations.
+            _DashboardHeader(
+              title: l10n.statusTitle,
+              onDatingPreferences: onDatingPreferences,
+              onAccountSettings: openAccountSettings,
             ),
-            const SizedBox(height: Space.s5),
+            const SizedBox(height: Space.s4),
 
             if (onRestriction != null) ...[
               _NavCard(
@@ -150,48 +211,28 @@ class VerificationStatusScreen extends StatelessWidget {
               const SizedBox(height: Space.s4),
             ],
 
-            if (header != null) ...[header!, const SizedBox(height: Space.s5)],
+            if (header != null) ...[header!, const SizedBox(height: Space.s6)],
 
-            // THE THREE DESTINATIONS. Edit your story is the primary one — the one gold-filled element on the tab.
-            if (onEditStory != null) ...[
-              _Destination(
-                icon: Icons.auto_stories_outlined,
-                title: l10n.youEditStoryCard,
-                detail: l10n.youEditStoryCardDetail,
-                primary: true,
-                onTap: onEditStory!,
+            // MANAGE YOUR PROFILE: the two things people come here for.
+            if (onEditStory != null || onDatingPreferences != null) ...[
+              Semantics(
+                header: true,
+                child: BrandText(
+                  l10n.profileHubManage,
+                  TypeScale.title.copyWith(fontWeight: FontWeight.w600),
+                  BrandGold.textPrimary,
+                ),
               ),
               const SizedBox(height: Space.s3),
-            ],
-            _Destination(
-              icon: Icons.shield_outlined,
-              title: l10n.youSafetyPrivacyCard,
-              detail: l10n.youSafetyPrivacyCardDetail,
-              onTap: openSafetyPrivacy,
-            ),
-            if (onMembership != null) ...[
-              const SizedBox(height: Space.s3),
-              _Destination(
-                icon: Icons.workspace_premium_outlined,
-                title: l10n.youMembershipCard,
-                detail: l10n.youMembershipCardDetail,
-                onTap: onMembership!,
+              _ManageCards(
+                onEditStory: onEditStory,
+                onDatingPreferences: onDatingPreferences,
               ),
+              const SizedBox(height: Space.s5),
             ],
-            const SizedBox(height: Space.s6),
-            if (onHelp != null)
-              SettingsGroup(
-                title: null,
-                items: [
-                  GroupItem(
-                    Icons.help_outline,
-                    l10n.youHelpRow,
-                    l10n.youHelpCardDetail,
-                    onHelp!,
-                  ),
-                ],
-              ),
-            const SizedBox(height: Space.s10),
+
+            SettingsGroup(title: null, items: rows),
+            const SizedBox(height: Space.s8),
           ],
         ),
       ),
@@ -199,9 +240,239 @@ class VerificationStatusScreen extends StatelessWidget {
   }
 }
 
-/// SAFETY & PRIVACY (2026-12-05): the account status (banner → the five separate statuses), every safety path, privacy
-/// requests and the account settings — the same callbacks the You tab used to list, each ABSENT (never inert) when null.
-/// Nothing new: no new verification, no biometric anything (rules 12, 64, 65).
+/// The dashboard's top line: the brand on the left; Dating Preferences (filter) and Account Settings (gear) on the
+/// right. Each icon is a 48 dp target with a tooltip AND a spoken label — never an icon alone for a screen reader.
+class _DashboardHeader extends StatelessWidget {
+  const _DashboardHeader({
+    required this.title,
+    required this.onAccountSettings,
+    this.onDatingPreferences,
+  });
+
+  /// The tab's name, announced as the screen's heading (the brand is decoration beside it).
+  final String title;
+  final VoidCallback? onDatingPreferences;
+  final VoidCallback onAccountSettings;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = L10n.of(context);
+    return Row(
+      children: [
+        Expanded(
+          child: Semantics(
+            header: true,
+            label: title,
+            excludeSemantics: true,
+            child: Row(
+              children: [
+                const Image(
+                  image: BrandLogoHeader.logo,
+                  width: 36,
+                  height: 36,
+                  excludeFromSemantics: true,
+                ),
+                const SizedBox(width: Space.s2),
+                Flexible(
+                  child: ShaderMask(
+                    blendMode: BlendMode.srcIn,
+                    shaderCallback: BrandGold.sheen.createShader,
+                    child: BrandText(
+                      l10n.appName.toUpperCase(),
+                      TypeScale.title.copyWith(
+                        letterSpacing: 1.6,
+                        fontWeight: FontWeight.w600,
+                      ),
+                      BrandGold.mid,
+                      maxLines: 1,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        if (onDatingPreferences != null)
+          _HeaderIcon(
+            key: const ValueKey('hub-dating-preferences'),
+            icon: Icons.tune_rounded,
+            label: l10n.profileHubDatingPrefs,
+            onTap: onDatingPreferences!,
+          ),
+        _HeaderIcon(
+          key: const ValueKey('hub-account-settings'),
+          icon: Icons.settings_outlined,
+          label: l10n.profileHubAccountSettings,
+          onTap: onAccountSettings,
+        ),
+      ],
+    );
+  }
+}
+
+class _HeaderIcon extends StatelessWidget {
+  const _HeaderIcon({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    super.key,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Tooltip(
+    message: label,
+    excludeFromSemantics: true,
+    child: Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      child: BrandTap(
+        radius: BorderRadius.circular(24),
+        onTap: onTap,
+        child: SizedBox.square(
+          dimension: 48,
+          child: Icon(icon, size: 24, color: BrandGold.light),
+        ),
+      ),
+    ),
+  );
+}
+
+/// The two main actions — Edit Story (a faint muted-magenta light) and Dating Preferences (warm gold). Side by side
+/// where they fit; stacked on a narrow screen or at large text, so nothing is clipped.
+class _ManageCards extends StatelessWidget {
+  const _ManageCards({this.onEditStory, this.onDatingPreferences});
+
+  final VoidCallback? onEditStory;
+  final VoidCallback? onDatingPreferences;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = L10n.of(context);
+    final cards = [
+      if (onEditStory != null)
+        _ActionCard(
+          key: const ValueKey('hub-edit-story-card'),
+          icon: Icons.edit_outlined,
+          title: l10n.profileHubEditStory,
+          detail: l10n.profileHubEditStoryDetail,
+          fill: BrandGold.storyPanel,
+          edge: BrandGold.storyEdge,
+          onTap: onEditStory!,
+        ),
+      if (onDatingPreferences != null)
+        _ActionCard(
+          key: const ValueKey('hub-dating-preferences-card'),
+          icon: Icons.tune_rounded,
+          title: l10n.profileHubDatingPrefs,
+          detail: l10n.profileHubDatingPrefsDetail,
+          fill: BrandGold.heroPanel,
+          edge: BrandGold.cardEdge,
+          onTap: onDatingPreferences!,
+        ),
+    ];
+    return LayoutBuilder(
+      builder: (context, box) {
+        final scale = MediaQuery.textScalerOf(context).scale(1);
+        final sideBySide =
+            cards.length == 2 && box.maxWidth >= 300 && scale <= 1.3;
+        if (!sideBySide) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (var i = 0; i < cards.length; i++) ...[
+                if (i > 0) const SizedBox(height: Space.s3),
+                cards[i],
+              ],
+            ],
+          );
+        }
+        return IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: cards[0]),
+              const SizedBox(width: Space.s3),
+              Expanded(child: cards[1]),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _ActionCard extends StatelessWidget {
+  const _ActionCard({
+    required this.icon,
+    required this.title,
+    required this.detail,
+    required this.fill,
+    required this.edge,
+    required this.onTap,
+    super.key,
+  });
+
+  final IconData icon;
+  final String title;
+  final String detail;
+  final Gradient fill;
+  final Color edge;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: '$title. $detail',
+    excludeSemantics: true,
+    child: BrandTap(
+      radius: BorderRadius.circular(Radii.object),
+      onTap: onTap,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 128),
+        padding: const EdgeInsets.all(Space.s4),
+        decoration: BoxDecoration(
+          gradient: fill,
+          borderRadius: BorderRadius.circular(Radii.object),
+          border: Border.all(color: edge),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(icon, size: 26, color: BrandGold.light),
+                const Spacer(),
+                const Icon(
+                  Icons.chevron_right,
+                  size: 22,
+                  color: BrandGold.textSecondary,
+                ),
+              ],
+            ),
+            const SizedBox(height: Space.s4),
+            BrandText(
+              title,
+              TypeScale.bodyL.copyWith(fontWeight: FontWeight.w600),
+              BrandGold.textPrimary,
+            ),
+            const SizedBox(height: 2),
+            BrandText(detail, TypeScale.caption, BrandGold.textSecondary),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+/// SAFETY & PRIVACY: the account status (banner → the five separate statuses), every safety path and privacy requests.
+/// Since the Profile Experience redesign (2026-12-10) the account rows (notifications, language, region, sign-in) live
+/// on ACCOUNT SETTINGS, which links back here. Nothing new: no new verification, no biometric anything (rules 12, 64,
+/// 65). Each row is ABSENT (never inert) when its callback is null.
 class SafetyPrivacyScreen extends StatelessWidget {
   const SafetyPrivacyScreen({
     required this.status,
@@ -210,11 +481,7 @@ class SafetyPrivacyScreen extends StatelessWidget {
     this.onSafetyResources,
     this.onBlocked,
     this.onPrivacy,
-    this.onNotifications,
-    this.onLanguage,
-    this.languageLabel,
-    this.onRegion,
-    this.onSignOut,
+    this.onPhotoVerification,
     super.key,
   });
 
@@ -224,11 +491,7 @@ class SafetyPrivacyScreen extends StatelessWidget {
   final VoidCallback? onSafetyResources;
   final VoidCallback? onBlocked;
   final VoidCallback? onPrivacy;
-  final VoidCallback? onNotifications;
-  final VoidCallback? onLanguage;
-  final String? languageLabel;
-  final VoidCallback? onRegion;
-  final VoidCallback? onSignOut;
+  final VoidCallback? onPhotoVerification;
 
   @override
   Widget build(BuildContext context) {
@@ -271,7 +534,93 @@ class SafetyPrivacyScreen extends StatelessWidget {
           onPrivacy!,
         ),
     ];
-    final account = <GroupItem>[
+    return TwinninScreen(
+      background: const TwinninChemistryBackground(
+        variant: ChemistryVariant.safety,
+      ),
+      surfaceClass: SurfaceClass.workshop,
+      chrome: BackChrome(onBack: onBack),
+      child: ContentColumn(
+        child: ListView(
+          children: [
+            const SizedBox(height: Space.s6),
+            Semantics(
+              header: true,
+              child: TwinninText.displayM(l10n.safetyPrivacyTitle),
+            ),
+            const SizedBox(height: Space.s5),
+            Semantics(
+              header: true,
+              child: TwinninText.label(l10n.safetyPrivacyVerification),
+            ),
+            const SizedBox(height: Space.s2),
+            _StatusBanner(status: status, onTap: openStatus),
+            // CR-085: photo verification is its OWN status and its own place (rule 64) — never folded into the banner.
+            if (onPhotoVerification != null) ...[
+              const SizedBox(height: Space.s4),
+              SettingsGroup(
+                title: null,
+                items: [
+                  GroupItem(
+                    Icons.verified_user_outlined,
+                    l10n.verifyTitle,
+                    l10n.verifyRowDetail,
+                    onPhotoVerification!,
+                  ),
+                ],
+              ),
+            ],
+            const SizedBox(height: Space.s6),
+            if (safety.isNotEmpty)
+              SettingsGroup(title: l10n.safetyPrivacySafety, items: safety),
+            const SizedBox(height: Space.s10),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// ACCOUNT SETTINGS (Profile Experience redesign, 2026-12-10): a plain grouped list. Personal details (the Profile
+/// Details panel), the app's settings (notifications, language, region), a link to Safety & privacy, and the account
+/// itself (sign-in and sign-out, behind the same no-password explanation as before). Every row is an EXISTING
+/// destination; nothing here is new behaviour, and a row whose callback is null is ABSENT, never inert. There is no
+/// pause, last-active or AI switch: Twinnin does not implement them, so none is shown.
+class AccountSettingsScreen extends StatelessWidget {
+  const AccountSettingsScreen({
+    required this.onBack,
+    this.onPersonalDetails,
+    this.onNotifications,
+    this.onLanguage,
+    this.languageLabel,
+    this.onRegion,
+    this.onSafetyPrivacy,
+    this.onSignOut,
+    super.key,
+  });
+
+  final VoidCallback onBack;
+  final VoidCallback? onPersonalDetails;
+  final VoidCallback? onNotifications;
+  final VoidCallback? onLanguage;
+  final String? languageLabel;
+  final VoidCallback? onRegion;
+  final VoidCallback? onSafetyPrivacy;
+  final VoidCallback? onSignOut;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = L10n.of(context);
+    final profile = <GroupItem>[
+      if (onPersonalDetails != null)
+        GroupItem(
+          Icons.person_outline,
+          l10n.accountSettingsPersonal,
+          l10n.accountSettingsPersonalDetail,
+          onPersonalDetails!,
+        ),
+    ];
+    final app = <GroupItem>[
       if (onNotifications != null)
         GroupItem(
           Icons.notifications_none,
@@ -293,6 +642,17 @@ class SafetyPrivacyScreen extends StatelessWidget {
           l10n.youRegionDetail,
           onRegion!,
         ),
+    ];
+    final safety = <GroupItem>[
+      if (onSafetyPrivacy != null)
+        GroupItem(
+          Icons.shield_outlined,
+          l10n.youSafetyPrivacyCard,
+          l10n.profileHubSafetyDetail,
+          onSafetyPrivacy!,
+        ),
+    ];
+    final account = <GroupItem>[
       if (onSignOut != null)
         GroupItem(
           Icons.lock_outline,
@@ -322,100 +682,22 @@ class SafetyPrivacyScreen extends StatelessWidget {
       child: ContentColumn(
         child: ListView(
           children: [
-            const SizedBox(height: Space.s6),
+            const SizedBox(height: Space.s4),
             Semantics(
               header: true,
-              child: TwinninText.displayM(l10n.safetyPrivacyTitle),
+              child: TwinninText.displayM(l10n.profileHubAccountSettings),
             ),
             const SizedBox(height: Space.s5),
-            Semantics(
-              header: true,
-              child: TwinninText.label(l10n.safetyPrivacyVerification),
-            ),
-            const SizedBox(height: Space.s2),
-            _StatusBanner(status: status, onTap: openStatus),
-            const SizedBox(height: Space.s6),
+            if (profile.isNotEmpty)
+              SettingsGroup(title: l10n.accountSettingsProfile, items: profile),
+            if (app.isNotEmpty)
+              SettingsGroup(title: l10n.accountSettingsApp, items: app),
             if (safety.isNotEmpty)
               SettingsGroup(title: l10n.safetyPrivacySafety, items: safety),
             if (account.isNotEmpty)
               SettingsGroup(title: l10n.safetyPrivacyAccount, items: account),
             const SizedBox(height: Space.s10),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-/// One of the You tab's three destinations: a large row with its icon, name and what it holds. The primary one is
-/// gold metal; the others are quiet.
-class _Destination extends StatelessWidget {
-  const _Destination({
-    required this.icon,
-    required this.title,
-    required this.detail,
-    required this.onTap,
-    this.primary = false,
-  });
-
-  final IconData icon;
-  final String title;
-  final String detail;
-  final VoidCallback onTap;
-  final bool primary;
-
-  @override
-  Widget build(BuildContext context) {
-    final ink = primary ? BrandGold.onGold : BrandGold.textPrimary;
-    final sub = primary ? BrandGold.onGold : BrandGold.textSecondary;
-    return Semantics(
-      button: true,
-      container: true,
-      child: BrandTap(
-        radius: BorderRadius.circular(Radii.object),
-        onTap: onTap,
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 84),
-          padding: const EdgeInsets.symmetric(
-            horizontal: Space.s5,
-            vertical: Space.s4,
-          ),
-          decoration: BoxDecoration(
-            gradient: primary ? BrandGold.sheen : null,
-            color: primary ? null : BrandGold.black,
-            borderRadius: BorderRadius.circular(Radii.object),
-            border: primary ? null : Border.all(color: BrandGold.cardEdge),
-          ),
-          child: Row(
-            children: [
-              ExcludeSemantics(
-                child: Icon(
-                  icon,
-                  size: 28,
-                  color: primary ? BrandGold.onGold : BrandGold.light,
-                ),
-              ),
-              const SizedBox(width: Space.s4),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    BrandText(
-                      title,
-                      TypeScale.title.copyWith(fontWeight: FontWeight.w600),
-                      ink,
-                    ),
-                    const SizedBox(height: 2),
-                    BrandText(detail, TypeScale.body, sub),
-                  ],
-                ),
-              ),
-              const SizedBox(width: Space.s2),
-              ExcludeSemantics(
-                child: Icon(Icons.chevron_right, size: 24, color: ink),
-              ),
-            ],
-          ),
         ),
       ),
     );
@@ -436,6 +718,9 @@ class AccountStatusScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = L10n.of(context);
     return TwinninScreen(
+      background: const TwinninChemistryBackground(
+        variant: ChemistryVariant.safety,
+      ),
       surfaceClass: SurfaceClass.workshop,
       chrome: onBack == null ? null : BackChrome(onBack: onBack!),
       child: ContentColumn(
@@ -906,6 +1191,9 @@ class _YouListScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => TwinninScreen(
+    background: const TwinninChemistryBackground(
+      variant: ChemistryVariant.safety,
+    ),
     surfaceClass: SurfaceClass.workshop,
     chrome: BackChrome(onBack: onBack),
     child: ContentColumn(

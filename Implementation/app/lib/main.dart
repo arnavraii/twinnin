@@ -6,6 +6,7 @@
 /// visual-fidelity checkpoint as directed.
 library;
 
+import 'domain/verification.dart';
 import 'domain/entitlements.dart';
 import 'domain/in_call.dart';
 import 'dart:async';
@@ -405,6 +406,10 @@ class _TwinninAppState extends State<TwinninApp> {
     entitlements: switch (_api) {
       null => null,
       final api => HttpEntitlementsClient(api.transport),
+    },
+    verification: switch (_api) {
+      null => null,
+      final api => HttpVerificationClient(api.transport),
     },
     photosOf: switch (_api) {
       null => null,

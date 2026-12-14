@@ -13,9 +13,15 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:twinnin/design/components/chemistry_background.dart';
 
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  // CHEMISTRY FIELD (2026-12-06): the ambient background drift repeats forever, which `pumpAndSettle` would wait on
+  // and every golden would capture at a different moment. Tests see the still composition (the same one reduced
+  // motion renders); `chemistry_background_test.dart` turns the drift back on to prove it runs and stops.
+  TwinninChemistryBackground.ambientMotion = false;
 
   await _load('Fraunces', 'assets/fonts/Fraunces.ttf');
   await _load('InstrumentSans', 'assets/fonts/InstrumentSans.ttf');

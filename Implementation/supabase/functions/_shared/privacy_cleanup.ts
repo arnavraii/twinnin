@@ -10,8 +10,8 @@
 
 import type { RemoveOutcome } from "./storage.ts";
 
-/** The buckets the cleanup may touch: public profile photos and private Secret Sparks. */
-export const CLEANABLE_BUCKETS = new Set(["profile-media", "secret-spark"]);
+/** The buckets the cleanup may touch: profile photos, Secret Sparks, and (0140) verification and training captures. */
+export const CLEANABLE_BUCKETS = new Set(["profile-media", "secret-spark", "verification-captures", "training-captures"]);
 
 export interface Task {
   task_id: string;
@@ -47,7 +47,7 @@ export async function runPass(deps: WorkerDeps, limit = 25): Promise<PassResult>
   let removed = 0;
   let failed = 0;
   for (const t of tasks) {
-    // Only the two media buckets this app writes are ever cleaned (0127 added `secret-spark`); anything else is
+    // Only the buckets this app writes are ever cleaned (0127 added `secret-spark`, 0140 the verification pair); anything else is
     // refused, not attempted.
     const known = CLEANABLE_BUCKETS.has(t.bucket);
     const outcome: RemoveOutcome = known ? await deps.remove(t.object_path, t.bucket) : "failed";

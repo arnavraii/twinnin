@@ -20,6 +20,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../app/notifications_controller.dart';
 import '../../design/components/back.dart';
+import '../../design/components/chemistry_background.dart';
 import '../../design/components/pill.dart';
 import '../../design/components/screen.dart';
 import '../../design/components/text.dart';
@@ -62,6 +63,9 @@ class NotificationSettingsScreen extends StatelessWidget {
     return ListenableBuilder(
       listenable: controller,
       builder: (context, _) => TwinninScreen(
+        background: const TwinninChemistryBackground(
+          variant: ChemistryVariant.neutral,
+        ),
         surfaceClass: SurfaceClass.workshop,
         chrome: BackChrome(onBack: onBack),
         child: ContentColumn(

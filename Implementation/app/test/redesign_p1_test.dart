@@ -91,11 +91,14 @@ void main() {
           ),
         );
         await t.pumpAndSettle();
-        // Rule 58, CR-076: the person's COVER comes first; "Open Story" opens the story IN PLACE — still no route.
+        // Rule 58, CR-078 amended (owner, 2026-12-09): the cover is retired and Discover opens ON the story, so there is
+        // no "Open Story" tap any more. What this test protects is unchanged: reading the story pushes no route.
         final before = observer.pushes;
-        await t.tap(find.byKey(const ValueKey('discover-open-story')));
-        await t.pumpAndSettle();
-        expect(observer.pushes, before, reason: 'opening the story pushes no route');
+        expect(
+          observer.pushes,
+          before,
+          reason: 'opening the story pushes no route',
+        );
         final scrollable = t.state<ScrollableState>(
           find.byType(Scrollable).first,
         );

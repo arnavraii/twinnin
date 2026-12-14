@@ -298,6 +298,12 @@ abstract final class BrandGold {
   );
   static const champagneGlow = Color(0x40EBC84A);
 
+  /// DISCOVER LANDING (owner's brief, 2026-12-06): the warm ivory of the editorial title and the person's name, the
+  /// muted gold hairline around the hero card, and the inactive chapter nodes' champagne.
+  static const ivory = Color(0xFFFFF4DA);
+  static const hairlineGold = Color(0x66D6A93A);
+  static const champagneMuted = Color(0xB3F5E5AE);
+
   /// The owner's onboarding mockups (2026-12-03): glowing ruby waves along the top and bottom of a screen, drawn from
   /// the logo's ruby. Decoration only — never a state colour (a mismatch is never red, rule 24).
   static const ruby = Color(0xFFE3122E);
@@ -417,4 +423,20 @@ abstract final class BrandGold {
   static const rose = Color(0xFFB42A68);
   static const tealDeep = Color(0xFF0D6971);
   static const teal = Color(0xFF18A0A3);
+
+  /// NEON HEART (Spark Profile, 2026-12-10): the heart's pink-magenta sides and the warm amber backlight behind the
+  /// two silhouettes. Backdrop light only — never text, a fill, a border on a control, or a state colour.
+  static const neonPink = Color(0xFFE0418C);
+  static const amber = Color(0xFFE8902E);
+
+  /// PROFILE DASHBOARD (2026-12-10): the Edit Story card — charcoal warmed by a faint muted-magenta light at its
+  /// top-left, the story's counterpart to [heroPanel]'s gold. A surface tint only: never text, a state colour or a fill
+  /// on a button. Cream text on its darkest stop is over 14:1.
+  static const storyPanel = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFF2B1422), Color(0xFF181417), Color(0xFF121212)],
+    stops: [0, 0.55, 1],
+  );
+  static const storyEdge = Color(0x59A83D73);
 }

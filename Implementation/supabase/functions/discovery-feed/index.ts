@@ -164,6 +164,17 @@ serve(
       for (const h of has) sparkSet.add(h.user_id);
     }
 
+    // ABOUT YOU (CR-079): ONLY the values each person chose to show, read through the one function that enforces it.
+    // Never a hidden value, the matching category, a birth date or "Interested in". Never logged (rule 50).
+    const detailsBy = new Map<string, Record<string, unknown>>();
+    if (rows.length > 0) {
+      const shown = await db.query<{ user_id: string; details: Record<string, unknown> }>(
+        `select user_id, details from app.public_profile_details($1::uuid[])`,
+        [rows.map((r) => r.subject_id)],
+      );
+      for (const s of shown) detailsBy.set(s.user_id, s.details ?? {});
+    }
+
     return json({
       candidates: rows.map((r) => ({
         id: r.subject_id,
@@ -189,6 +200,8 @@ serve(
         prompts: promptsBy.get(r.subject_id) ?? [],
         // A locked teaser may show; nothing about the image ever leaves here.
         secret_spark: sparkSet.has(r.subject_id),
+        // Only what they chose to show (CR-079).
+        details: detailsBy.get(r.subject_id) ?? {},
       })),
       // The radius that produced this result, in km. The ACTOR'S own search
       // radius — not a distance to any candidate — so the surface can say it

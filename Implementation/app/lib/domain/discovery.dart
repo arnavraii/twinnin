@@ -91,7 +91,12 @@ class Candidate {
     this.interests = const [],
     this.prompts = const [],
     this.secretSpark = false,
+    this.details = const {},
   });
+
+  /// CR-079: ONLY the About You values this person chose to show, as the server serves them (stored codes, their own
+  /// free text). Never a hidden value, a birth date or "Interested in" — the server never sends them.
+  final Map<String, Object?> details;
 
   /// THAT they keep an approved Secret Spark — only that (0127). Drives a locked teaser; nothing about the image.
   final bool secretSpark;
@@ -149,6 +154,9 @@ class Candidate {
           ),
     ],
     secretSpark: json['secret_spark'] == true,
+    details: json['details'] is Map<String, dynamic>
+        ? Map<String, Object?>.from(json['details'] as Map<String, dynamic>)
+        : const {},
     prompts: [
       for (final p in (json['prompts'] as List<dynamic>? ?? const []))
         if (p is Map<String, dynamic> &&

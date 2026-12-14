@@ -15,6 +15,7 @@ import 'package:flutter/material.dart' show Icons;
 import 'package:flutter/widgets.dart';
 
 import '../../design/components/back.dart';
+import '../../design/components/chemistry_background.dart';
 import '../../design/components/interstitial.dart';
 import '../../design/components/pill.dart';
 import '../../design/components/screen.dart';
@@ -177,6 +178,9 @@ class _RestrictionAppealScreenState extends State<RestrictionAppealScreen> {
     final l10n = L10n.of(context);
     return ProtectedSurface(
       child: TwinninScreen(
+        background: const TwinninChemistryBackground(
+          variant: ChemistryVariant.safety,
+        ),
         surfaceClass: SurfaceClass.workshop,
         chrome: BackChrome(onBack: widget.onBack),
         bottomAction: Pill(

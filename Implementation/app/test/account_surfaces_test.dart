@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:twinnin/app/account_scope.dart';
 import 'package:twinnin/design/theme.dart';
+import 'package:twinnin/domain/profile_details.dart';
 import 'package:twinnin/domain/account.dart';
 import 'package:twinnin/domain/connections.dart';
 import 'package:twinnin/domain/eligibility.dart';
@@ -75,6 +76,19 @@ class _FakeAccount implements AccountClient {
     return const Result.ok(null);
   }
 
+  // CR-079: About You. Not exercised by this test; answered as an empty profile.
+  @override
+  Future<Result<OwnDetails>> profileDetails() async =>
+      const Result.ok(OwnDetails(details: ProfileDetails(), interestedIn: []));
+
+  @override
+  Future<Result<void>> saveProfileDetails(ProfileDetails details) async =>
+      const Result.ok(null);
+
+  @override
+  Future<Result<void>> saveInterestedIn(List<String> categories) async =>
+      const Result.ok(null);
+
   @override
   Future<Result<void>> unmatch(String userId) async {
     calls.add('unmatch:$userId');
@@ -120,11 +134,17 @@ Future<void> _pump(
   await t.pumpAndSettle();
 }
 
-VerificationStatusScreen _you({bool eligible = true}) {
+VerificationStatusScreen _you({
+  bool eligible = true,
+  VoidCallback? onEditStory,
+  VoidCallback? onDatingPreferences,
+}) {
   void noop() {}
   return VerificationStatusScreen(
     status: eligible ? _eligible : const EligibilityStatus.unknown(),
-    onEditStory: eligible ? noop : null,
+    onEditStory: eligible ? (onEditStory ?? noop) : null,
+    onDatingPreferences: eligible ? (onDatingPreferences ?? noop) : null,
+    onPersonalDetails: eligible ? noop : null,
     onMembership: noop,
     onLanguage: noop,
     languageLabel: 'English (Canada)',
@@ -170,7 +190,29 @@ void main() {
     }
 
     Future<void> openSafety(WidgetTester t) async {
+      await _scrollTo(t, 'Safety & privacy');
       await t.tap(find.text('Safety & privacy').first);
+      await t.pumpAndSettle();
+    }
+
+    // RULE 58 (2026-12-10, Profile Experience redesign): the tab is the PROFILE DASHBOARD. The account rows
+    // (notifications, language, region, sign-in) moved, unchanged, from Safety & privacy to ACCOUNT SETTINGS (the gear);
+    // the same gating, copy and no-password correction are checked there.
+    Future<void> openAccount(WidgetTester t) async {
+      // The gear is in the dashboard's header: back to the top of a lazily built list first.
+      for (
+        var i = 0;
+        i < 30 &&
+            find
+                .byKey(const ValueKey('hub-account-settings'))
+                .evaluate()
+                .isEmpty;
+        i++
+      ) {
+        await t.drag(find.byType(Scrollable).first, const Offset(0, 400));
+        await t.pumpAndSettle();
+      }
+      await t.tap(find.byKey(const ValueKey('hub-account-settings')));
       await t.pumpAndSettle();
     }
 
@@ -180,21 +222,62 @@ void main() {
       await t.pumpAndSettle();
     }
 
-    testWidgets('POSITIVE CONTROL: the three destinations and Help', (t) async {
+    testWidgets('POSITIVE CONTROL: the dashboard\'s destinations and Help', (
+      t,
+    ) async {
       await _pump(t, _you());
+      expect(find.text('Manage Your Profile'), findsOneWidget);
       for (final row in [
-        'Edit your story',
+        'Edit Story',
+        'Dating Preferences',
         'Safety & privacy',
+        'Account Settings',
         'Membership & Connect Minutes',
         'Help & support',
       ]) {
         await _scrollTo(t, row);
         expect(find.text(row), findsOneWidget, reason: row);
       }
+      // The header's two icons: spoken labels, never an icon alone.
+      expect(find.bySemanticsLabel('Dating Preferences'), findsOneWidget);
+      expect(find.bySemanticsLabel('Account Settings'), findsOneWidget);
+      // No invented metrics or badges (rules 25, 31, 64).
+      for (final fake in ['Chemistry', 'Signals', 'Matches', '%', 'Verified']) {
+        expect(find.textContaining(fake), findsNothing, reason: fake);
+      }
     });
 
     testWidgets(
-      'Safety & privacy holds every safety and account row, in its group',
+      'three SEPARATE destinations: filter → Dating Preferences, gear → Account Settings, card → Edit Story',
+      (t) async {
+        var prefs = 0;
+        var story = 0;
+        await _pump(
+          t,
+          _you(onDatingPreferences: () => prefs++, onEditStory: () => story++),
+        );
+        await t.tap(find.byKey(const ValueKey('hub-dating-preferences')));
+        await t.tap(find.byKey(const ValueKey('hub-dating-preferences-card')));
+        expect(
+          prefs,
+          2,
+          reason: 'the filter icon and the card open the same place',
+        );
+        expect(story, 0);
+        await t.tap(find.byKey(const ValueKey('hub-edit-story-card')));
+        expect(story, 1);
+        expect(prefs, 2, reason: 'Edit Story never opens Dating Preferences');
+        await openAccount(t);
+        expect(find.text('Account Settings'), findsOneWidget);
+        expect(find.text('Personal details'), findsOneWidget);
+        expect(prefs, 2, reason: 'the gear never opens Dating Preferences');
+        await back(t);
+        expect(find.text('Manage Your Profile'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'Safety & privacy holds every safety row; Account Settings every account row, each in its group',
       (t) async {
         await _pump(t, _you());
         await openSafety(t);
@@ -203,13 +286,33 @@ void main() {
           'Safety resources',
           'Blocked accounts',
           'Privacy and your data',
-          'ACCOUNT',
+        ]) {
+          await _scrollTo(t, row);
+          expect(find.text(row), findsWidgets, reason: row);
+        }
+        expect(
+          find.text('Language'),
+          findsNothing,
+          reason: 'moved to Account Settings',
+        );
+        await back(t);
+        await openAccount(t);
+        for (final row in [
+          'PROFILE',
+          'Personal details',
+          'APP',
           'Language',
           'Region',
+          'Safety & privacy',
+          'ACCOUNT',
           'Sign-in',
         ]) {
           await _scrollTo(t, row);
           expect(find.text(row), findsWidgets, reason: row);
+        }
+        // Nothing Twinnin does not implement (brief §6.4, §6.7).
+        for (final fake in ['Pause', 'Last active', 'Signals', 'Convo']) {
+          expect(find.textContaining(fake), findsNothing, reason: fake);
         }
         // Sign out sits behind Sign-in, with the no-password explanation.
         await t.tap(find.text('Sign-in'));
@@ -219,20 +322,28 @@ void main() {
     );
 
     testWidgets(
-      'before eligibility, the editor and Blocked accounts are ABSENT; safety, privacy and sign-in stay reachable',
+      'before eligibility, the editor, Dating Preferences and Blocked accounts are ABSENT; safety, privacy and sign-in stay reachable',
       (t) async {
         await _pump(t, _you(eligible: false));
-        expect(find.text('Edit your story'), findsNothing);
+        expect(find.text('Edit Story'), findsNothing);
+        expect(find.text('Manage Your Profile'), findsNothing);
+        expect(
+          find.byKey(const ValueKey('hub-dating-preferences')),
+          findsNothing,
+        );
+        await _scrollTo(t, 'Help & support');
         expect(find.text('Help & support'), findsOneWidget);
         await openSafety(t);
         await _scrollTo(t, 'Blocked accounts');
         expect(find.text('Blocked accounts'), findsNothing);
-        for (final row in [
-          'Safety resources',
-          'Privacy and your data',
-          'Language',
-          'Sign-in',
-        ]) {
+        for (final row in ['Safety resources', 'Privacy and your data']) {
+          await _scrollTo(t, row);
+          expect(find.text(row), findsOneWidget, reason: row);
+        }
+        await back(t);
+        await openAccount(t);
+        expect(find.text('Personal details'), findsNothing);
+        for (final row in ['Language', 'Sign-in']) {
           await _scrollTo(t, row);
           expect(find.text(row), findsOneWidget, reason: row);
         }
@@ -295,6 +406,9 @@ void main() {
         expect(find.textContaining('assword'), findsNothing);
         await openSafety(t);
         expect(find.textContaining('assword'), findsNothing);
+        await back(t);
+        await openAccount(t);
+        expect(find.textContaining('assword'), findsNothing);
         await _scrollTo(t, 'Sign-in');
         await t.tap(find.text('Sign-in'));
         await t.pumpAndSettle();
@@ -307,7 +421,8 @@ void main() {
       (t) async {
         await _pump(t, _you(), locale: const Locale('fr', 'CA'), textScale: 2);
         for (final row in [
-          'Modifier votre histoire',
+          "Modifier l'histoire",
+          'Préférences de rencontre',
           'Sécurité et confidentialité',
           'Aide et soutien',
         ]) {
@@ -315,9 +430,9 @@ void main() {
           expect(find.text(row), findsWidgets, reason: row);
         }
         expect(t.takeException(), isNull);
-        await t.tap(find.text('Sécurité et confidentialité').first);
-        await t.pumpAndSettle();
+        await openAccount(t);
         await _scrollTo(t, 'Langue');
+        expect(find.text('Langue'), findsOneWidget);
         expect(t.takeException(), isNull);
       },
     );

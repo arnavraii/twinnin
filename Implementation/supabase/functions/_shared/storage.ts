@@ -164,13 +164,67 @@ export async function signSecretRead(path: string): Promise<string | null> {
   return body?.signedURL ? `${base()}/storage/v1${body.signedURL}` : null;
 }
 
-/** Removal with an outcome, in a NAMED bucket of the two this app writes. Anything else is refused, not attempted. */
+// ---------------------------------------------------------------- VIDEO VERIFICATION (0140, CR-085)
+/**
+ * Two PRIVATE buckets with their own lifecycle. `verification-captures` holds a guided capture only until its manual
+ * decision (then it is deleted); `training-captures` is written ONLY where every legal key is recorded (none is). A
+ * capture is read only by the owner-only reviewer, through a link that lives VERIFICATION_READ_TTL seconds.
+ */
+export const VERIFICATION_BUCKET = "verification-captures";
+export const TRAINING_BUCKET = "training-captures";
+export const VERIFICATION_READ_TTL = 120;
+
+export async function signVerificationUpload(path: string): Promise<string | null> {
+  const res = await fetch(`${base()}/storage/v1/object/upload/sign/${VERIFICATION_BUCKET}/${path}`, {
+    method: "POST",
+    headers: serviceHeaders(),
+    body: JSON.stringify({ expiresIn: UPLOAD_TTL_SECONDS }),
+  });
+  if (!res.ok) return null;
+  const body = await res.json().catch(() => null) as { url?: string } | null;
+  return body?.url ? `${base()}/storage/v1${body.url}` : null;
+}
+
+export async function signVerificationRead(path: string): Promise<string | null> {
+  const res = await fetch(`${base()}/storage/v1/object/sign/${VERIFICATION_BUCKET}/${path}`, {
+    method: "POST",
+    headers: serviceHeaders(),
+    body: JSON.stringify({ expiresIn: VERIFICATION_READ_TTL }),
+  });
+  if (!res.ok) return null;
+  const body = await res.json().catch(() => null) as { signedURL?: string } | null;
+  return body?.signedURL ? `${base()}/storage/v1${body.signedURL}` : null;
+}
+
+/** Copies a verification capture into the training bucket. `true` only on the storage service's own success. */
+export async function copyToTraining(from: string, to: string): Promise<boolean> {
+  try {
+    const res = await fetch(`${base()}/storage/v1/object/copy`, {
+      method: "POST",
+      headers: serviceHeaders(),
+      body: JSON.stringify({
+        bucketId: VERIFICATION_BUCKET,
+        sourceKey: from,
+        destinationBucket: TRAINING_BUCKET,
+        destinationKey: to,
+      }),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+/** The buckets a removal may name: the two media buckets and the two verification buckets. Anything else is refused. */
+const REMOVABLE = new Set([SECRET_BUCKET, VERIFICATION_BUCKET, TRAINING_BUCKET]);
+
+/** Removal with an outcome, in a NAMED bucket this app writes. Anything else is refused, not attempted. */
 export async function removeObjectOutcomeIn(bucket: string, path: string): Promise<RemoveOutcome> {
   if (bucket === BUCKET) return removeObjectOutcome(path);
-  if (bucket !== SECRET_BUCKET) return "failed";
+  if (!REMOVABLE.has(bucket)) return "failed";
   let res: Response;
   try {
-    res = await fetch(`${base()}/storage/v1/object/${SECRET_BUCKET}/${path}`, {
+    res = await fetch(`${base()}/storage/v1/object/${bucket}/${path}`, {
       method: "DELETE",
       headers: deleteHeaders(),
     });

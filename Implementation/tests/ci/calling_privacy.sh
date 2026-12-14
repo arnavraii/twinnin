@@ -79,10 +79,26 @@ FORBIDDEN_API='StartRoomCompositeEgress|StartTrackEgress|StartParticipantEgress|
 
 SEARCH_ROOTS=(supabase/functions supabase/migrations app/lib)
 
+# RULE 58 (2026-12-11, CR-085/CR-086): this check matched the word `stopRecording` ANYWHERE, so it also caught the
+# VIDEO-VERIFICATION capture, which records the person's OWN device camera (no audio) for its own consented purpose under
+# CR-085/086 — not a call. The check is about CALLS, and it stays exactly as strict for them. ONE narrow allowance: the
+# two capture files below may use device-camera recording (`startRecording`/`stopRecording` and the camera plugin's
+# `*VideoRecording`). EVERY LiveKit egress, room-composite and transcription API stays forbidden there too, and any
+# OTHER file using a recording word still fails. calling_privacy_selftest.sh injects both and proves each still fails.
+CAMERA_CAPTURE_FILES=(
+  "app/lib/features/verification/capture_backend.dart"
+  "app/lib/features/verification/guided_capture_screen.dart"
+)
+FORBIDDEN_API_CAPTURE='StartRoomCompositeEgress|StartTrackEgress|StartParticipantEgress|StartWebEgress|EgressClient|egress/|room_composite|RoomAgentDispatch|startTranscription|transcriptionOptions|SpeechToText|/twirp/livekit\.Egress'
+
 for root in "${SEARCH_ROOTS[@]}"; do
   [ -d "$root" ] || continue
   while IFS= read -r f; do
-    hits=$(strip_prose "$f" | grep -nE "$FORBIDDEN_API" || true)
+    pattern="$FORBIDDEN_API"
+    for cf in "${CAMERA_CAPTURE_FILES[@]}"; do
+      if [ "$f" = "$cf" ]; then pattern="$FORBIDDEN_API_CAPTURE"; fi
+    done
+    hits=$(strip_prose "$f" | grep -nE "$pattern" || true)
     if [ -n "$hits" ]; then
       echo "FAIL: $f reaches a recording, egress or transcription API:"
       printf '%s\n' "$hits" | sed 's/^/      /'

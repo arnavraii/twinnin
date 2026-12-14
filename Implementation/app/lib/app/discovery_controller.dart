@@ -119,6 +119,17 @@ class DiscoveryController extends ChangeNotifier {
   bool get busy => _busy;
   MatchSummary? get justMatched => _justMatched;
 
+  /// 0137: the SERVER refused the last request because this person's profile essentials are not complete. Discover
+  /// then explains rather than sending again; cleared once the profile is reopened (the server is asked again).
+  bool _essentialsRefused = false;
+  bool get essentialsRefused => _essentialsRefused;
+
+  void clearEssentialsRefusal() {
+    if (!_essentialsRefused) return;
+    _essentialsRefused = false;
+    notifyListeners();
+  }
+
   Candidate? get current {
     final data = _feed;
     if (data is! AsyncData<List<Candidate>>) return null;
@@ -178,10 +189,12 @@ class DiscoveryController extends ChangeNotifier {
         }
         _cursor++;
         _loadPhotos();
-      case Failure<DecisionOutcome>():
+      case Failure<DecisionOutcome>(:final failure):
         // The candidate stays. A decision that did not reach the server must
         // not look as if it did.
-        break;
+        if (failure.code == 'profile_essentials_incomplete') {
+          _essentialsRefused = true;
+        }
     }
     notifyListeners();
   }

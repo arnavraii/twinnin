@@ -44,6 +44,7 @@
     <button id="nav-support" type="button" class="quiet" data-t="navSupport" hidden></button>
     <button id="nav-users" lang="en" type="button" class="quiet" data-t="navUsers" hidden></button>
     <button id="nav-photos" lang="en" type="button" class="quiet" data-t="navPhotos" hidden></button>
+    <button id="nav-verify" lang="en" type="button" class="quiet" data-t="navVerify" hidden></button>
   </nav>
 
   <main id="main">
@@ -249,6 +250,22 @@
 
     <!-- CR-066 (2026-11-28): photo review. Owner only; every queue opened and every decision is audited server-side.
          Images arrive as 5-minute signed links and are never stored by this page. -->
+    <section id="verify" lang="en" hidden aria-labelledby="verify-h">
+      <h1 id="verify-h" data-t="verifyTitle"></h1>
+      <details class="guide" open><summary data-t="guideSummary"></summary><p data-t="guideVerifyWhat"></p><p data-t="guideVerifyDo"></p></details>
+      <div class="actions"><button id="verify-refresh" type="button" data-t="photosRefresh"></button></div>
+      <p id="verify-empty" hidden data-t="verifyNone"></p>
+      <ul id="verify-list" class="photo-grid"></ul>
+      <p id="verify-result" class="hint" role="status" aria-live="polite"></p>
+      <p id="verify-error" class="error" role="alert"></p>
+      <h2 data-t="verifyLibraryTitle"></h2>
+      <p id="verify-library-empty" class="hint" hidden data-t="verifyLibraryNone"></p>
+      <table id="verify-library" hidden>
+        <thead><tr><th data-t="verifyColPerson"></th><th data-t="verifyColPart"></th><th data-t="verifyColCaptured"></th><th data-t="verifyColOutcome"></th><th data-t="verifyColTraining"></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
     <section id="photos" lang="en" hidden aria-labelledby="photos-h">
       <h1 id="photos-h" data-t="photosTitle"></h1>
       <details class="guide" open><summary data-t="guideSummary"></summary><p data-t="guidePhotosWhat"></p><p data-t="guidePhotosDo"></p></details>

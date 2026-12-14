@@ -134,7 +134,9 @@ void main() {
       await t.pumpAndSettle();
       await t.tap(find.text('Send Spark'));
       await t.pumpAndSettle();
-      await t.tap(find.bySemanticsLabel('Pass'));
+      // Rule 58, CR-078 (owner, 2026-12-09): the Pass control's accessible label is now "Pass on this profile" —
+      // the same control and the same pass decision.
+      await t.tap(find.bySemanticsLabel('Pass on this profile'));
       expect(chose, [
         DiscoveryDecision.inviteToPlay,
         DiscoveryDecision.like,

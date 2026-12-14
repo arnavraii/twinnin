@@ -135,8 +135,16 @@ class _Panel extends StatelessWidget {
       horizontal: Space.s4,
       vertical: Space.s3,
     ),
+    // CHEMISTRY FIELD (2026-12-06): a charcoal surface with a very subtle inner highlight at its top edge and the
+    // low-opacity gold edge, so the constellation behind reads as continuing around it. OPAQUE, never translucent:
+    // the row carries a name and a line of body text (rule 27 — translucency makes contrast depend on what is behind).
     decoration: BoxDecoration(
-      color: BrandGold.card,
+      gradient: const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        stops: [0, 0.35, 1],
+        colors: [Color(0xFF1F1D1B), BrandGold.card, Color(0xFF141415)],
+      ),
       borderRadius: BorderRadius.circular(Radii.object),
       border: Border.all(color: BrandGold.cardEdge),
     ),
@@ -299,21 +307,29 @@ class _Constellation extends StatelessWidget {
             Container(
               width: 12,
               height: 12,
-              decoration: const BoxDecoration(shape: BoxShape.circle, gradient: BrandGold.sheen),
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: BrandGold.sheen,
+              ),
             ),
             SizedBox(
               width: 22,
               height: 2,
               child: unlocked
-                  ? const DecoratedBox(decoration: BoxDecoration(gradient: BrandGold.sheen))
+                  ? const DecoratedBox(
+                      decoration: BoxDecoration(gradient: BrandGold.sheen),
+                    )
                   : Row(
                       children: [
-                        for (var i = 0; i < 3; i++)
+                        // CHEMISTRY FIELD (2026-12-06): still to play is a DIM, INCOMPLETE line — it stops short.
+                        for (var i = 0; i < 2; i++)
                           Container(
                             width: 4,
                             height: 1.4,
                             margin: const EdgeInsets.only(right: 3),
-                            color: BrandGold.champagneSolid.withValues(alpha: 0.6),
+                            color: BrandGold.champagneSolid.withValues(
+                              alpha: 0.38,
+                            ),
                           ),
                       ],
                     ),

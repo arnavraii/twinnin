@@ -28,10 +28,14 @@ import '../../domain/secret_spark.dart';
 import '../../l10n/app_localizations.dart';
 import 'my_photos_screen.dart';
 
-
 /// The About-you facts the editor shows. Every field is one the server stores; a null value reads "Not set".
 class StoryAbout {
-  const StoryAbout({this.name, this.bio, this.gender, this.interestCount});
+  const StoryAbout({
+    this.name,
+    this.bio,
+    this.gender,
+    this.interestCount,
+  });
 
   final String? name;
   final String? bio;
@@ -61,6 +65,8 @@ class EditStoryScreen extends StatefulWidget {
     this.onInterests,
     this.onPreferences,
     this.onComfort,
+    this.onLookingFor,
+    this.lookingForSet,
     this.secret,
     this.secretBusy = false,
     this.secretFailed = false,
@@ -100,6 +106,13 @@ class EditStoryScreen extends StatefulWidget {
   final VoidCallback? onInterests;
   final VoidCallback? onPreferences;
   final VoidCallback? onComfort;
+
+  /// Opens the "Looking for" sheet straight from the prompt (prompted, never blocking).
+  final VoidCallback? onLookingFor;
+
+  /// Whether the SERVER holds a "Looking for" value. Null until read — the prompt then stays away rather than guess.
+  /// Here and in onboarding's Build Your Story step alike, so a new profile is asked for it during setup.
+  final bool? lookingForSet;
 
   /// Secret Spark; null where there is no server (the section is then absent).
   final SecretSparkStatus? secret;
@@ -226,6 +239,12 @@ class _EditStoryScreenState extends State<EditStoryScreen> {
                       requirements: w.requirements,
                       onboarding: w.onContinue != null,
                     ),
+                    // "Looking for" is PROMPTED, never blocking: one compact gold callout while it is unset, gone
+                    // once it is set. Only once the server's details are read — never a guess.
+                    if (w.onLookingFor != null && w.lookingForSet == false) ...[
+                      const SizedBox(height: Space.s3),
+                      _LookingForPrompt(onTap: w.onLookingFor!),
+                    ],
                     if (w.preview != null) ...[
                       const SizedBox(height: Space.s4),
                       _Tabs(
@@ -320,7 +339,9 @@ class _Requirements extends StatelessWidget {
         BrandGold.textSecondary,
       );
     }
-    final status = r.discoverMet
+    final status = r.onlyIntentMissing
+        ? l10n.requirementsIntent
+        : r.discoverReady
         ? l10n.requirementsComplete
         : r.onboardingMet
         ? l10n.requirementsWaiting(r.minPhotos)
@@ -450,6 +471,42 @@ class _EditTab extends StatelessWidget {
 
   final EditStoryScreen screen;
 
+  /// ABOUT YOU on the editor: the story's own words (name, about me, interests). The structured fields (gender,
+  /// "Interested in", "Looking for" and the rest) live on PROFILE DETAILS, reached from You → Edit profile — never here
+  /// (owner, 2026-12-10).
+  List<Widget> _aboutYou(
+    BuildContext context,
+    EditStoryScreen w,
+    StoryAbout about,
+  ) {
+    final l10n = L10n.of(context);
+    return [
+      _AboutRow(
+        label: l10n.editStoryRowName,
+        value: about.name ?? l10n.editStoryNotSet,
+        visibility: l10n.editStoryShown,
+        onTap: w.onEditAbout,
+      ),
+      _AboutRow(
+        label: l10n.editStoryRowBio,
+        value: (about.bio ?? '').trim().isEmpty
+            ? l10n.editStoryNotSet
+            : about.bio,
+        visibility: l10n.editStoryShown,
+        onTap: w.onEditAbout,
+      ),
+      if (w.onInterests != null)
+        _AboutRow(
+          label: l10n.editStoryRowInterests,
+          value: about.interestCount == null
+              ? null
+              : l10n.editStoryInterestsCount(about.interestCount!),
+          visibility: l10n.editStoryShown,
+          onTap: w.onInterests,
+        ),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = L10n.of(context);
@@ -518,53 +575,12 @@ class _EditTab extends StatelessWidget {
           onPressed: w.busy ? null : w.onEditAnswers,
         ),
 
-        // ---------------------------------------------------------------- about you (CHEMISTRY THEATRE: its own chapter)
+        // ---------------------------------------------------------------- ABOUT YOU (CR-079): words + Profile Details
         if (about != null) ...[
           const SizedBox(height: Space.s8),
-          _Chapter(
-            title: l10n.editStoryAboutTitle,
-            summary: [
-              about.name ?? l10n.editStoryNotSet,
-              if (about.interestCount != null) l10n.editStoryInterestsCount(about.interestCount!),
-            ].join('  \u00B7  '),
-            children: [
-              if (w.onEditAbout != null)
-                _AboutRow(
-                  label: l10n.editStoryRowGender,
-                  value: about.gender ?? l10n.editStoryNotSet,
-                  visibility: l10n.editStoryPrivate,
-                  onTap: w.onEditAbout,
-                ),
-              if (w.onInterests != null)
-                _AboutRow(
-                  label: l10n.editStoryRowInterests,
-                  value: about.interestCount == null
-                      ? null
-                      : l10n.editStoryInterestsCount(about.interestCount!),
-                  visibility: l10n.editStoryShown,
-                  onTap: w.onInterests,
-                ),
-              _AboutRow(
-                label: l10n.editStoryRowName,
-                value: about.name ?? l10n.editStoryNotSet,
-                visibility: l10n.editStoryShown,
-                onTap: w.onEditAbout,
-              ),
-              _AboutRow(
-                label: l10n.editStoryRowAge,
-                value: l10n.editStoryAgeValue,
-                visibility: l10n.editStoryShown,
-              ),
-              _AboutRow(
-                label: l10n.editStoryRowBio,
-                value: (about.bio ?? '').trim().isEmpty
-                    ? l10n.editStoryNotSet
-                    : about.bio,
-                visibility: l10n.editStoryShown,
-                onTap: w.onEditAbout,
-              ),
-            ],
-          ),
+          _Heading(l10n.editStoryAboutTitle),
+          const SizedBox(height: Space.s2),
+          ..._aboutYou(context, w, about),
           // ---------------------------------------------------------------- what you're looking for
           if (w.onPreferences != null || w.onComfort != null) ...[
             const SizedBox(height: Space.s4),
@@ -618,7 +634,11 @@ class _EditTab extends StatelessWidget {
           summary: l10n.editStoryOrderSummary,
           children: [
             const SizedBox(height: Space.s2),
-            BrandText(l10n.editStoryOrderBody, TypeScale.body, BrandGold.textSecondary),
+            BrandText(
+              l10n.editStoryOrderBody,
+              TypeScale.body,
+              BrandGold.textSecondary,
+            ),
           ],
         ),
       ],
@@ -629,7 +649,11 @@ class _EditTab extends StatelessWidget {
 /// CHEMISTRY THEATRE: an expandable editorial chapter — its title, a concise summary, and its rows when open. Not a
 /// card: a hairline, the serif title and a quiet chevron.
 class _Chapter extends StatefulWidget {
-  const _Chapter({required this.title, required this.summary, required this.children});
+  const _Chapter({
+    required this.title,
+    required this.summary,
+    required this.children,
+  });
 
   final String title;
   final String summary;
@@ -666,11 +690,18 @@ class _ChapterState extends State<_Chapter> {
                     children: [
                       _Heading(widget.title),
                       const SizedBox(height: Space.s1),
-                      BrandText(widget.summary, TypeScale.caption, BrandGold.textSecondary),
+                      BrandText(
+                        widget.summary,
+                        TypeScale.caption,
+                        BrandGold.textSecondary,
+                      ),
                     ],
                   ),
                 ),
-                Icon(_open ? Icons.expand_less : Icons.expand_more, color: BrandGold.mid),
+                Icon(
+                  _open ? Icons.expand_less : Icons.expand_more,
+                  color: BrandGold.mid,
+                ),
               ],
             ),
           ),
@@ -693,7 +724,9 @@ class _AboutRow extends StatelessWidget {
 
   final String label;
   final String? value;
-  final String visibility;
+
+  /// Whether it is shown or private — null where that does not apply (a value not set yet).
+  final String? visibility;
   final VoidCallback? onTap;
 
   @override
@@ -720,8 +753,10 @@ class _AboutRow extends StatelessWidget {
                     maxLines: 2,
                   ),
                 ],
-                const SizedBox(height: 2),
-                BrandText(visibility, TypeScale.caption, BrandGold.mid),
+                if (visibility != null) ...[
+                  const SizedBox(height: 2),
+                  BrandText(visibility!, TypeScale.caption, BrandGold.mid),
+                ],
               ],
             ),
           ),
@@ -1038,6 +1073,74 @@ class _SecretSection extends StatelessWidget {
             BrandGold.textSecondary,
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// "Looking for" is prompted, never blocking: one compact gold callout that opens its sheet.
+class _LookingForPrompt extends StatelessWidget {
+  const _LookingForPrompt({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = L10n.of(context);
+    return Semantics(
+      button: true,
+      container: true,
+      child: BrandTap(
+        key: const ValueKey('looking-for-prompt'),
+        radius: BorderRadius.circular(14),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: Space.s3,
+            vertical: Space.s2,
+          ),
+          decoration: BoxDecoration(
+            color: BrandGold.charcoal,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: BrandGold.ring),
+          ),
+          child: Row(
+            children: [
+              const ExcludeSemantics(
+                child: Icon(
+                  Icons.auto_awesome,
+                  size: 18,
+                  color: BrandGold.brightGold,
+                ),
+              ),
+              const SizedBox(width: Space.s2),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    BrandText(
+                      l10n.completeProfileTitle,
+                      TypeScale.body.copyWith(fontWeight: FontWeight.w600),
+                      BrandGold.light,
+                    ),
+                    BrandText(
+                      l10n.completeProfileIntent,
+                      TypeScale.caption,
+                      BrandGold.textPrimary,
+                    ),
+                  ],
+                ),
+              ),
+              const ExcludeSemantics(
+                child: Icon(
+                  Icons.chevron_right,
+                  size: 22,
+                  color: BrandGold.light,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

@@ -24,6 +24,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:twinnin/features/safety/safety_centre_screen.dart';
 import 'package:twinnin/domain/game.dart';
 import 'package:twinnin/features/play/play_controller.dart';
+import 'package:twinnin/features/play/play_tab.dart';
 import 'package:twinnin/app/discovery_controller.dart';
 import 'package:twinnin/app/router.dart';
 import 'package:twinnin/design/components/interstitial.dart';
@@ -34,6 +35,12 @@ import 'package:twinnin/domain/discovery.dart';
 import 'package:twinnin/domain/discovery_fixtures.dart';
 import 'package:twinnin/domain/eligibility.dart';
 import 'package:twinnin/features/account/verification_status_screen.dart';
+import 'package:twinnin/domain/verification.dart';
+import 'package:twinnin/features/verification/video_verification_screen.dart';
+import 'package:twinnin/features/account/dating_preferences_screen.dart';
+import 'package:twinnin/features/account/you_header.dart';
+import 'package:twinnin/domain/account.dart'
+    show AccountSettings, ComfortLevel, OwnProfile;
 import 'package:twinnin/features/onboarding/account_screen.dart';
 import 'package:twinnin/features/onboarding/date_of_birth_screen.dart';
 import 'package:twinnin/features/onboarding/welcome_screen.dart';
@@ -80,6 +87,8 @@ import 'package:twinnin/domain/result.dart' as domain_result;
 import 'package:twinnin/features/chat/conversation_screen.dart';
 import 'package:twinnin/features/connections/connections_screen.dart';
 import 'package:twinnin/features/play/session_outcome_screen.dart';
+import 'package:twinnin/domain/profile_details.dart';
+import 'package:twinnin/features/account/about_you.dart';
 import 'package:twinnin/features/discovery/discover_screen.dart';
 import 'package:twinnin/features/discovery/match_screen.dart';
 import 'package:twinnin/features/onboarding/scenes_screen.dart';
@@ -92,6 +101,260 @@ import 'package:twinnin/l10n/app_localizations.dart';
 const _phone = Size(390, 844);
 
 void main() {
+  // CHEMISTRY FIELD (owner's brief, 2026-12-06): the living background as it stands behind real screens.
+  group('Chemistry Field — applied', () {
+    testWidgets('Connections constellation', (tester) async {
+      await _pump(
+        tester,
+        Brightness.dark,
+        TwinninScreen(
+          surfaceClass: SurfaceClass.gallery,
+          background: const TwinninChemistryBackground(
+            variant: ChemistryVariant.connections,
+          ),
+          child: ConnectionsScreen(
+            matches: _matches,
+            onPlay: (_) {},
+            onOpen: (_) {},
+          ),
+        ),
+      );
+      await _expectGolden(tester, 'field-applied-connections');
+    });
+
+    testWidgets('Play duo stage', (tester) async {
+      await _pump(
+        tester,
+        Brightness.dark,
+        TwinninScreen(
+          surfaceClass: SurfaceClass.workshop,
+          child: PlayTab(
+            controller: PlayController(client: const UnavailableGameClient()),
+            matches: () async => domain_result.Result.ok(_matches),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 200));
+      await _expectGolden(tester, 'field-applied-play');
+    });
+  });
+
+  // DISCOVER LANDING (owner's brief, 2026-12-06): the First Impression and its loading, empty and error states. Test
+  // photos cannot load, so the hero shows the dark faceted silhouette a failed link shows.
+  group('Discover — story first', () {
+    Widget landing() => DiscoverScreen(
+      candidate: _candidate,
+      photos: const ['https://example.invalid/1', 'https://example.invalid/2'],
+      onDecide: (_) {},
+      onFilters: () {},
+    );
+    // As the shell shows them: the Discover tab's screen, with the aurora behind.
+    Widget onField(Widget child) => TwinninScreen(
+      surfaceClass: SurfaceClass.gallery,
+      background: const TwinninChemistryBackground(
+        variant: ChemistryVariant.discover,
+      ),
+      child: child,
+    );
+
+    // Rule 58, CR-078 amended (owner, 2026-12-09): the landing cover is retired; Discover opens on the story, whose
+    // top, small-phone and 200 % captures are the DS-01 story goldens. French is kept here.
+    testWidgets('story — fr-CA', (tester) async {
+      await _pump(
+        tester,
+        Brightness.dark,
+        landing(),
+        locale: const Locale('fr', 'CA'),
+      );
+      expect(tester.takeException(), isNull);
+      await _expectGolden(tester, 'discover-story-fr');
+    });
+
+    testWidgets('loading', (tester) async {
+      await _pump(tester, Brightness.dark, DiscoverLoading(onFilters: () {}));
+      tester.view.physicalSize = const Size(412, 915) * 2;
+      await tester.pumpAndSettle();
+      await _expectGolden(tester, 'discover-loading');
+    });
+
+    testWidgets('empty', (tester) async {
+      await _pump(
+        tester,
+        Brightness.dark,
+        onField(DiscoverEmpty(onAdjustPreferences: () {}, onRetry: () {})),
+      );
+      await _expectGolden(tester, 'discover-empty');
+    });
+
+    testWidgets('error', (tester) async {
+      await _pump(
+        tester,
+        Brightness.dark,
+        onField(
+          DiscoverError(
+            failure: const DomainFailure(
+              kind: FailureKind.offline,
+              code: 'offline',
+            ),
+            onRetry: () {},
+          ),
+        ),
+      );
+      await _expectGolden(tester, 'discover-error');
+    });
+  });
+
+  // CR-079 ABOUT YOU — the owner's Profile Details redesign (2026-12-10): the editor's summary and prompt, the panel,
+  // two sheets and At a glance, for review. Rule 58: the 2026-12-09 captures (groups, full-screen pickers) are replaced.
+  group('About You', () {
+    const own = OwnDetails(
+      details: ProfileDetails({
+        'pronouns': 'he_him',
+        'pronouns_public': true,
+        'orientation': 'straight',
+        'smoking': 'never',
+        'smoking_public': true,
+        'drinking': 'socially',
+        'drinking_public': true,
+        'height_cm': 180,
+        'height_public': true,
+        'languages': ['en', 'fr'],
+        'languages_public': true,
+        'gender_public': true,
+      }),
+      interestedIn: ['women'],
+      age: 31,
+    );
+    const view = DetailsView(
+      own: own,
+      genderIdentity: 'man',
+      displayName: 'Eli',
+      hasLocation: true,
+    );
+    final save = DetailsSavers(
+      details: (_) async => true,
+      gender: (_, _) async => null,
+      interestedIn: (_) async => true,
+    );
+
+    testWidgets('editor — About you rows and the Looking-for prompt', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        Brightness.dark,
+        EditStoryScreen(
+          photos: const [],
+          answers: const [],
+          questionText: (c) => c,
+          onAddPhoto: () {},
+          onReplacePhoto: (_) {},
+          onRemovePhoto: (_) {},
+          onReorderPhotos: (_) {},
+          onEditAnswers: () {},
+          about: const StoryAbout(
+            name: 'Eli',
+            bio: 'Trail, then patio.',
+            gender: 'Man',
+            interestCount: 3,
+          ),
+          onEditAbout: () {},
+          onInterests: () {},
+          onLookingFor: () {},
+          lookingForSet: false,
+          onDone: () {},
+        ),
+      );
+      await _expectGolden(tester, 'about-you-editor-top');
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -700));
+      await tester.pumpAndSettle();
+      await _expectGolden(tester, 'about-you-editor');
+    });
+
+    testWidgets('Profile Details panel', (tester) async {
+      await _pump(
+        tester,
+        Brightness.dark,
+        ProfileDetailsScreen(view: view, save: save, onBack: () {}),
+      );
+      await _expectGolden(tester, 'about-you-panel');
+      // "Add more about you": the optional sections, sensitive fields understated at the end.
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -900));
+      await tester.pumpAndSettle();
+      await _expectGolden(tester, 'about-you-panel-optional');
+    });
+
+    testWidgets('sheet — drinking', (tester) async {
+      await _pump(
+        tester,
+        Brightness.dark,
+        ProfileDetailsScreen(view: view, save: save, onBack: () {}),
+      );
+      await tester.tap(find.byKey(const ValueKey('tile-drinking')));
+      await tester.pumpAndSettle();
+      await _expectGolden(tester, 'about-you-sheet-drinking');
+    });
+
+    testWidgets('sheet — gender identity', (tester) async {
+      await _pump(
+        tester,
+        Brightness.dark,
+        ProfileDetailsScreen(view: view, save: save, onBack: () {}),
+      );
+      await tester.tap(find.byKey(const ValueKey('tile-gender')));
+      await tester.pumpAndSettle();
+      await _expectGolden(tester, 'about-you-sheet-gender');
+      // The nested "Show that I'm trans" switch, under the identities.
+      await tester.drag(find.byType(Scrollable).last, const Offset(0, -600));
+      await tester.pumpAndSettle();
+      await _expectGolden(tester, 'about-you-sheet-gender-trans');
+    });
+
+    testWidgets('Discover — At a glance', (tester) async {
+      await _pump(
+        tester,
+        Brightness.dark,
+        DiscoverScreen(
+          candidate: Candidate(
+            id: 'g1',
+            displayName: 'Eli',
+            age: 31,
+            effectiveCeiling: IntensityLevel.icebreaker,
+            distanceBand: 'distance.under_5km',
+            prompts: const [
+              CandidatePrompt(question: 'Ask me about', answer: 'Sourdough.'),
+            ],
+            details: const {
+              'gender': 'man',
+              'pronouns': 'he_him',
+              'intent': 'long_term',
+              'relationship_style': 'monogamous',
+              'smoking': 'never',
+              'drinking': 'socially',
+              'family_plans': 'want',
+              'height_cm': 180,
+              'occupation': 'Product Designer',
+              'languages': ['en', 'fr'],
+            },
+          ),
+          photos: const [
+            'https://example.invalid/1',
+            'https://example.invalid/2',
+          ],
+          onDecide: (_) {},
+          onFilters: () {},
+        ),
+      );
+      await tester.scrollUntilVisible(
+        find.text('AT A GLANCE'),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, 60));
+      await tester.pumpAndSettle();
+      await _expectGolden(tester, 'about-you-at-a-glance');
+    });
+  });
 
   // CHEMISTRY THEATRE (owner's design spec, 2026-12-05): the new screens, for review.
   group('Chemistry Theatre', () {
@@ -108,7 +371,12 @@ void main() {
       await _pump(
         tester,
         Brightness.dark,
-        StoryOverviewScreen(onStart: () {}, requirements: req, step: (3, 5), onBack: () {}),
+        StoryOverviewScreen(
+          onStart: () {},
+          requirements: req,
+          step: (3, 5),
+          onBack: () {},
+        ),
       );
       await _expectGolden(tester, 'theatre-07-build-story');
     });
@@ -118,9 +386,24 @@ void main() {
         Brightness.dark,
         ScenesScreen(
           photos: const [
-            ProfilePhoto(id: 'a', slot: 0, url: 'https://example.invalid/a', state: MediaState.approved),
-            ProfilePhoto(id: 'b', slot: 1, url: 'https://example.invalid/b', state: MediaState.approved),
-            ProfilePhoto(id: 'c', slot: 2, url: 'https://example.invalid/c', state: MediaState.pendingReview),
+            ProfilePhoto(
+              id: 'a',
+              slot: 0,
+              url: 'https://example.invalid/a',
+              state: MediaState.approved,
+            ),
+            ProfilePhoto(
+              id: 'b',
+              slot: 1,
+              url: 'https://example.invalid/b',
+              state: MediaState.approved,
+            ),
+            ProfilePhoto(
+              id: 'c',
+              slot: 2,
+              url: 'https://example.invalid/c',
+              state: MediaState.pendingReview,
+            ),
           ],
           onAdd: () {},
           onRemove: (_) {},
@@ -157,7 +440,11 @@ void main() {
       await _pump(
         tester,
         Brightness.dark,
-        MatchScreen(counterpartyName: 'Rae', onPlayNow: () {}, onKeepLooking: () {}),
+        MatchScreen(
+          counterpartyName: 'Rae',
+          onPlayNow: () {},
+          onKeepLooking: () {},
+        ),
       );
       await tester.pumpAndSettle();
       await _expectGolden(tester, 'theatre-14-match');
@@ -1367,8 +1654,9 @@ void main() {
   // load, so every photo shows the warm stand-in field.
   // Rule 58, CR-076 (Chemistry Theatre, 2026-12-05): Discover opens on the person's COVER; 'cover' captures it, and
   // every other position opens the story first.
+  // Rule 58, CR-078 amended (owner, 2026-12-09): the cover is retired — Discover opens ON the story — so the 'cover'
+  // capture and the tap that opened the story are gone; every other position is captured as before.
   for (final (name, offset) in const [
-    ('cover', 0.0),
     ('top', 0.0),
     ('middle', 520.0),
     ('lower', 1500.0),
@@ -1394,10 +1682,6 @@ void main() {
           onFilters: () {},
         ),
       );
-      if (name != 'cover') {
-        await tester.tap(find.byKey(const ValueKey('discover-open-story')));
-        await tester.pumpAndSettle();
-      }
       if (name == 'end') {
         // The list is LAZY, so its length is only known as it is built: scroll until the invitation exists.
         await tester.scrollUntilVisible(
@@ -1591,6 +1875,8 @@ void main() {
             ),
           ),
           onEditStory: noop,
+          onDatingPreferences: noop,
+          onPersonalDetails: noop,
           onMembership: noop,
           onNotifications: noop,
           onLanguage: noop,
@@ -1601,8 +1887,35 @@ void main() {
           onPrivacy: noop,
           onSignOut: noop,
           onHelp: noop,
+          // The Profile Dashboard's identity: a synthetic person with a Spark Line and no photo (the placeholder).
+          header: YouProfileHeader(
+            loadSettings: () async => const Result.ok(
+              AccountSettings(
+                locale: 'en-CA',
+                comfort: ComfortLevel.icebreaker,
+                jurisdictionCode: 'CA-ON',
+                jurisdictionNameEn: 'Ontario',
+                jurisdictionNameFr: 'Ontario',
+                releaseState: 'dev',
+                profile: OwnProfile(
+                  displayName: 'Eli',
+                  bio: 'My perfect weekend is a long trail, then a patio.',
+                ),
+              ),
+            ),
+            loadPhotos: () async => const Result.ok(<ProfilePhoto>[]),
+            onEdit: () async {},
+          ),
         ),
       );
+      // The header's logo is an asset: load it here so the image never depends on which test ran first.
+      await tester.runAsync(
+        () => precacheImage(
+          BrandLogoHeader.logo,
+          tester.element(find.byType(VerificationStatusScreen)),
+        ),
+      );
+      await tester.pumpAndSettle();
       await _expectGolden(tester, 'profile-01-you-tab');
     });
 
@@ -1613,7 +1926,10 @@ void main() {
 
     testWidgets('3 Edit your story — questions', (tester) async {
       await _pump(tester, Brightness.dark, editor());
-      await scrollTo(tester, 'YOUR MOMENTS'); // CR-076: "Questions" is now "Your Moments"
+      await scrollTo(
+        tester,
+        'YOUR MOMENTS',
+      ); // CR-076: "Questions" is now "Your Moments"
       await _expectGolden(tester, 'profile-03-edit-questions');
     });
 
@@ -1665,14 +1981,65 @@ void main() {
           onSafetyCentre: noop,
           onBlocked: noop,
           onPrivacy: noop,
+        ),
+      );
+      await _expectGolden(tester, 'profile-08-safety-privacy');
+    });
+
+    // Profile Experience redesign (2026-12-10): the two new destinations.
+    testWidgets('10 Account Settings', (tester) async {
+      void noop() {}
+      await _pump(
+        tester,
+        Brightness.dark,
+        AccountSettingsScreen(
+          onBack: noop,
+          onPersonalDetails: noop,
           onNotifications: noop,
           onLanguage: noop,
           languageLabel: 'English (Canada)',
           onRegion: noop,
+          onSafetyPrivacy: noop,
           onSignOut: noop,
         ),
       );
-      await _expectGolden(tester, 'profile-08-safety-privacy');
+      await _expectGolden(tester, 'profile-10-account-settings');
+    });
+
+    testWidgets('11 Dating Preferences', (tester) async {
+      void noop() {}
+      await _pump(
+        tester,
+        Brightness.dark,
+        DatingPreferencesScreen(
+          onBack: noop,
+          interestedIn: const ['women'],
+          preferences: const DiscoveryPreferences(
+            ageMin: 25,
+            ageMax: 42,
+            maxDistanceKm: 50,
+          ),
+          comfort: ComfortLevel.romantic,
+          onInterestedIn: noop,
+          onAgeDistance: noop,
+          onComfort: noop,
+        ),
+      );
+      await _expectGolden(tester, 'profile-11-dating-preferences');
+    });
+
+    // CR-085 (2026-12-11): video selfie verification — the consent step with training OPEN (as it would read once
+    // approved), so both choices and the reward line are visible. As shipped, training reads "Not available yet".
+    testWidgets('12 Photo verification — consent', (tester) async {
+      await _pump(
+        tester,
+        Brightness.dark,
+        VideoVerificationScreen(client: _GoldenVerification(), onBack: () {}),
+      );
+      await _expectGolden(tester, 'profile-12-verification-consent');
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -900));
+      await tester.pumpAndSettle();
+      await _expectGolden(tester, 'profile-12-verification-consent-lower');
     });
 
     testWidgets('9 Membership & Connect Minutes', (tester) async {
@@ -2823,4 +3190,49 @@ int _crc32(List<int> bytes) {
     }
   }
   return c ^ 0xFFFFFFFF;
+}
+
+/// CR-085: a fixed status for the verification goldens — training and the reward OPEN, nothing consented yet.
+class _GoldenVerification implements VerificationClient {
+  @override
+  Future<Result<VerificationStatus>> status() async => const Result.ok(
+    VerificationStatus(
+      videoAvailable: true,
+      trainingOffered: true,
+      trainingAvailable: true,
+      rewardAvailable: true,
+      photoVerified: false,
+      state: VerificationState.none,
+      videoConsent: false,
+      trainingConsent: false,
+      captureSeconds: 6,
+      videoNoticeVersion: 1,
+      trainingNoticeVersion: 1,
+    ),
+  );
+  @override
+  Future<Result<void>> consent(
+    VerificationConsent kind,
+    int noticeVersion,
+  ) async => const Result.ok(null);
+  @override
+  Future<Result<void>> withdraw(VerificationConsent kind) async =>
+      const Result.ok(null);
+  @override
+  Future<Result<VerificationAttempt>> start() async => const Result.ok(
+    VerificationAttempt(
+      id: 'a',
+      prompts: ['centre', 'left', 'up', 'right', 'down'],
+      captureSeconds: 6,
+    ),
+  );
+  @override
+  Future<Result<void>> submit(
+    String attemptId,
+    VerificationParts parts,
+  ) async => const Result.ok(null);
+  @override
+  Future<Result<DateTime>> redeemReward() async => Result.ok(DateTime(2027));
+  @override
+  Future<Result<void>> devErase() async => const Result.ok(null);
 }

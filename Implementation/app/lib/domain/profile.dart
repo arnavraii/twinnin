@@ -10,6 +10,7 @@
 /// the server's (rule 6).
 library;
 
+import 'profile_details.dart' show Essential;
 import 'api_transport.dart';
 import 'location_channel.dart';
 import 'photo_channel.dart';
@@ -179,6 +180,7 @@ class ProfileReadiness {
     required this.hasLocation,
     required this.isComplete,
     this.requirements,
+    this.essentials,
   });
 
   final bool hasProfile;
@@ -204,6 +206,75 @@ class ProfileReadiness {
   /// CR-075: the minimums and this person's progress, as the SERVER counts them. Null where the server did not say
   /// (an older server, a test double) — then nothing is treated as met (fail closed).
   final ProfileRequirements? requirements;
+
+  /// 0137: the person's own profile essentials (ten since CR-082) and whether they may send a request, as the SERVER counts them.
+  /// Null where the server did not say — then nothing is treated as met (fail closed).
+  final ProfileEssentials? essentials;
+}
+
+/// The PROFILE ESSENTIALS (owner, 2026-12-10; ten since CR-082), each the SERVER's fact, and whether the person may send a REQUEST
+/// (a Spark, or joining Game Now). The app shows these and decides nothing: the server refuses a request on its own.
+class ProfileEssentials {
+  const ProfileEssentials({
+    required this.name,
+    required this.age,
+    required this.gender,
+    required this.interestedIn,
+    required this.lookingFor,
+    required this.location,
+    required this.height,
+    required this.smoking,
+    required this.drinking,
+    required this.cannabis,
+    required this.complete,
+    required this.maySendRequests,
+  });
+
+  final bool name;
+  final bool age;
+  final bool gender;
+  final bool interestedIn;
+  final bool lookingFor;
+  final bool location;
+  final bool height;
+  final bool smoking;
+  final bool drinking;
+  final bool cannabis;
+  final bool complete;
+  final bool maySendRequests;
+
+  /// The essentials still missing, in the panel's order.
+  List<Essential> get missing => [
+    if (!name) Essential.displayName,
+    if (!age) Essential.age,
+    if (!gender) Essential.gender,
+    if (!interestedIn) Essential.interestedIn,
+    if (!lookingFor) Essential.lookingFor,
+    if (!location) Essential.location,
+    if (!height) Essential.height,
+    if (!smoking) Essential.smoking,
+    if (!drinking) Essential.drinking,
+    if (!cannabis) Essential.cannabis,
+  ];
+
+  static ProfileEssentials? fromJson(Object? json) {
+    if (json is! Map<String, dynamic>) return null;
+    bool f(String k) => json[k] == true;
+    return ProfileEssentials(
+      name: f('name'),
+      age: f('age'),
+      gender: f('gender'),
+      interestedIn: f('interested_in'),
+      lookingFor: f('looking_for'),
+      location: f('location'),
+      height: f('height'),
+      smoking: f('smoking'),
+      drinking: f('drinking'),
+      cannabis: f('cannabis'),
+      complete: f('complete'),
+      maySendRequests: f('may_send_requests'),
+    );
+  }
 }
 
 /// CR-075 (product owner, 2026-12-05): every profile needs six public photos and three answered questions. The
@@ -218,6 +289,8 @@ class ProfileRequirements {
     required this.onboardingMet,
     required this.discoverMet,
     this.onboardingCompleted = false,
+    this.intentRequired = false,
+    this.intentSet = false,
   });
 
   /// Approved + waiting photos: what finishing onboarding counts. Never rejected or removed ones.
@@ -239,6 +312,16 @@ class ProfileRequirements {
   /// later takes the profile out of Discover and directs the person to Edit Your Story — never back through onboarding.
   final bool onboardingCompleted;
 
+  /// CR-079: whether the current policy requires "Looking for" for Discover, and whether the person has set it.
+  final bool intentRequired;
+  final bool intentSet;
+
+  /// Everything Discover needs: the minimums (approved photos, answers) AND "Looking for" where it is required.
+  bool get discoverReady => discoverMet && (!intentRequired || intentSet);
+
+  /// The minimums are met but "Looking for" is missing — the one thing keeping the profile out of Discover.
+  bool get onlyIntentMissing => discoverMet && intentRequired && !intentSet;
+
   bool get photosMet => photosCounted >= minPhotos;
   bool get answersMet => answers >= minAnswers;
 
@@ -257,6 +340,8 @@ class ProfileRequirements {
       onboardingMet: json['onboarding_met'] as bool? ?? false,
       discoverMet: json['discover_met'] as bool? ?? false,
       onboardingCompleted: json['onboarding_completed'] as bool? ?? false,
+      intentRequired: json['intent_required'] as bool? ?? false,
+      intentSet: json['intent_set'] as bool? ?? false,
     );
   }
 }
@@ -453,6 +538,7 @@ class ProfileClient {
         hasLocation: json['has_location'] as bool? ?? false,
         isComplete: json['profile_complete'] as bool? ?? false,
         requirements: ProfileRequirements.fromJson(json['requirements']),
+        essentials: ProfileEssentials.fromJson(json['essentials']),
       ),
     );
   }

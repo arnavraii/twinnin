@@ -242,6 +242,8 @@ class _JurisdictionScreenState extends State<JurisdictionScreen> {
     return BrandFrame(
       // CHEMISTRY THEATRE: where your story begins — faint contour lines; no map, no marker, no GPS.
       scene: TheatreScene.contours,
+      field: ChemistryVariant
+          .onboarding, // CHEMISTRY FIELD (2026-12-06): the start of the path
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

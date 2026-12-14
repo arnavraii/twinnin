@@ -6337,6 +6337,1392 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Preview story'**
   String get youPreviewStory;
+
+  /// Discover landing: the screen-reader label of the Pass control. Never negative (rule 24).
+  ///
+  /// In en, this message translates to:
+  /// **'Pass on this profile'**
+  String get discoverPassProfile;
+
+  /// Discover story (owner, 2026-12-09): the label over the person's own bio, inside First Impression.
+  ///
+  /// In en, this message translates to:
+  /// **'In their words'**
+  String get storyInTheirWords;
+
+  /// Discover story, Let's Connect: step 1 of how a connection forms. Chat never opens on a Spark alone (rules 16, 78).
+  ///
+  /// In en, this message translates to:
+  /// **'You both Spark'**
+  String get storyFlowBothSpark;
+
+  /// Discover story, Let's Connect: step 2.
+  ///
+  /// In en, this message translates to:
+  /// **'Play together'**
+  String get storyFlowPlay;
+
+  /// Discover story, Let's Connect: step 3. A private decision; never says who chose.
+  ///
+  /// In en, this message translates to:
+  /// **'Both choose Keep Talking'**
+  String get storyFlowKeepTalking;
+
+  /// Discover story, Let's Connect: step 4.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat unlocks'**
+  String get storyFlowChat;
+
+  /// Discover story (owner, 2026-12-09): the Chemistry Cue, shown ONLY when the server marks an interest as shared. A fact, never a score.
+  ///
+  /// In en, this message translates to:
+  /// **'You both enjoy {interest}'**
+  String storySharedInterest(String interest);
+
+  /// CR-079 About You (owner, 2026-12-09).
+  ///
+  /// In en, this message translates to:
+  /// **'Relationship'**
+  String get detailsRelationship;
+
+  /// CR-079 About You (owner, 2026-12-09).
+  ///
+  /// In en, this message translates to:
+  /// **'Lifestyle'**
+  String get detailsLifestyle;
+
+  /// CR-079 About You (owner, 2026-12-09).
+  ///
+  /// In en, this message translates to:
+  /// **'Background'**
+  String get detailsBackground;
+
+  /// CR-079 About You (owner, 2026-12-09).
+  ///
+  /// In en, this message translates to:
+  /// **'Gender identity'**
+  String get detailGender;
+
+  /// CR-079 About You (owner, 2026-12-09).
+  ///
+  /// In en, this message translates to:
+  /// **'Pronouns'**
+  String get detailPronouns;
+
+  /// CR-079 About You (owner, 2026-12-09).
+  ///
+  /// In en, this message translates to:
+  /// **'Orientation'**
+  String get detailOrientation;
+
+  /// CR-079 About You (owner, 2026-12-09).
+  ///
+  /// In en, this message translates to:
+  /// **'Interested in'**
+  String get detailInterestedIn;
+
+  /// CR-079 About You (owner, 2026-12-09).
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for'**
+  String get detailIntent;
+
+  /// CR-079 About You (owner, 2026-12-09).
+  ///
+  /// In en, this message translates to:
+  /// **'Relationship style'**
+  String get detailRelationshipStyle;
+
+  /// CR-079 About You (owner, 2026-12-09).
+  ///
+  /// In en, this message translates to:
+  /// **'Children'**
+  String get detailChildren;
+
+  /// CR-079 About You (owner, 2026-12-09).
+  ///
+  /// In en, this message translates to:
+  /// **'Want children'**
+  String get detailFamilyPlans;
+
+  /// CR-079 About You (owner, 2026-12-09).
+  ///
+  /// In en, this message translates to:
+  /// **'Smoking'**
+  String get detailSmoking;
+
+  /// CR-079 About You (owner, 2026-12-09).
+  ///
+  /// In en, this message translates to:
+  /// **'Drinking'**
+  String get detailDrinking;
+
+  /// CR-079 About You (owner, 2026-12-09).
+  ///
+  /// In en, this message translates to:
+  /// **'Cannabis'**
+  String get detailCannabis;
+
+  /// CR-079 About You (owner, 2026-12-09).
+  ///
+  /// In en, this message translates to:
+  /// **'Height'**
+  String get detailHeight;
+
+  /// CR-079 About You (owner, 2026-12-09).
+  ///
+  /// In en, this message translates to:
+  /// **'Job / occupation'**
+  String get detailOccupation;
+
+  /// CR-079 About You (owner, 2026-12-09).
+  ///
+  /// In en, this message translates to:
+  /// **'Education'**
+  String get detailEducation;
+
+  /// CR-079 About You (owner, 2026-12-09).
+  ///
+  /// In en, this message translates to:
+  /// **'Religion / beliefs'**
+  String get detailReligion;
+
+  /// CR-079 About You (owner, 2026-12-09).
+  ///
+  /// In en, this message translates to:
+  /// **'Ethnicity / heritage'**
+  String get detailEthnicity;
+
+  /// CR-079 About You (owner, 2026-12-09).
+  ///
+  /// In en, this message translates to:
+  /// **'Hometown'**
+  String get detailHometown;
+
+  /// CR-079 About You (owner, 2026-12-09).
+  ///
+  /// In en, this message translates to:
+  /// **'Languages'**
+  String get detailLanguages;
+
+  /// CR-079 About You (owner, 2026-12-09).
+  ///
+  /// In en, this message translates to:
+  /// **'Age'**
+  String get detailAge;
+
+  /// CR-079 About You (owner, 2026-12-09).
+  ///
+  /// In en, this message translates to:
+  /// **'Based on your date of birth'**
+  String get detailAgeHelper;
+
+  /// CR-079 About You (owner, 2026-12-09).
+  ///
+  /// In en, this message translates to:
+  /// **'Describe in your own words'**
+  String get detailSelfDescribeHint;
+
+  /// CR-079 About You (owner, 2026-12-09).
+  ///
+  /// In en, this message translates to:
+  /// **'You can change your gender identity once every 90 days.'**
+  String get detailGenderTooSoon;
+
+  /// CR-079 About You (owner, 2026-12-09).
+  ///
+  /// In en, this message translates to:
+  /// **'That didn’t save. Please try again.'**
+  String get detailSaveFailed;
+
+  /// CR-079 About You (owner, 2026-12-09).
+  ///
+  /// In en, this message translates to:
+  /// **'For example, Teacher'**
+  String get detailOccupationHint;
+
+  /// CR-079 About You (owner, 2026-12-09).
+  ///
+  /// In en, this message translates to:
+  /// **'A city or region — never an address'**
+  String get detailHometownHint;
+
+  /// CR-079 About You (owner, 2026-12-09).
+  ///
+  /// In en, this message translates to:
+  /// **'Private unless you choose to show it.'**
+  String get detailSensitiveNote;
+
+  /// CR-079 About You (owner, 2026-12-09).
+  ///
+  /// In en, this message translates to:
+  /// **'At a glance'**
+  String get glanceTitle;
+
+  /// CR-079 About You (owner, 2026-12-09).
+  ///
+  /// In en, this message translates to:
+  /// **'Trans'**
+  String get glanceTrans;
+
+  /// CR-079 About You (owner, 2026-12-09).
+  ///
+  /// In en, this message translates to:
+  /// **'Add what you’re looking for to appear in Discover.'**
+  String get requirementsIntent;
+
+  /// CR-079 About You (owner, 2026-12-09).
+  ///
+  /// In en, this message translates to:
+  /// **'{cm} cm'**
+  String detailHeightCm(int cm);
+
+  /// CR-079 About You (owner, 2026-12-09).
+  ///
+  /// In en, this message translates to:
+  /// **'{feet} ft {inches} in'**
+  String detailHeightFtIn(int feet, int inches);
+
+  /// CR-079 About You (owner, 2026-12-09). A lifestyle fact in At a glance, e.g. 'Smoking: Never'.
+  ///
+  /// In en, this message translates to:
+  /// **'{field}: {value}'**
+  String glanceFieldValue(String field, String value);
+
+  /// CR-079 About You (owner, 2026-12-09). Option labels by stored code.
+  ///
+  /// In en, this message translates to:
+  /// **'{code, select, he_him{He/Him} she_her{She/Her} they_them{They/Them} he_they{He/They} she_they{She/They} self_describe{Self-describe} prefer_not_to_show{Prefer not to show} other{}}'**
+  String optPronouns(String code);
+
+  /// CR-079 About You (owner, 2026-12-09). Option labels by stored code.
+  ///
+  /// In en, this message translates to:
+  /// **'{code, select, straight{Straight} gay{Gay} lesbian{Lesbian} bisexual{Bisexual} pansexual{Pansexual} asexual{Asexual} queer{Queer} self_describe{Self-describe} prefer_not_to_say{Prefer not to say} other{}}'**
+  String optOrientation(String code);
+
+  /// CR-079 About You (owner, 2026-12-09). Option labels by stored code.
+  ///
+  /// In en, this message translates to:
+  /// **'{code, select, long_term{Long-term relationship} short_term{Short-term dating} open_to_either{Open to either} friends_first{Friendship / connection} not_sure{Figuring it out} other{}}'**
+  String optIntent(String code);
+
+  /// CR-079 About You (owner, 2026-12-09). Option labels by stored code.
+  ///
+  /// In en, this message translates to:
+  /// **'{code, select, monogamous{Monogamous} non_monogamous{Non-monogamous} open_relationship{Open relationship} polyamorous{Polyamorous} exploring{Exploring} prefer_not_to_say{Prefer not to say} other{}}'**
+  String optRelationshipStyle(String code);
+
+  /// CR-079 About You (owner, 2026-12-09). Option labels by stored code.
+  ///
+  /// In en, this message translates to:
+  /// **'{code, select, have{Have children} dont_have{Don’t have children} prefer_not_to_say{Prefer not to say} other{}}'**
+  String optChildren(String code);
+
+  /// CR-079 About You (owner, 2026-12-09). Option labels by stored code.
+  ///
+  /// In en, this message translates to:
+  /// **'{code, select, want{Want children} dont_want{Don’t want children} open{Open to it} unsure{Unsure} prefer_not_to_say{Prefer not to say} other{}}'**
+  String optFamilyPlans(String code);
+
+  /// CR-079 About You (owner, 2026-12-09). Option labels by stored code.
+  ///
+  /// In en, this message translates to:
+  /// **'{code, select, never{Never} occasionally{Occasionally} socially{Socially} regularly{Regularly} trying_to_quit{Trying to quit} prefer_not_to_say{Prefer not to say} other{}}'**
+  String optSmoking(String code);
+
+  /// CR-079 About You (owner, 2026-12-09). Option labels by stored code.
+  ///
+  /// In en, this message translates to:
+  /// **'{code, select, never{Never} occasionally{Occasionally} socially{Socially} regularly{Regularly} sober{Sober} prefer_not_to_say{Prefer not to say} other{}}'**
+  String optDrinking(String code);
+
+  /// CR-079 About You (owner, 2026-12-09). Option labels by stored code.
+  ///
+  /// In en, this message translates to:
+  /// **'{code, select, never{Never} occasionally{Occasionally} socially{Socially} regularly{Regularly} prefer_not_to_say{Prefer not to say} other{}}'**
+  String optCannabis(String code);
+
+  /// CR-079 About You (owner, 2026-12-09). Option labels by stored code.
+  ///
+  /// In en, this message translates to:
+  /// **'{code, select, high_school{High school} college{College} university{University} graduate{Graduate degree} trade{Trade / vocational} other_education{Other} prefer_not_to_say{Prefer not to say} other{}}'**
+  String optEducation(String code);
+
+  /// CR-079 About You (owner, 2026-12-09). Option labels by stored code.
+  ///
+  /// In en, this message translates to:
+  /// **'{code, select, agnostic{Agnostic} atheist{Atheist} buddhist{Buddhist} christian{Christian} hindu{Hindu} jewish{Jewish} muslim{Muslim} sikh{Sikh} spiritual{Spiritual} self_describe{Self-describe} prefer_not_to_say{Prefer not to say} other{}}'**
+  String optReligion(String code);
+
+  /// CR-079 About You (owner, 2026-12-09). Option labels by stored code.
+  ///
+  /// In en, this message translates to:
+  /// **'{code, select, black{Black} east_asian{East Asian} south_asian{South Asian} southeast_asian{Southeast Asian} hispanic_latino{Hispanic / Latino} middle_eastern_north_african{Middle Eastern / North African} indigenous{Indigenous} pacific_islander{Pacific Islander} white{White} self_describe{Self-describe} prefer_not_to_say{Prefer not to say} other{}}'**
+  String optEthnicity(String code);
+
+  /// CR-079 About You (owner, 2026-12-09). Option labels by stored code.
+  ///
+  /// In en, this message translates to:
+  /// **'{code, select, en{English} fr{French} es{Spanish} hi{Hindi} pa{Punjabi} zh{Mandarin} yue{Cantonese} ar{Arabic} tl{Tagalog} pt{Portuguese} it{Italian} de{German} ur{Urdu} vi{Vietnamese} ko{Korean} ja{Japanese} ru{Russian} fa{Persian} ta{Tamil} gu{Gujarati} bn{Bengali} pl{Polish} uk{Ukrainian} el{Greek} tr{Turkish} he{Hebrew} asl{ASL} other{}}'**
+  String optLanguage(String code);
+
+  /// CR-079 About You (owner, 2026-12-09). Option labels by stored code.
+  ///
+  /// In en, this message translates to:
+  /// **'{code, select, women{Women} men{Men} unspecified{Non-binary people} everyone{Everyone} other{}}'**
+  String optInterestedIn(String code);
+
+  /// CR-079 About You (owner, 2026-12-09). M0 10.1.
+  ///
+  /// In en, this message translates to:
+  /// **'Genderqueer'**
+  String get identityGenderqueer;
+
+  /// CR-079 About You (owner, 2026-12-09). M0 10.1.
+  ///
+  /// In en, this message translates to:
+  /// **'Bigender'**
+  String get identityBigender;
+
+  /// CR-079 About You (owner, 2026-12-09). Under the gender Show switch: matching always uses it.
+  ///
+  /// In en, this message translates to:
+  /// **'Always used to decide who you see, shown or not.'**
+  String get detailGenderMatchingNote;
+
+  /// CR-079 Profile Details redesign (owner, 2026-12-10).
+  ///
+  /// In en, this message translates to:
+  /// **'Profile details'**
+  String get profileDetailsTitle;
+
+  /// CR-079 Profile Details redesign (owner, 2026-12-10).
+  ///
+  /// In en, this message translates to:
+  /// **'Open profile details'**
+  String get profileDetailsOpen;
+
+  /// CR-079 Profile Details redesign (owner, 2026-12-10).
+  ///
+  /// In en, this message translates to:
+  /// **'Essentials'**
+  String get detailsEssentials;
+
+  /// CR-079 Profile Details redesign (owner, 2026-12-10).
+  ///
+  /// In en, this message translates to:
+  /// **'Private'**
+  String get privacyPrivate;
+
+  /// CR-079 Profile Details redesign (owner, 2026-12-10).
+  ///
+  /// In en, this message translates to:
+  /// **'Visibility'**
+  String get detailVisibility;
+
+  /// CR-079 Profile Details redesign (owner, 2026-12-10).
+  ///
+  /// In en, this message translates to:
+  /// **'Show on my story'**
+  String get detailShowOnStory;
+
+  /// CR-079 Profile Details redesign (owner, 2026-12-10).
+  ///
+  /// In en, this message translates to:
+  /// **'Keep private'**
+  String get detailKeepPrivate;
+
+  /// CR-079 Profile Details redesign (owner, 2026-12-10).
+  ///
+  /// In en, this message translates to:
+  /// **'Complete your essentials'**
+  String get completeProfileTitle;
+
+  /// CR-079 Profile Details redesign (owner, 2026-12-10).
+  ///
+  /// In en, this message translates to:
+  /// **'Add what you’re looking for'**
+  String get completeProfileIntent;
+
+  /// CR-079 Profile Details redesign (owner, 2026-12-10).
+  ///
+  /// In en, this message translates to:
+  /// **'Add a few words to use Self-describe. Nothing was changed.'**
+  String get detailSelfNeeded;
+
+  /// CR-079 Profile Details redesign (owner, 2026-12-10).
+  ///
+  /// In en, this message translates to:
+  /// **'Shown with your name on your story.'**
+  String get detailAgePublicNote;
+
+  /// CR-079 Profile Details redesign (owner, 2026-12-10).
+  ///
+  /// In en, this message translates to:
+  /// **'Private — never shown on your story.'**
+  String get detailPrivateAlways;
+
+  /// CR-079 amendment 2 — field classification (owner, 2026-12-10).
+  ///
+  /// In en, this message translates to:
+  /// **'Profile essentials {done}/{total}'**
+  String profileEssentialsCount(int done, int total);
+
+  /// CR-079 amendment 2 — field classification (owner, 2026-12-10).
+  ///
+  /// In en, this message translates to:
+  /// **'Profile essentials complete'**
+  String get profileEssentialsComplete;
+
+  /// CR-079 amendment 2 — field classification (owner, 2026-12-10).
+  ///
+  /// In en, this message translates to:
+  /// **'Still to add: {fields}'**
+  String profileEssentialsMissing(String fields);
+
+  /// CR-079 amendment 2 — field classification (owner, 2026-12-10).
+  ///
+  /// In en, this message translates to:
+  /// **'Add more about you'**
+  String get detailsAddMoreTitle;
+
+  /// CR-079 amendment 2 — field classification (owner, 2026-12-10).
+  ///
+  /// In en, this message translates to:
+  /// **'Optional details can help people get to know you better.'**
+  String get detailsAddMoreBody;
+
+  /// CR-079 amendment 2 — field classification (owner, 2026-12-10).
+  ///
+  /// In en, this message translates to:
+  /// **'Optional identity'**
+  String get detailsIdentity;
+
+  /// CR-079 amendment 2 — field classification (owner, 2026-12-10).
+  ///
+  /// In en, this message translates to:
+  /// **'Visible'**
+  String get statusVisible;
+
+  /// CR-079 amendment 2 — field classification (owner, 2026-12-10).
+  ///
+  /// In en, this message translates to:
+  /// **'Matching only'**
+  String get statusMatchingOnly;
+
+  /// CR-079 amendment 2 — field classification (owner, 2026-12-10).
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended'**
+  String get statusRecommended;
+
+  /// CR-079 amendment 2 — field classification (owner, 2026-12-10).
+  ///
+  /// In en, this message translates to:
+  /// **'Approximate location'**
+  String get detailLocation;
+
+  /// CR-079 amendment 2 — field classification (owner, 2026-12-10).
+  ///
+  /// In en, this message translates to:
+  /// **'Shown on your story whenever it’s set, so people know what you’re looking for.'**
+  String get detailIntentPublicNote;
+
+  /// CR-079 amendment 2 — field classification (owner, 2026-12-10).
+  ///
+  /// In en, this message translates to:
+  /// **'More about my gender'**
+  String get detailMoreAboutGender;
+
+  /// CR-079 amendment 2 — field classification (owner, 2026-12-10).
+  ///
+  /// In en, this message translates to:
+  /// **'Show that I’m trans'**
+  String get detailShowTrans;
+
+  /// CR-079 amendment 2 — field classification (owner, 2026-12-10).
+  ///
+  /// In en, this message translates to:
+  /// **'Optional and off unless you turn it on. Never used for matching, and never assumed from anything else.'**
+  String get detailShowTransHint;
+
+  /// CR-079 amendment 2 — field classification (owner, 2026-12-10).
+  ///
+  /// In en, this message translates to:
+  /// **'Optional, and private unless you choose to show it. You can change this any time.'**
+  String get detailSensitiveFirst;
+
+  /// CR-079 amendment 2 — field classification (owner, 2026-12-10).
+  ///
+  /// In en, this message translates to:
+  /// **'{code, select, never{Non-smoker} occasionally{Smokes occasionally} socially{Social smoker} regularly{Smoker} trying_to_quit{Trying to quit smoking} other{}}'**
+  String glanceSmoking(String code);
+
+  /// CR-079 amendment 2 — field classification (owner, 2026-12-10).
+  ///
+  /// In en, this message translates to:
+  /// **'{code, select, never{Doesn’t drink} occasionally{Drinks occasionally} socially{Social drinker} regularly{Drinks regularly} sober{Sober} other{}}'**
+  String glanceDrinking(String code);
+
+  /// CR-079 amendment 2 — field classification (owner, 2026-12-10).
+  ///
+  /// In en, this message translates to:
+  /// **'{code, select, never{No cannabis} occasionally{Cannabis occasionally} socially{Cannabis socially} regularly{Cannabis regularly} other{}}'**
+  String glanceCannabis(String code);
+
+  /// CR-079 amendment 2 — field classification (owner, 2026-12-10).
+  ///
+  /// In en, this message translates to:
+  /// **'{code, select, have{Has children} dont_have{No children} other{}}'**
+  String glanceChildren(String code);
+
+  /// CR-079 amendment 2 — field classification (owner, 2026-12-10).
+  ///
+  /// In en, this message translates to:
+  /// **'{code, select, want{Wants children} dont_want{Doesn’t want children} open{Open to children} unsure{Unsure about children} other{}}'**
+  String glanceFamilyPlans(String code);
+
+  /// 0137 — no request until the profile essentials are complete (owner, 2026-12-10).
+  ///
+  /// In en, this message translates to:
+  /// **'Finish your profile essentials first'**
+  String get essentialsGateTitle;
+
+  /// 0137 — no request until the profile essentials are complete (owner, 2026-12-10).
+  ///
+  /// In en, this message translates to:
+  /// **'You can send a Spark or use Play now once your profile essentials are complete.'**
+  String get essentialsGateBody;
+
+  /// 0137 — no request until the profile essentials are complete (owner, 2026-12-10).
+  ///
+  /// In en, this message translates to:
+  /// **'Complete my profile'**
+  String get essentialsGateAction;
+
+  /// 0137 — no request until the profile essentials are complete (owner, 2026-12-10).
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get essentialsGateLater;
+
+  /// Spark Profile redesign of About you (Neon Heart, 2026-12-10). fr-CA draft, PENDING the owner's end-of-project review.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Your {spark} Profile'**
+  String profileSparkHeading(String spark);
+
+  /// Spark Profile redesign of About you (Neon Heart, 2026-12-10). fr-CA draft, PENDING the owner's end-of-project review.
+  ///
+  /// In en, this message translates to:
+  /// **'Spark'**
+  String get profileSparkWord;
+
+  /// Spark Profile redesign of About you (Neon Heart, 2026-12-10). fr-CA draft, PENDING the owner's end-of-project review.
+  ///
+  /// In en, this message translates to:
+  /// **'A few quick details to help the right people connect with you.'**
+  String get profileSparkIntro;
+
+  /// Spark Profile redesign of About you (Neon Heart, 2026-12-10). fr-CA draft, PENDING the owner's end-of-project review.
+  ///
+  /// In en, this message translates to:
+  /// **'Your gender'**
+  String get profileGenderLabel;
+
+  /// Spark Profile redesign of About you (Neon Heart, 2026-12-10). fr-CA draft, PENDING the owner's end-of-project review.
+  ///
+  /// In en, this message translates to:
+  /// **'Select your gender'**
+  String get profileGenderSelect;
+
+  /// Spark Profile redesign of About you (Neon Heart, 2026-12-10). fr-CA draft, PENDING the owner's end-of-project review.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Spark Line'**
+  String get profileSparkLineTitle;
+
+  /// Spark Profile redesign of About you (Neon Heart, 2026-12-10). fr-CA draft, PENDING the owner's end-of-project review.
+  ///
+  /// In en, this message translates to:
+  /// **'One line that shows your vibe.'**
+  String get profileSparkLineSub;
+
+  /// Spark Profile redesign of About you (Neon Heart, 2026-12-10). fr-CA draft, PENDING the owner's end-of-project review.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish the thought…'**
+  String get profileSparkAnswerHint;
+
+  /// Spark Profile redesign of About you (Neon Heart, 2026-12-10). fr-CA draft, PENDING the owner's end-of-project review.
+  ///
+  /// In en, this message translates to:
+  /// **'In your own words'**
+  String get profileSparkOwnWords;
+
+  /// Spark Profile redesign of About you (Neon Heart, 2026-12-10). fr-CA draft, PENDING the owner's end-of-project review.
+  ///
+  /// In en, this message translates to:
+  /// **'Perfect weekend'**
+  String get profileSparkChipWeekend;
+
+  /// Spark Profile redesign of About you (Neon Heart, 2026-12-10). fr-CA draft, PENDING the owner's end-of-project review.
+  ///
+  /// In en, this message translates to:
+  /// **'Own words'**
+  String get profileSparkChipOwn;
+
+  /// Spark Profile redesign of About you (Neon Heart, 2026-12-10). fr-CA draft, PENDING the owner's end-of-project review.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous prompt'**
+  String get profileSparkPrevious;
+
+  /// Spark Profile redesign of About you (Neon Heart, 2026-12-10). fr-CA draft, PENDING the owner's end-of-project review.
+  ///
+  /// In en, this message translates to:
+  /// **'Next prompt'**
+  String get profileSparkNext;
+
+  /// Spark Profile redesign of About you (Neon Heart, 2026-12-10). fr-CA draft, PENDING the owner's end-of-project review.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get profileSparkPreview;
+
+  /// Spark Profile redesign of About you (Neon Heart, 2026-12-10). fr-CA draft, PENDING the owner's end-of-project review.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Spark Line will appear here.'**
+  String get profileSparkPreviewEmpty;
+
+  /// Profile Experience redesign (2026-12-10). Profile Dashboard: the filter icon's label and the Dating Preferences title.
+  ///
+  /// In en, this message translates to:
+  /// **'Dating Preferences'**
+  String get profileHubDatingPrefs;
+
+  /// Profile Experience redesign (2026-12-10). Profile Dashboard: the gear icon's label and the Account Settings title.
+  ///
+  /// In en, this message translates to:
+  /// **'Account Settings'**
+  String get profileHubAccountSettings;
+
+  /// Profile Experience redesign (2026-12-10). Profile Dashboard: the pencil on the photo and the Edit Story card.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Story'**
+  String get profileHubEditStory;
+
+  /// Profile Experience redesign (2026-12-10). Profile Dashboard section heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage Your Profile'**
+  String get profileHubManage;
+
+  /// Profile Experience redesign (2026-12-10). Edit Story card subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos, Spark Line & prompts'**
+  String get profileHubEditStoryDetail;
+
+  /// Profile Experience redesign (2026-12-10). Dating Preferences card subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Who you want to meet'**
+  String get profileHubDatingPrefsDetail;
+
+  /// Profile Experience redesign (2026-12-10). Safety & privacy row subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage your privacy and safety'**
+  String get profileHubSafetyDetail;
+
+  /// Profile Experience redesign (2026-12-10). Account Settings row subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal details, notifications & account'**
+  String get profileHubAccountDetail;
+
+  /// Profile Experience redesign (2026-12-10). Shown under the name when the person has no Spark Line yet; opens Edit Story.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your Spark Line'**
+  String get profileHubSparkInvite;
+
+  /// Profile Experience redesign (2026-12-10). Accessibility label of the empty avatar; opens Edit Story.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a photo'**
+  String get profileHubPhotoMissing;
+
+  /// Profile Experience redesign (2026-12-10). Dating Preferences intro heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Find your kind of connection'**
+  String get datingPrefsIntroTitle;
+
+  /// Profile Experience redesign (2026-12-10). Dating Preferences intro line.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose who you\'d like to meet.'**
+  String get datingPrefsIntroBody;
+
+  /// Profile Experience redesign (2026-12-10). Dating Preferences group heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Who you\'re looking for'**
+  String get datingPrefsWho;
+
+  /// Profile Experience redesign (2026-12-10). Dating Preferences group heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Location and distance'**
+  String get datingPrefsWhere;
+
+  /// Profile Experience redesign (2026-12-10). Dating Preferences group heading for the game comfort level.
+  ///
+  /// In en, this message translates to:
+  /// **'Games'**
+  String get datingPrefsGames;
+
+  /// Profile Experience redesign (2026-12-10). Dating Preferences row.
+  ///
+  /// In en, this message translates to:
+  /// **'Age range'**
+  String get datingPrefsAgeRange;
+
+  /// Profile Experience redesign (2026-12-10). Age range value. Numbers only.
+  ///
+  /// In en, this message translates to:
+  /// **'{min} – {max}'**
+  String datingPrefsAgeValue(int min, int max);
+
+  /// Profile Experience redesign (2026-12-10). Dating Preferences row.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum distance'**
+  String get datingPrefsDistance;
+
+  /// Profile Experience redesign (2026-12-10). Distance visibility row value.
+  ///
+  /// In en, this message translates to:
+  /// **'Your distance is shown'**
+  String get datingPrefsDistanceShown;
+
+  /// Profile Experience redesign (2026-12-10). Distance visibility row value.
+  ///
+  /// In en, this message translates to:
+  /// **'Your distance is hidden'**
+  String get datingPrefsDistanceHidden;
+
+  /// Profile Experience redesign (2026-12-10). A row whose stored value could not be read. Never a guessed value.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load'**
+  String get datingPrefsUnread;
+
+  /// Profile Experience redesign (2026-12-10). Account Settings group heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get accountSettingsProfile;
+
+  /// Profile Experience redesign (2026-12-10). Account Settings group heading: notifications, language, region.
+  ///
+  /// In en, this message translates to:
+  /// **'App'**
+  String get accountSettingsApp;
+
+  /// Profile Experience redesign (2026-12-10). Account Settings row: opens Profile Details.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal details'**
+  String get accountSettingsPersonal;
+
+  /// Profile Experience redesign (2026-12-10). Account Settings row subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Gender, height, lifestyle and more'**
+  String get accountSettingsPersonalDetail;
+
+  /// CR-085 video verification (2026-12-11). Screen and row title.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo verification'**
+  String get verifyTitle;
+
+  /// CR-085 video verification (2026-12-11). Safety & privacy row subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify your photos with a short video'**
+  String get verifyRowDetail;
+
+  /// CR-085 video verification (2026-12-11). Intro heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Show it\'s really you'**
+  String get verifyIntroTitle;
+
+  /// CR-085 video verification (2026-12-11). Intro body.
+  ///
+  /// In en, this message translates to:
+  /// **'Record a short guided video. A Twinnin reviewer compares it with your approved photos. If it matches, your profile shows Photo verified.'**
+  String get verifyIntroBody;
+
+  /// CR-085 video verification (2026-12-11). Heading.
+  ///
+  /// In en, this message translates to:
+  /// **'What happens to your video'**
+  String get verifyWhatTitle;
+
+  /// CR-085 video verification (2026-12-11). Retention and access.
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s used to check that you\'re the person in your photos, and a member of the Twinnin team reviews it. Your photo and video are kept with your account until you withdraw: withdrawing deletes them.'**
+  String get verifyWhatBody;
+
+  /// CR-085 video verification (2026-12-11). Biometric notice.
+  ///
+  /// In en, this message translates to:
+  /// **'Your face on video is sensitive personal information. We never use it for anything else unless you choose to below.'**
+  String get verifyBiometricNote;
+
+  /// CR-085 video verification (2026-12-11). Withdrawal rights.
+  ///
+  /// In en, this message translates to:
+  /// **'You can withdraw at any time in Safety & privacy. Withdrawing removes Photo verified and deletes anything we still hold.'**
+  String get verifyWithdrawNote;
+
+  /// CR-085 video verification (2026-12-11). Required consent checkbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Use my video to verify this account'**
+  String get verifyConsentVideo;
+
+  /// CR-085 video verification (2026-12-11). Marks the required consent.
+  ///
+  /// In en, this message translates to:
+  /// **'Needed to verify'**
+  String get verifyConsentVideoNeeded;
+
+  /// CR-085 video verification (2026-12-11). Optional section heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Help improve verification (optional)'**
+  String get verifyTrainingTitle;
+
+  /// CR-085 video verification (2026-12-11). Optional consent checkbox, unchecked by default.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow Twinnin to use my approved capture to improve its verification models'**
+  String get verifyConsentTraining;
+
+  /// CR-085 video verification (2026-12-11). Training purpose.
+  ///
+  /// In en, this message translates to:
+  /// **'If you agree, your photo and video are marked as allowed for training and testing Twinnin\'s verification models, and kept separately and securely for that use. Saying no changes nothing about your verification.'**
+  String get verifyTrainingBody;
+
+  /// CR-085 video verification (2026-12-11). Training retention and withdrawal.
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s kept only for the period our approved retention policy sets, then deleted. You can withdraw at any time: we delete your captures and stop using them, but a model already trained on them can\'t forget what it learned.'**
+  String get verifyTrainingRetention;
+
+  /// CR-085 video verification (2026-12-11). Reward explanation; shown only when the server offers it.
+  ///
+  /// In en, this message translates to:
+  /// **'As a thank-you, contributing an approved capture earns one month of Premium, free. It doesn\'t renew.'**
+  String get verifyRewardNote;
+
+  /// CR-085 photo verification redesign (owner, 2026-12-12). The one-line introduction; the full explanation is behind How verification works.
+  ///
+  /// In en, this message translates to:
+  /// **'Record a short guided video to confirm you match your profile photos.'**
+  String get verifyIntroShort;
+
+  /// CR-085 photo verification redesign (owner, 2026-12-12). Status under the required verification consent.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get verifyRequired;
+
+  /// CR-085 photo verification redesign (owner, 2026-12-12). Opens the sheet with the full verification disclosure; also its title.
+  ///
+  /// In en, this message translates to:
+  /// **'How verification works'**
+  String get verifyHowItWorks;
+
+  /// CR-085 photo verification redesign (owner, 2026-12-12). Heading of the OPTIONAL training section.
+  ///
+  /// In en, this message translates to:
+  /// **'Help build a safer Twinnin'**
+  String get verifyTrainingSection;
+
+  /// CR-085 photo verification redesign (owner, 2026-12-12). The optional training consent; unchecked by default.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow my approved capture to help improve Twinnin verification'**
+  String get verifyConsentTrainingShort;
+
+  /// CR-085 photo verification redesign (owner, 2026-12-12). Under the optional consent. The reward needs an APPROVED contribution, never just the tick.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional · Get 1 month Premium after an approved contribution'**
+  String get verifyTrainingOptional;
+
+  /// CR-085 photo verification redesign (owner, 2026-12-12). Opens the sheet with the full training disclosure; also its title.
+  ///
+  /// In en, this message translates to:
+  /// **'How will my data be used?'**
+  String get verifyHowDataUsed;
+
+  /// CR-085 video verification (2026-12-11). Primary action.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get verifyContinue;
+
+  /// CR-085 video verification (2026-12-11). Pending heading.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'re reviewing your video'**
+  String get verifyPendingTitle;
+
+  /// CR-085 video verification (2026-12-11). Pending body.
+  ///
+  /// In en, this message translates to:
+  /// **'A reviewer will compare it with your photos soon. You don\'t need to stay on this screen.'**
+  String get verifyPendingBody;
+
+  /// CR-085 video verification (2026-12-11). Verified heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo verified'**
+  String get verifyVerifiedTitle;
+
+  /// CR-085 video verification (2026-12-11). Verified body; rule 64.
+  ///
+  /// In en, this message translates to:
+  /// **'Your profile shows that your photos are of you. This says nothing about your age or identity.'**
+  String get verifyVerifiedBody;
+
+  /// CR-085 video verification (2026-12-11). Rejected heading.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t verify you this time'**
+  String get verifyRejectedTitle;
+
+  /// CR-085 video verification (2026-12-11). Reason.
+  ///
+  /// In en, this message translates to:
+  /// **'Your face wasn\'t clearly visible.'**
+  String get verifyReasonFaceNotVisible;
+
+  /// CR-085 video verification (2026-12-11). Reason.
+  ///
+  /// In en, this message translates to:
+  /// **'The video didn\'t match your photos.'**
+  String get verifyReasonNotMatching;
+
+  /// CR-085 video verification (2026-12-11). Reason.
+  ///
+  /// In en, this message translates to:
+  /// **'The prompts weren\'t followed.'**
+  String get verifyReasonPromptsNotFollowed;
+
+  /// CR-085 video verification (2026-12-11). Reason.
+  ///
+  /// In en, this message translates to:
+  /// **'The video was too dark or blurry.'**
+  String get verifyReasonPoorQuality;
+
+  /// CR-085 video verification (2026-12-11). Reason.
+  ///
+  /// In en, this message translates to:
+  /// **'Something else didn\'t work.'**
+  String get verifyReasonOther;
+
+  /// CR-085 video verification (2026-12-11). Retry action.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get verifyTryAgain;
+
+  /// CR-085 video verification (2026-12-11). Feature closed heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available yet'**
+  String get verifyNotAvailableTitle;
+
+  /// CR-085 video verification (2026-12-11). Feature closed body.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo verification isn\'t offered yet. Nothing is missing from your account.'**
+  String get verifyNotAvailableBody;
+
+  /// CR-085 video verification (2026-12-11). Withdraw action.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw verification consent'**
+  String get verifyWithdrawVideo;
+
+  /// CR-085 video verification (2026-12-11). Withdraw action.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop contributing to model training'**
+  String get verifyWithdrawTraining;
+
+  /// CR-085 video verification (2026-12-11). Confirm heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw your consent?'**
+  String get verifyWithdrawHeadline;
+
+  /// CR-085 video verification (2026-12-11). Confirm body.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll delete what we hold right away. You can verify again later.'**
+  String get verifyWithdrawBody;
+
+  /// CR-085 video verification (2026-12-11). Confirm action.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw'**
+  String get verifyWithdrawAction;
+
+  /// CR-085 video verification (2026-12-11). Result.
+  ///
+  /// In en, this message translates to:
+  /// **'Your consent is withdrawn.'**
+  String get verifyWithdrawn;
+
+  /// CR-085 video verification (2026-12-11). Reward action.
+  ///
+  /// In en, this message translates to:
+  /// **'Claim your free month of Premium'**
+  String get verifyRewardRedeem;
+
+  /// CR-085 video verification (2026-12-11). Reward result.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium is yours until {date}.'**
+  String verifyRewardRedeemed(String date);
+
+  /// CR-085 video verification (2026-12-11). Generic failure.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Try again.'**
+  String get verifyFailed;
+
+  /// CR-085 video verification (2026-12-11). Refusal no_approved_photo.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an approved photo first, so there\'s something to compare with.'**
+  String get verifyNoPhoto;
+
+  /// CR-085 video verification (2026-12-11). Refusal too_many_attempts.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve tried several times today. Try again tomorrow.'**
+  String get verifyTooMany;
+
+  /// CR-086 guided capture (2026-12-11). Capture intro heading.
+  ///
+  /// In en, this message translates to:
+  /// **'A photo, then a short video'**
+  String get capIntroTitle;
+
+  /// CR-086 guided capture (2026-12-11). Capture intro body.
+  ///
+  /// In en, this message translates to:
+  /// **'First the camera takes a clear photo of you on its own, then a short video while you turn your head. Find good, even light in front of you and hold your phone at eye level.'**
+  String get capIntroBody;
+
+  /// CR-086 guided capture (2026-12-11). Opens the camera.
+  ///
+  /// In en, this message translates to:
+  /// **'Open camera'**
+  String get capOpenCamera;
+
+  /// CR-086 guided capture (2026-12-11). Switches camera.
+  ///
+  /// In en, this message translates to:
+  /// **'Flip camera'**
+  String get capFlip;
+
+  /// CR-086 guided capture (2026-12-11). Camera label.
+  ///
+  /// In en, this message translates to:
+  /// **'Front camera'**
+  String get capCameraFront;
+
+  /// CR-086 guided capture (2026-12-11). Camera label.
+  ///
+  /// In en, this message translates to:
+  /// **'Back camera'**
+  String get capCameraBack;
+
+  /// CR-086 guided capture (2026-12-11). Camera selector label.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get capChooseCamera;
+
+  /// CR-086 guided capture (2026-12-11). Error.
+  ///
+  /// In en, this message translates to:
+  /// **'No camera was found on this device.'**
+  String get capErrNoCamera;
+
+  /// CR-086 guided capture (2026-12-11). Error.
+  ///
+  /// In en, this message translates to:
+  /// **'Twinnin needs your permission to use the camera. Allow it, then try again.'**
+  String get capErrDenied;
+
+  /// CR-086 guided capture (2026-12-11). Error.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera access is turned off for Twinnin. Turn it on in your device settings, then try again.'**
+  String get capErrBlocked;
+
+  /// CR-086 guided capture (2026-12-11). Error.
+  ///
+  /// In en, this message translates to:
+  /// **'Another app is using the camera. Close it, then try again.'**
+  String get capErrInUse;
+
+  /// CR-086 guided capture (2026-12-11). Error.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera couldn\'t start. Try again.'**
+  String get capErrFailed;
+
+  /// CR-086 guided capture (2026-12-11). Error.
+  ///
+  /// In en, this message translates to:
+  /// **'The video was too large to send. Try again with a quicker take.'**
+  String get capErrTooLarge;
+
+  /// CR-086 guided capture (2026-12-11). Retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get capRetry;
+
+  /// CR-086 guided capture (2026-12-11). Heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Step 1 of 2: your photo'**
+  String get capSelfieTitle;
+
+  /// CR-086 guided capture (2026-12-11). Heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Step 2 of 2: your video'**
+  String get capVideoTitle;
+
+  /// CR-086 guided capture (2026-12-11). Hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Too dark: face a brighter, even light'**
+  String get capTooDark;
+
+  /// CR-086 guided capture (2026-12-11). Hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Too bright: move out of direct light'**
+  String get capTooBright;
+
+  /// CR-086 guided capture (2026-12-11). Hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Put your face in the oval'**
+  String get capNoFace;
+
+  /// CR-086 guided capture (2026-12-11). Hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only you should be in the frame'**
+  String get capMultipleFaces;
+
+  /// CR-086 guided capture (2026-12-11). Hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Move closer'**
+  String get capMoveCloser;
+
+  /// CR-086 guided capture (2026-12-11). Hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Move back'**
+  String get capMoveBack;
+
+  /// CR-086 guided capture (2026-12-11). Hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Centre your face'**
+  String get capCentre;
+
+  /// CR-086 guided capture (2026-12-11). Hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Look straight at the camera'**
+  String get capLookStraight;
+
+  /// CR-086 guided capture (2026-12-11). Hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep your eyes open'**
+  String get capOpenEyes;
+
+  /// CR-086 guided capture (2026-12-11). Hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold still…'**
+  String get capHold;
+
+  /// CR-086 guided capture (2026-12-11). Selfie done.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo taken'**
+  String get capSelfieTaken;
+
+  /// CR-086 guided capture (2026-12-11). Between steps.
+  ///
+  /// In en, this message translates to:
+  /// **'Next, a short video. Turn your head when asked, then come back to the centre.'**
+  String get capSelfieNext;
+
+  /// CR-086 guided capture (2026-12-11). Starts recording.
+  ///
+  /// In en, this message translates to:
+  /// **'Start video'**
+  String get capStartVideo;
+
+  /// CR-086 guided capture (2026-12-11). Manual mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Take photo'**
+  String get capTakePhoto;
+
+  /// CR-086 guided capture (2026-12-11). Video baseline.
+  ///
+  /// In en, this message translates to:
+  /// **'Look straight ahead and hold still'**
+  String get capCalibrating;
+
+  /// CR-086 guided capture (2026-12-11). Video step.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn your head left'**
+  String get capTurnLeft;
+
+  /// CR-086 guided capture (2026-12-11). Video step.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn your head right'**
+  String get capTurnRight;
+
+  /// CR-086 guided capture (2026-12-11). Video step.
+  ///
+  /// In en, this message translates to:
+  /// **'Tilt your head up'**
+  String get capTiltUp;
+
+  /// CR-086 guided capture (2026-12-11). Video step.
+  ///
+  /// In en, this message translates to:
+  /// **'Tilt your head down'**
+  String get capTiltDown;
+
+  /// CR-086 guided capture (2026-12-11). Video step.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the centre'**
+  String get capBackToCentre;
+
+  /// CR-086 guided capture (2026-12-11). Paused.
+  ///
+  /// In en, this message translates to:
+  /// **'We lost your face: move back into the oval'**
+  String get capLost;
+
+  /// CR-086 guided capture (2026-12-11). Progress.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} of {total}'**
+  String capStepOf(int n, int total);
+
+  /// CR-086 guided capture (2026-12-11). Manual mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic guidance isn\'t available on this device. Do each movement, then tap Done.'**
+  String get capManualHint;
+
+  /// CR-086 guided capture (2026-12-11). Manual mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get capManualDone;
+
+  /// CR-086 guided capture (2026-12-11). Shown after the last step.
+  ///
+  /// In en, this message translates to:
+  /// **'Capture complete — checking your video'**
+  String get capComplete;
+
+  /// CR-086 guided capture (2026-12-11). Shown after the last step.
+  ///
+  /// In en, this message translates to:
+  /// **'A reviewer compares your photo and video with your profile photos. Finishing the movements doesn\'t verify your account on its own.'**
+  String get capCompleteBody;
+
+  /// CR-087 (2026-12-11). CR-087: what is kept, with training allowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your photo and video are kept with your account, and you allow them for AI training.'**
+  String get verifyKeptAllowed;
+
+  /// CR-087 (2026-12-11). CR-087: what is kept, training not allowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your photo and video are kept with your account. They\'re not used for AI training.'**
+  String get verifyKeptNotAllowed;
+
+  /// 0144 DEV test reset (2026-12-11). DEV-only test reset button.
+  ///
+  /// In en, this message translates to:
+  /// **'Erase my photo and video (test)'**
+  String get verifyDevErase;
+
+  /// 0144 DEV test reset (2026-12-11). Confirm heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Erase your verification?'**
+  String get verifyDevEraseHeadline;
+
+  /// 0144 DEV test reset (2026-12-11). Confirm body.
+  ///
+  /// In en, this message translates to:
+  /// **'This deletes your verification photo and video and resets your consents, so you can try again. Test builds only.'**
+  String get verifyDevEraseBody;
+
+  /// 0144 DEV test reset (2026-12-11). Confirm action.
+  ///
+  /// In en, this message translates to:
+  /// **'Erase'**
+  String get verifyDevEraseAction;
+
+  /// 0144 DEV test reset (2026-12-11). Result.
+  ///
+  /// In en, this message translates to:
+  /// **'Erased. You can verify again.'**
+  String get verifyDevErased;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

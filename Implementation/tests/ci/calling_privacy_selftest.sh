@@ -52,6 +52,16 @@ expect_fail "a token minted outside the grant helper" \
   "printf '%s\n' 'mintJoinToken(x);' >> supabase/functions/calls-start/index.ts"
 expect_fail "a provider credential in the Flutter client" \
   "printf '%s\n' 'const k = \"LIVEKIT_API_SECRET\";' >> app/lib/main.dart"
+# 2026-12-11 (CR-085/CR-086): the ONE allowance — device-camera recording in the two verification capture files —
+# must not open anything else.
+expect_fail "recording reached from a CALL file (the allowance is for the verification capture only)"   "printf '%s
+' 'await room.stopRecording();' >> app/lib/main.dart"
+expect_fail "recording reached from an Edge Function"   "printf '%s
+' 'await stopRecording();' >> supabase/functions/calls-start/index.ts"
+expect_fail "an egress API inside the verification capture file (the allowance never covers egress)"   "printf '%s
+' 'final e = EgressClient();' >> app/lib/features/verification/capture_backend.dart"
+expect_fail "transcription inside the verification capture screen"   "printf '%s
+' 'final t = startTranscription();' >> app/lib/features/verification/guided_capture_screen.dart"
 
 [ "$FAILED" -eq 0 ] && { echo "PASS: calling_privacy.sh catches every injected violation"; exit 0; }
 echo "FAIL: calling_privacy.sh self-test"; exit 1

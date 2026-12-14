@@ -114,12 +114,18 @@ class _DateOfBirthScreenState extends State<DateOfBirthScreen> {
       intro: l10n.dobBody,
       onBack: widget.onBack,
       scene: TheatreScene.arc,
+      pathProgress: 0.15,
       action: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (!complete) ...[
-            BrandText(l10n.dobIncomplete, TypeScale.caption, BrandGold.textSecondary, align: TextAlign.center),
+            BrandText(
+              l10n.dobIncomplete,
+              TypeScale.caption,
+              BrandGold.textSecondary,
+              align: TextAlign.center,
+            ),
             const SizedBox(height: Space.s2),
           ],
           BrandButton(

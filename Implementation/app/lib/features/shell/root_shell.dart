@@ -39,6 +39,9 @@ import '../../domain/url_launcher_links.dart';
 import '../../app/safety_resources_controller.dart';
 import '../../app/support_controller.dart';
 import '../safety/safety_resources_screen.dart';
+import '../verification/video_verification_screen.dart';
+import '../account/about_you.dart' show essentialLabel;
+import '../../domain/profile_details.dart' show Essential, OwnDetails;
 import '../account/help_screen.dart';
 import '../account/account_screens.dart';
 import '../account/you_routes.dart';
@@ -433,11 +436,14 @@ class _RootShellState extends State<RootShell> {
       final matched = widget.discovery.justMatched;
       if (matched != null) {
         final theirs = widget.discovery.photosOf(matched.id);
-        final mine = AccountScope.maybeOf(context)?.profile?.photos
-            .where((p) => p.state == MediaState.approved);
+        final mine = AccountScope.maybeOf(
+          context,
+        )?.profile?.photos.where((p) => p.state == MediaState.approved);
         return MatchScreen(
           counterpartyName: matched.displayName,
-          theirPhoto: theirs == null || theirs.isEmpty ? null : theirs.first.url,
+          theirPhoto: theirs == null || theirs.isEmpty
+              ? null
+              : theirs.first.url,
           myPhoto: mine == null || mine.isEmpty ? null : mine.first.url,
           // "Choose your first game" goes to PLAY, where the new match's games are (owner, 2026-12-05: it used to
           // close the moment exactly like "Not now", leaving the person on Discover with the next profile).
@@ -610,16 +616,32 @@ class _Tabs extends StatelessWidget {
     };
 
     // Discover is the only tab whose media reaches the top edge.
+    // DISCOVER LANDING (2026-12-06): the loading skeleton stands in the landing's own frame, so it is edge to edge too.
     final edgeToEdge =
         tab == RootTab.discover &&
         status.canInteract &&
-        discovery.current != null;
+        (discovery.current != null ||
+            discovery.feed is AsyncLoading<List<Candidate>>);
 
     return TwinninScreen(
       surfaceClass: surfaceClass,
       lightPool: !edgeToEdge,
       mediaToTopEdge: edgeToEdge,
       padBottomAction: false,
+      // CHEMISTRY FIELD (2026-12-06): each tab has its own atmosphere, from ONE shared background. A Discover story
+      // and the Play lobby paint their own (one follows how far the story has been read, the other whether a game is
+      // in hand), so the shell's stands aside for them.
+      background: edgeToEdge || (tab == RootTab.play && status.canInteract)
+          ? null
+          : TwinninChemistryBackground(
+              key: ValueKey('field-${tab.name}'),
+              variant: switch (tab) {
+                RootTab.discover => ChemistryVariant.discover,
+                RootTab.play => ChemistryVariant.play,
+                RootTab.connections => ChemistryVariant.connections,
+                RootTab.you => ChemistryVariant.you,
+              },
+            ),
       bottomAction: _TabBar(current: tab, onSelected: onTab),
       child: AnimatedSwitcher(
         // A cross-fade, not a slide: the tabs are peers, and sliding between
@@ -770,43 +792,46 @@ class _TabBody extends StatelessWidget {
     final eligible = status.canInteract;
     return VerificationStatusScreen(
       status: status,
-      // TWINNIN UI redesign §3.4: the person at the top of the tab. Absent with no server.
+      // PROFILE DASHBOARD (2026-12-10): the person at the top — the pencil on the photo opens EDIT STORY. Absent with no
+      // server.
       header: account == null || profile == null
           ? null
           : YouProfileHeader(
               loadSettings: account.settings,
               loadPhotos: profile.ownPhotos,
-              // CHEMISTRY THEATRE (page 21): the real story completion and a direct way to preview it.
+              // CHEMISTRY THEATRE (page 21): the real story completion (the server's counts, CR-075).
               requirements: profile.requirements,
-              onPreview: !eligible
-                  ? null
-                  : () => openStory(
-                      context,
-                      account,
-                      profile,
-                      onPreferences: () => openPreferences(context, discovery),
-                      onComfort: () => openComfort(context, account),
-                      initialTab: 1,
-                    ),
               onEdit: !eligible
                   ? null
-                  : () => openStory(
-                      context,
-                      account,
-                      profile,
-                      onPreferences: () => openPreferences(context, discovery),
-                      onComfort: () => openComfort(context, account),
-                    ),
+                  : () => openStory(context, account, profile),
             ),
-      // Unified profile redesign (2026-12-05): ONE editor for photos, questions, about you and the Secret Spark.
+      // Three separate destinations (2026-12-10): the pencil and the Edit Story card open the SAME editor; the filter
+      // icon and the card open Dating Preferences; the gear opens Account Settings, where Personal details is the
+      // Profile Details panel. Dating preferences and comfort are no longer repeated inside the story.
       onEditStory: account == null || profile == null || !eligible
           ? null
-          : () => openStory(
+          : () => openStory(context, account, profile),
+      onDatingPreferences: account == null || profile == null || !eligible
+          ? null
+          : () => openDatingPreferences(
               context,
               account,
               profile,
-              onPreferences: () => openPreferences(context, discovery),
-              onComfort: () => openComfort(context, account),
+              onAgeDistance: (c) => openPreferences(c, discovery),
+            ),
+      onPersonalDetails: account == null || profile == null || !eligible
+          ? null
+          : () => openProfileDetails(context, account, profile),
+      // CR-085: video selfie verification (built disabled; the screen says when it is not available).
+      onPhotoVerification: scope?.verification == null || !eligible
+          ? null
+          : () => Navigator.of(context).push(
+              PageRouteBuilder<void>(
+                pageBuilder: (routeContext, _, _) => VideoVerificationScreen(
+                  client: scope!.verification!,
+                  onBack: () => Navigator.of(routeContext).maybePop(),
+                ),
+              ),
             ),
       onMembership: scope?.entitlements == null
           ? null
@@ -961,7 +986,10 @@ class _FinishProfile extends StatelessWidget {
       listenable: profile,
       builder: (context, _) {
         final r = profile.requirements;
-        if (r == null || r.discoverMet || !r.onboardingCompleted) return child;
+        // CR-079: Discover needs "Looking for" too (where the policy requires it).
+        if (r == null || r.discoverReady || !r.onboardingCompleted) {
+          return child;
+        }
         final l10n = L10n.of(context);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -986,7 +1014,9 @@ class _FinishProfile extends StatelessWidget {
                     ),
                     const SizedBox(height: Space.s1),
                     BrandText(
-                      r.onboardingMet
+                      r.onlyIntentMissing
+                          ? l10n.requirementsIntent
+                          : r.onboardingMet
                           ? l10n.requirementsWaiting(r.minPhotos)
                           : l10n.requirementsHidden(r.minPhotos, r.minAnswers),
                       TypeScale.body,
@@ -1005,14 +1035,8 @@ class _FinishProfile extends StatelessWidget {
                         // Outlined: Discover keeps its one accent-filled element (rule 22).
                         kind: BrandButtonKind.outline,
                         label: l10n.finishProfileAction,
-                        onPressed: () => openStory(
-                          context,
-                          account,
-                          profile,
-                          onPreferences: () =>
-                              openPreferences(context, discovery),
-                          onComfort: () => openComfort(context, account),
-                        ),
+                        // Edit Story is the same editor from every entry point (2026-12-10).
+                        onPressed: () => openStory(context, account, profile),
                       ),
                     ],
                   ],
@@ -1046,8 +1070,10 @@ class _DiscoverTab extends StatelessWidget {
     // them: it is a property of a loaded feed, which is why exhaustion is
     // checked on the data branch rather than conflated with loading.
     return switch (feed) {
-      AsyncLoading<List<Candidate>>() => const _FeedLoading(),
-      AsyncError<List<Candidate>>(:final failure) => _FeedError(
+      AsyncLoading<List<Candidate>>() => DiscoverLoading(
+        onFilters: () => openPreferences(context, discovery),
+      ),
+      AsyncError<List<Candidate>>(:final failure) => DiscoverError(
         failure: failure,
         onRetry: discovery.load,
       ),
@@ -1055,6 +1081,7 @@ class _DiscoverTab extends StatelessWidget {
         discovery.current == null
             ? DiscoverEmpty(
                 onAdjustPreferences: () => openPreferences(context, discovery),
+                onRetry: discovery.load,
               )
             : NotificationListener<UserScrollNotification>(
                 onNotification: (n) {
@@ -1067,26 +1094,59 @@ class _DiscoverTab extends StatelessWidget {
                   }
                   return false;
                 },
-                child: DiscoverScreen(
-                  candidate: discovery.current!,
-                  photos: _urls(discovery.photosOf(discovery.current!.id)),
-                  // Prefetched by the controller: the next person's hero, warmed in memory only.
-                  upNextPhoto: () {
-                    final next = discovery.upNext;
-                    final shots = next == null
-                        ? null
-                        : discovery.photosOf(next.id);
-                    return shots == null || shots.isEmpty
-                        ? null
-                        : shots.first.url;
-                  }(),
-                  busy: discovery.busy,
-                  onDecide: discovery.decide,
-                  onFilters: () => openPreferences(context, discovery),
+                // The gate follows the server's readiness as it changes (a profile finished elsewhere opens it).
+                child: ListenableBuilder(
+                  listenable:
+                      AccountScope.maybeOf(context)?.profile ?? discovery,
+                  builder: (context, _) => DiscoverScreen(
+                    candidate: discovery.current!,
+                    photos: _urls(discovery.photosOf(discovery.current!.id)),
+                    // Prefetched by the controller: the next person's hero, warmed in memory only.
+                    upNextPhoto: () {
+                      final next = discovery.upNext;
+                      final shots = next == null
+                          ? null
+                          : discovery.photosOf(next.id);
+                      return shots == null || shots.isEmpty
+                          ? null
+                          : shots.first.url;
+                    }(),
+                    busy: discovery.busy,
+                    onDecide: discovery.decide,
+                    onFilters: () => openPreferences(context, discovery),
+                    requestGate: _requestGate(context, discovery),
+                  ),
                 ),
               ),
     };
   }
+}
+
+/// 0137: the request gate, from the SERVER's own answers only — the readiness essentials, or a refusal it just sent.
+/// Null (requests open) when the server says they may be sent, or when nothing was read (the server still refuses on
+/// its own, and the refusal then turns the gate on).
+RequestGate? _requestGate(BuildContext context, DiscoveryController discovery) {
+  final scope = AccountScope.maybeOf(context);
+  final profile = scope?.profile;
+  final account = scope?.client;
+  final essentials = profile?.readiness?.essentials;
+  final blocked =
+      discovery.essentialsRefused ||
+      (essentials != null && !essentials.maySendRequests);
+  if (!blocked || profile == null || account == null) return null;
+  final l10n = L10n.of(context);
+  final missing = essentials?.missing ?? const <Essential>[];
+  return RequestGate(
+    missing: missing.isEmpty
+        ? null
+        : [for (final e in missing) essentialLabel(l10n, e)].join(', '),
+    // Every essential a person can add is on PROFILE DETAILS (owner, 2026-12-10), so that is where this goes.
+    onComplete: () async {
+      await openProfileDetails(context, account, profile);
+      await profile.refresh();
+      discovery.clearEssentialsRefusal();
+    },
+  );
 }
 
 List<String>? _urls(List<ProfilePhoto>? photos) =>
@@ -1097,16 +1157,32 @@ List<String>? _urls(List<ProfilePhoto>? photos) =>
 /// Pushed rather than swapped, so the system back gesture and the [BackChrome]
 /// control are the same action — which is what stops the two from drifting
 /// apart on Android, where back is a first-class navigation affordance.
-void openPreferences(BuildContext context, DiscoveryController discovery) {
+///
+/// Profile Experience redesign (2026-12-10): the screen opens on the person's STORED preferences (`profile-details`),
+/// never on a client default — before, it opened at 18–99 / 25 km whatever was stored, and Save wrote those back.
+/// Where they cannot be read, the controller's last saved values are used, as before.
+Future<void> openPreferences(
+  BuildContext context,
+  DiscoveryController discovery,
+) async {
+  final navigator = Navigator.of(context);
+  final account = AccountScope.maybeOf(context)?.client;
+  var initial = discovery.preferences;
+  if (account != null) {
+    final r = await account.profileDetails();
+    if (r case Ok<OwnDetails>(value: OwnDetails(:final preferences?))) {
+      initial = preferences;
+    }
+  }
   // States audit (2026-11-26): a refused save left the screen exactly as it was, saying nothing. It now says so.
   final failed = ValueNotifier<bool>(false);
-  Navigator.of(context)
+  await navigator
       .push(
         PageRouteBuilder<void>(
           pageBuilder: (routeContext, _, _) => ValueListenableBuilder<bool>(
             valueListenable: failed,
             builder: (context, didFail, _) => PreferencesScreen(
-              initial: discovery.preferences,
+              initial: initial,
               busy: discovery.busy,
               failure: didFail ? L10n.of(context).profileFlowFailed : null,
               onBack: () => Navigator.of(routeContext).maybePop(),
@@ -1124,65 +1200,6 @@ void openPreferences(BuildContext context, DiscoveryController discovery) {
         ),
       )
       .whenComplete(failed.dispose);
-}
-
-class _FeedLoading extends StatelessWidget {
-  const _FeedLoading();
-
-  @override
-  Widget build(BuildContext context) {
-    final surface = SurfaceScope.of(context);
-    // No spinner. A quiet lit plane while the feed arrives — the same posture
-    // as the waiting beat, which refuses a progress indicator because we cannot
-    // know how long it will take.
-    return ColoredBox(color: surface.raised, child: const SizedBox.expand());
-  }
-}
-
-class _FeedError extends StatelessWidget {
-  const _FeedError({required this.failure, required this.onRetry});
-
-  final DomainFailure failure;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = L10n.of(context);
-
-    final (headline, body) = switch (failure.kind) {
-      FailureKind.offline => (l10n.errorOfflineHeadline, l10n.errorOfflineBody),
-      FailureKind.unavailable => (
-        l10n.errorUnavailableHeadline,
-        l10n.errorUnavailableBody,
-      ),
-      FailureKind.rejected || FailureKind.unauthenticated => (
-        l10n.errorRejectedHeadline,
-        l10n.errorRejectedBody,
-      ),
-    };
-
-    return PillAccentScope(
-      screenName: 'DS-01 Discover error',
-      child: ContentColumn(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            TwinninText.displayL(headline, align: TextAlign.center),
-            const SizedBox(height: Space.s4),
-            TwinninText.bodyL(body, ink: InkLevel.mid, align: TextAlign.center),
-            const SizedBox(height: Space.s10),
-            Pill(
-              label: l10n.errorRetry,
-              onPressed: onRetry,
-              emphasis: PillEmphasis.filled,
-              expand: true,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 }
 
 /// What an age-ineligible account sees in place of a root tab.

@@ -29,8 +29,11 @@ const IDENTITIES = new Set([
   "woman",
   "man",
   "non_binary",
+  // CR-079 (owner, 2026-12-09: "keep M0's 9"): M0 10.1's genderqueer and bigender join the set.
+  "genderqueer",
   "agender",
   "genderfluid",
+  "bigender",
   "two_spirit",
   "self_describe",
   "prefer_not_to_say",
@@ -121,6 +124,10 @@ serve(
         ],
       );
     } catch (err) {
+      // M0 10.4 / CR-079: a second gender identity change within 90 days is refused by the database trigger.
+      if ((err as { message?: string })?.message?.includes("gender_change_too_soon")) {
+        throw Errors.invalid("gender_change_too_soon");
+      }
       logError("profile.upsert_failed", err, {
         user_id: caller.userId,
         correlation_id: caller.correlationId,

@@ -20,6 +20,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../app/safety_resources_controller.dart';
 import '../../design/components/back.dart';
+import '../../design/components/chemistry_background.dart';
 import '../../design/components/pill.dart';
 import '../../design/components/screen.dart';
 import '../../design/components/text.dart';
@@ -50,6 +51,9 @@ class SafetyResourcesScreen extends StatelessWidget {
       final lang = Localizations.localeOf(context).languageCode;
       final r = controller.resources;
       return TwinninScreen(
+        background: const TwinninChemistryBackground(
+          variant: ChemistryVariant.safety,
+        ),
         surfaceClass: SurfaceClass.workshop,
         chrome: BackChrome(onBack: onBack),
         child: ContentColumn(

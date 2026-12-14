@@ -4199,5 +4199,1089 @@
   "youPreviewStory": "Preview story",
   "@youPreviewStory": {
     "description": "CR-076 Chemistry Theatre (owner, 2026-12-05)."
+  },
+  "discoverPassProfile": "Pass on this profile",
+  "@discoverPassProfile": {
+    "description": "Discover landing: the screen-reader label of the Pass control. Never negative (rule 24)."
+  },
+  "storyInTheirWords": "In their words",
+  "@storyInTheirWords": {
+    "description": "Discover story (owner, 2026-12-09): the label over the person's own bio, inside First Impression."
+  },
+  "storyFlowBothSpark": "You both Spark",
+  "@storyFlowBothSpark": {
+    "description": "Discover story, Let's Connect: step 1 of how a connection forms. Chat never opens on a Spark alone (rules 16, 78)."
+  },
+  "storyFlowPlay": "Play together",
+  "@storyFlowPlay": {
+    "description": "Discover story, Let's Connect: step 2."
+  },
+  "storyFlowKeepTalking": "Both choose Keep Talking",
+  "@storyFlowKeepTalking": {
+    "description": "Discover story, Let's Connect: step 3. A private decision; never says who chose."
+  },
+  "storyFlowChat": "Chat unlocks",
+  "@storyFlowChat": {
+    "description": "Discover story, Let's Connect: step 4."
+  },
+  "storySharedInterest": "You both enjoy {interest}",
+  "@storySharedInterest": {
+    "description": "Discover story (owner, 2026-12-09): the Chemistry Cue, shown ONLY when the server marks an interest as shared. A fact, never a score.",
+    "placeholders": {
+      "interest": {
+        "type": "String"
+      }
+    }
+  },
+  "detailsRelationship": "Relationship",
+  "@detailsRelationship": {
+    "description": "CR-079 About You (owner, 2026-12-09)."
+  },
+  "detailsLifestyle": "Lifestyle",
+  "@detailsLifestyle": {
+    "description": "CR-079 About You (owner, 2026-12-09)."
+  },
+  "detailsBackground": "Background",
+  "@detailsBackground": {
+    "description": "CR-079 About You (owner, 2026-12-09)."
+  },
+  "detailGender": "Gender identity",
+  "@detailGender": {
+    "description": "CR-079 About You (owner, 2026-12-09)."
+  },
+  "detailPronouns": "Pronouns",
+  "@detailPronouns": {
+    "description": "CR-079 About You (owner, 2026-12-09)."
+  },
+  "detailOrientation": "Orientation",
+  "@detailOrientation": {
+    "description": "CR-079 About You (owner, 2026-12-09)."
+  },
+  "detailInterestedIn": "Interested in",
+  "@detailInterestedIn": {
+    "description": "CR-079 About You (owner, 2026-12-09)."
+  },
+  "detailIntent": "Looking for",
+  "@detailIntent": {
+    "description": "CR-079 About You (owner, 2026-12-09)."
+  },
+  "detailRelationshipStyle": "Relationship style",
+  "@detailRelationshipStyle": {
+    "description": "CR-079 About You (owner, 2026-12-09)."
+  },
+  "detailChildren": "Children",
+  "@detailChildren": {
+    "description": "CR-079 About You (owner, 2026-12-09)."
+  },
+  "detailFamilyPlans": "Want children",
+  "@detailFamilyPlans": {
+    "description": "CR-079 About You (owner, 2026-12-09)."
+  },
+  "detailSmoking": "Smoking",
+  "@detailSmoking": {
+    "description": "CR-079 About You (owner, 2026-12-09)."
+  },
+  "detailDrinking": "Drinking",
+  "@detailDrinking": {
+    "description": "CR-079 About You (owner, 2026-12-09)."
+  },
+  "detailCannabis": "Cannabis",
+  "@detailCannabis": {
+    "description": "CR-079 About You (owner, 2026-12-09)."
+  },
+  "detailHeight": "Height",
+  "@detailHeight": {
+    "description": "CR-079 About You (owner, 2026-12-09)."
+  },
+  "detailOccupation": "Job / occupation",
+  "@detailOccupation": {
+    "description": "CR-079 About You (owner, 2026-12-09)."
+  },
+  "detailEducation": "Education",
+  "@detailEducation": {
+    "description": "CR-079 About You (owner, 2026-12-09)."
+  },
+  "detailReligion": "Religion / beliefs",
+  "@detailReligion": {
+    "description": "CR-079 About You (owner, 2026-12-09)."
+  },
+  "detailEthnicity": "Ethnicity / heritage",
+  "@detailEthnicity": {
+    "description": "CR-079 About You (owner, 2026-12-09)."
+  },
+  "detailHometown": "Hometown",
+  "@detailHometown": {
+    "description": "CR-079 About You (owner, 2026-12-09)."
+  },
+  "detailLanguages": "Languages",
+  "@detailLanguages": {
+    "description": "CR-079 About You (owner, 2026-12-09)."
+  },
+  "detailAge": "Age",
+  "@detailAge": {
+    "description": "CR-079 About You (owner, 2026-12-09)."
+  },
+  "detailAgeHelper": "Based on your date of birth",
+  "@detailAgeHelper": {
+    "description": "CR-079 About You (owner, 2026-12-09)."
+  },
+  "detailSelfDescribeHint": "Describe in your own words",
+  "@detailSelfDescribeHint": {
+    "description": "CR-079 About You (owner, 2026-12-09)."
+  },
+  "detailGenderTooSoon": "You can change your gender identity once every 90 days.",
+  "@detailGenderTooSoon": {
+    "description": "CR-079 About You (owner, 2026-12-09)."
+  },
+  "detailSaveFailed": "That didn’t save. Please try again.",
+  "@detailSaveFailed": {
+    "description": "CR-079 About You (owner, 2026-12-09)."
+  },
+  "detailOccupationHint": "For example, Teacher",
+  "@detailOccupationHint": {
+    "description": "CR-079 About You (owner, 2026-12-09)."
+  },
+  "detailHometownHint": "A city or region — never an address",
+  "@detailHometownHint": {
+    "description": "CR-079 About You (owner, 2026-12-09)."
+  },
+  "detailSensitiveNote": "Private unless you choose to show it.",
+  "@detailSensitiveNote": {
+    "description": "CR-079 About You (owner, 2026-12-09)."
+  },
+  "glanceTitle": "At a glance",
+  "@glanceTitle": {
+    "description": "CR-079 About You (owner, 2026-12-09)."
+  },
+  "glanceTrans": "Trans",
+  "@glanceTrans": {
+    "description": "CR-079 About You (owner, 2026-12-09)."
+  },
+  "requirementsIntent": "Add what you’re looking for to appear in Discover.",
+  "@requirementsIntent": {
+    "description": "CR-079 About You (owner, 2026-12-09)."
+  },
+  "detailHeightCm": "{cm} cm",
+  "@detailHeightCm": {
+    "description": "CR-079 About You (owner, 2026-12-09).",
+    "placeholders": {
+      "cm": {
+        "type": "int"
+      }
+    }
+  },
+  "detailHeightFtIn": "{feet} ft {inches} in",
+  "@detailHeightFtIn": {
+    "description": "CR-079 About You (owner, 2026-12-09).",
+    "placeholders": {
+      "feet": {
+        "type": "int"
+      },
+      "inches": {
+        "type": "int"
+      }
+    }
+  },
+  "glanceFieldValue": "{field}: {value}",
+  "@glanceFieldValue": {
+    "description": "CR-079 About You (owner, 2026-12-09). A lifestyle fact in At a glance, e.g. 'Smoking: Never'.",
+    "placeholders": {
+      "field": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "optPronouns": "{code, select, he_him{He/Him} she_her{She/Her} they_them{They/Them} he_they{He/They} she_they{She/They} self_describe{Self-describe} prefer_not_to_show{Prefer not to show} other{}}",
+  "@optPronouns": {
+    "description": "CR-079 About You (owner, 2026-12-09). Option labels by stored code.",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "optOrientation": "{code, select, straight{Straight} gay{Gay} lesbian{Lesbian} bisexual{Bisexual} pansexual{Pansexual} asexual{Asexual} queer{Queer} self_describe{Self-describe} prefer_not_to_say{Prefer not to say} other{}}",
+  "@optOrientation": {
+    "description": "CR-079 About You (owner, 2026-12-09). Option labels by stored code.",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "optIntent": "{code, select, long_term{Long-term relationship} short_term{Short-term dating} open_to_either{Open to either} friends_first{Friendship / connection} not_sure{Figuring it out} other{}}",
+  "@optIntent": {
+    "description": "CR-079 About You (owner, 2026-12-09). Option labels by stored code.",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "optRelationshipStyle": "{code, select, monogamous{Monogamous} non_monogamous{Non-monogamous} open_relationship{Open relationship} polyamorous{Polyamorous} exploring{Exploring} prefer_not_to_say{Prefer not to say} other{}}",
+  "@optRelationshipStyle": {
+    "description": "CR-079 About You (owner, 2026-12-09). Option labels by stored code.",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "optChildren": "{code, select, have{Have children} dont_have{Don’t have children} prefer_not_to_say{Prefer not to say} other{}}",
+  "@optChildren": {
+    "description": "CR-079 About You (owner, 2026-12-09). Option labels by stored code.",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "optFamilyPlans": "{code, select, want{Want children} dont_want{Don’t want children} open{Open to it} unsure{Unsure} prefer_not_to_say{Prefer not to say} other{}}",
+  "@optFamilyPlans": {
+    "description": "CR-079 About You (owner, 2026-12-09). Option labels by stored code.",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "optSmoking": "{code, select, never{Never} occasionally{Occasionally} socially{Socially} regularly{Regularly} trying_to_quit{Trying to quit} prefer_not_to_say{Prefer not to say} other{}}",
+  "@optSmoking": {
+    "description": "CR-079 About You (owner, 2026-12-09). Option labels by stored code.",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "optDrinking": "{code, select, never{Never} occasionally{Occasionally} socially{Socially} regularly{Regularly} sober{Sober} prefer_not_to_say{Prefer not to say} other{}}",
+  "@optDrinking": {
+    "description": "CR-079 About You (owner, 2026-12-09). Option labels by stored code.",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "optCannabis": "{code, select, never{Never} occasionally{Occasionally} socially{Socially} regularly{Regularly} prefer_not_to_say{Prefer not to say} other{}}",
+  "@optCannabis": {
+    "description": "CR-079 About You (owner, 2026-12-09). Option labels by stored code.",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "optEducation": "{code, select, high_school{High school} college{College} university{University} graduate{Graduate degree} trade{Trade / vocational} other_education{Other} prefer_not_to_say{Prefer not to say} other{}}",
+  "@optEducation": {
+    "description": "CR-079 About You (owner, 2026-12-09). Option labels by stored code.",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "optReligion": "{code, select, agnostic{Agnostic} atheist{Atheist} buddhist{Buddhist} christian{Christian} hindu{Hindu} jewish{Jewish} muslim{Muslim} sikh{Sikh} spiritual{Spiritual} self_describe{Self-describe} prefer_not_to_say{Prefer not to say} other{}}",
+  "@optReligion": {
+    "description": "CR-079 About You (owner, 2026-12-09). Option labels by stored code.",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "optEthnicity": "{code, select, black{Black} east_asian{East Asian} south_asian{South Asian} southeast_asian{Southeast Asian} hispanic_latino{Hispanic / Latino} middle_eastern_north_african{Middle Eastern / North African} indigenous{Indigenous} pacific_islander{Pacific Islander} white{White} self_describe{Self-describe} prefer_not_to_say{Prefer not to say} other{}}",
+  "@optEthnicity": {
+    "description": "CR-079 About You (owner, 2026-12-09). Option labels by stored code.",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "optLanguage": "{code, select, en{English} fr{French} es{Spanish} hi{Hindi} pa{Punjabi} zh{Mandarin} yue{Cantonese} ar{Arabic} tl{Tagalog} pt{Portuguese} it{Italian} de{German} ur{Urdu} vi{Vietnamese} ko{Korean} ja{Japanese} ru{Russian} fa{Persian} ta{Tamil} gu{Gujarati} bn{Bengali} pl{Polish} uk{Ukrainian} el{Greek} tr{Turkish} he{Hebrew} asl{ASL} other{}}",
+  "@optLanguage": {
+    "description": "CR-079 About You (owner, 2026-12-09). Option labels by stored code.",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "optInterestedIn": "{code, select, women{Women} men{Men} unspecified{Non-binary people} everyone{Everyone} other{}}",
+  "@optInterestedIn": {
+    "description": "CR-079 About You (owner, 2026-12-09). Option labels by stored code.",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "identityGenderqueer": "Genderqueer",
+  "@identityGenderqueer": {
+    "description": "CR-079 About You (owner, 2026-12-09). M0 10.1."
+  },
+  "identityBigender": "Bigender",
+  "@identityBigender": {
+    "description": "CR-079 About You (owner, 2026-12-09). M0 10.1."
+  },
+  "detailGenderMatchingNote": "Always used to decide who you see, shown or not.",
+  "@detailGenderMatchingNote": {
+    "description": "CR-079 About You (owner, 2026-12-09). Under the gender Show switch: matching always uses it."
+  },
+  "profileDetailsTitle": "Profile details",
+  "@profileDetailsTitle": {
+    "description": "CR-079 Profile Details redesign (owner, 2026-12-10)."
+  },
+  "profileDetailsOpen": "Open profile details",
+  "@profileDetailsOpen": {
+    "description": "CR-079 Profile Details redesign (owner, 2026-12-10)."
+  },
+  "detailsEssentials": "Essentials",
+  "@detailsEssentials": {
+    "description": "CR-079 Profile Details redesign (owner, 2026-12-10)."
+  },
+  "privacyPrivate": "Private",
+  "@privacyPrivate": {
+    "description": "CR-079 Profile Details redesign (owner, 2026-12-10)."
+  },
+  "detailVisibility": "Visibility",
+  "@detailVisibility": {
+    "description": "CR-079 Profile Details redesign (owner, 2026-12-10)."
+  },
+  "detailShowOnStory": "Show on my story",
+  "@detailShowOnStory": {
+    "description": "CR-079 Profile Details redesign (owner, 2026-12-10)."
+  },
+  "detailKeepPrivate": "Keep private",
+  "@detailKeepPrivate": {
+    "description": "CR-079 Profile Details redesign (owner, 2026-12-10)."
+  },
+  "completeProfileTitle": "Complete your essentials",
+  "@completeProfileTitle": {
+    "description": "CR-079 Profile Details redesign (owner, 2026-12-10)."
+  },
+  "completeProfileIntent": "Add what you’re looking for",
+  "@completeProfileIntent": {
+    "description": "CR-079 Profile Details redesign (owner, 2026-12-10)."
+  },
+  "detailSelfNeeded": "Add a few words to use Self-describe. Nothing was changed.",
+  "@detailSelfNeeded": {
+    "description": "CR-079 Profile Details redesign (owner, 2026-12-10)."
+  },
+  "detailAgePublicNote": "Shown with your name on your story.",
+  "@detailAgePublicNote": {
+    "description": "CR-079 Profile Details redesign (owner, 2026-12-10)."
+  },
+  "detailPrivateAlways": "Private — never shown on your story.",
+  "@detailPrivateAlways": {
+    "description": "CR-079 Profile Details redesign (owner, 2026-12-10)."
+  },
+  "profileEssentialsCount": "Profile essentials {done}/{total}",
+  "@profileEssentialsCount": {
+    "description": "CR-079 amendment 2 — field classification (owner, 2026-12-10).",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "profileEssentialsComplete": "Profile essentials complete",
+  "@profileEssentialsComplete": {
+    "description": "CR-079 amendment 2 — field classification (owner, 2026-12-10)."
+  },
+  "profileEssentialsMissing": "Still to add: {fields}",
+  "@profileEssentialsMissing": {
+    "description": "CR-079 amendment 2 — field classification (owner, 2026-12-10).",
+    "placeholders": {
+      "fields": {
+        "type": "String"
+      }
+    }
+  },
+  "detailsAddMoreTitle": "Add more about you",
+  "@detailsAddMoreTitle": {
+    "description": "CR-079 amendment 2 — field classification (owner, 2026-12-10)."
+  },
+  "detailsAddMoreBody": "Optional details can help people get to know you better.",
+  "@detailsAddMoreBody": {
+    "description": "CR-079 amendment 2 — field classification (owner, 2026-12-10)."
+  },
+  "detailsIdentity": "Optional identity",
+  "@detailsIdentity": {
+    "description": "CR-079 amendment 2 — field classification (owner, 2026-12-10)."
+  },
+  "statusVisible": "Visible",
+  "@statusVisible": {
+    "description": "CR-079 amendment 2 — field classification (owner, 2026-12-10)."
+  },
+  "statusMatchingOnly": "Matching only",
+  "@statusMatchingOnly": {
+    "description": "CR-079 amendment 2 — field classification (owner, 2026-12-10)."
+  },
+  "statusRecommended": "Recommended",
+  "@statusRecommended": {
+    "description": "CR-079 amendment 2 — field classification (owner, 2026-12-10)."
+  },
+  "detailLocation": "Approximate location",
+  "@detailLocation": {
+    "description": "CR-079 amendment 2 — field classification (owner, 2026-12-10)."
+  },
+  "detailIntentPublicNote": "Shown on your story whenever it’s set, so people know what you’re looking for.",
+  "@detailIntentPublicNote": {
+    "description": "CR-079 amendment 2 — field classification (owner, 2026-12-10)."
+  },
+  "detailMoreAboutGender": "More about my gender",
+  "@detailMoreAboutGender": {
+    "description": "CR-079 amendment 2 — field classification (owner, 2026-12-10)."
+  },
+  "detailShowTrans": "Show that I’m trans",
+  "@detailShowTrans": {
+    "description": "CR-079 amendment 2 — field classification (owner, 2026-12-10)."
+  },
+  "detailShowTransHint": "Optional and off unless you turn it on. Never used for matching, and never assumed from anything else.",
+  "@detailShowTransHint": {
+    "description": "CR-079 amendment 2 — field classification (owner, 2026-12-10)."
+  },
+  "detailSensitiveFirst": "Optional, and private unless you choose to show it. You can change this any time.",
+  "@detailSensitiveFirst": {
+    "description": "CR-079 amendment 2 — field classification (owner, 2026-12-10)."
+  },
+  "glanceSmoking": "{code, select, never{Non-smoker} occasionally{Smokes occasionally} socially{Social smoker} regularly{Smoker} trying_to_quit{Trying to quit smoking} other{}}",
+  "@glanceSmoking": {
+    "description": "CR-079 amendment 2 — field classification (owner, 2026-12-10).",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "glanceDrinking": "{code, select, never{Doesn’t drink} occasionally{Drinks occasionally} socially{Social drinker} regularly{Drinks regularly} sober{Sober} other{}}",
+  "@glanceDrinking": {
+    "description": "CR-079 amendment 2 — field classification (owner, 2026-12-10).",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "glanceCannabis": "{code, select, never{No cannabis} occasionally{Cannabis occasionally} socially{Cannabis socially} regularly{Cannabis regularly} other{}}",
+  "@glanceCannabis": {
+    "description": "CR-079 amendment 2 — field classification (owner, 2026-12-10).",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "glanceChildren": "{code, select, have{Has children} dont_have{No children} other{}}",
+  "@glanceChildren": {
+    "description": "CR-079 amendment 2 — field classification (owner, 2026-12-10).",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "glanceFamilyPlans": "{code, select, want{Wants children} dont_want{Doesn’t want children} open{Open to children} unsure{Unsure about children} other{}}",
+  "@glanceFamilyPlans": {
+    "description": "CR-079 amendment 2 — field classification (owner, 2026-12-10).",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "essentialsGateTitle": "Finish your profile essentials first",
+  "@essentialsGateTitle": {
+    "description": "0137 — no request until the profile essentials are complete (owner, 2026-12-10)."
+  },
+  "essentialsGateBody": "You can send a Spark or use Play now once your profile essentials are complete.",
+  "@essentialsGateBody": {
+    "description": "0137 — no request until the profile essentials are complete (owner, 2026-12-10)."
+  },
+  "essentialsGateAction": "Complete my profile",
+  "@essentialsGateAction": {
+    "description": "0137 — no request until the profile essentials are complete (owner, 2026-12-10)."
+  },
+  "essentialsGateLater": "Not now",
+  "@essentialsGateLater": {
+    "description": "0137 — no request until the profile essentials are complete (owner, 2026-12-10)."
+  },
+  "profileSparkHeading": "Create Your {spark} Profile",
+  "@profileSparkHeading": {
+    "description": "Spark Profile redesign of About you (Neon Heart, 2026-12-10). fr-CA draft, PENDING the owner's end-of-project review.",
+    "placeholders": {
+      "spark": {
+        "type": "String"
+      }
+    }
+  },
+  "profileSparkWord": "Spark",
+  "@profileSparkWord": {
+    "description": "Spark Profile redesign of About you (Neon Heart, 2026-12-10). fr-CA draft, PENDING the owner's end-of-project review."
+  },
+  "profileSparkIntro": "A few quick details to help the right people connect with you.",
+  "@profileSparkIntro": {
+    "description": "Spark Profile redesign of About you (Neon Heart, 2026-12-10). fr-CA draft, PENDING the owner's end-of-project review."
+  },
+  "profileGenderLabel": "Your gender",
+  "@profileGenderLabel": {
+    "description": "Spark Profile redesign of About you (Neon Heart, 2026-12-10). fr-CA draft, PENDING the owner's end-of-project review."
+  },
+  "profileGenderSelect": "Select your gender",
+  "@profileGenderSelect": {
+    "description": "Spark Profile redesign of About you (Neon Heart, 2026-12-10). fr-CA draft, PENDING the owner's end-of-project review."
+  },
+  "profileSparkLineTitle": "Your Spark Line",
+  "@profileSparkLineTitle": {
+    "description": "Spark Profile redesign of About you (Neon Heart, 2026-12-10). fr-CA draft, PENDING the owner's end-of-project review."
+  },
+  "profileSparkLineSub": "One line that shows your vibe.",
+  "@profileSparkLineSub": {
+    "description": "Spark Profile redesign of About you (Neon Heart, 2026-12-10). fr-CA draft, PENDING the owner's end-of-project review."
+  },
+  "profileSparkAnswerHint": "Finish the thought…",
+  "@profileSparkAnswerHint": {
+    "description": "Spark Profile redesign of About you (Neon Heart, 2026-12-10). fr-CA draft, PENDING the owner's end-of-project review."
+  },
+  "profileSparkOwnWords": "In your own words",
+  "@profileSparkOwnWords": {
+    "description": "Spark Profile redesign of About you (Neon Heart, 2026-12-10). fr-CA draft, PENDING the owner's end-of-project review."
+  },
+  "profileSparkChipWeekend": "Perfect weekend",
+  "@profileSparkChipWeekend": {
+    "description": "Spark Profile redesign of About you (Neon Heart, 2026-12-10). fr-CA draft, PENDING the owner's end-of-project review."
+  },
+  "profileSparkChipOwn": "Own words",
+  "@profileSparkChipOwn": {
+    "description": "Spark Profile redesign of About you (Neon Heart, 2026-12-10). fr-CA draft, PENDING the owner's end-of-project review."
+  },
+  "profileSparkPrevious": "Previous prompt",
+  "@profileSparkPrevious": {
+    "description": "Spark Profile redesign of About you (Neon Heart, 2026-12-10). fr-CA draft, PENDING the owner's end-of-project review."
+  },
+  "profileSparkNext": "Next prompt",
+  "@profileSparkNext": {
+    "description": "Spark Profile redesign of About you (Neon Heart, 2026-12-10). fr-CA draft, PENDING the owner's end-of-project review."
+  },
+  "profileSparkPreview": "Preview",
+  "@profileSparkPreview": {
+    "description": "Spark Profile redesign of About you (Neon Heart, 2026-12-10). fr-CA draft, PENDING the owner's end-of-project review."
+  },
+  "profileSparkPreviewEmpty": "Your Spark Line will appear here.",
+  "@profileSparkPreviewEmpty": {
+    "description": "Spark Profile redesign of About you (Neon Heart, 2026-12-10). fr-CA draft, PENDING the owner's end-of-project review."
+  },
+  "profileHubDatingPrefs": "Dating Preferences",
+  "@profileHubDatingPrefs": {
+    "description": "Profile Experience redesign (2026-12-10). Profile Dashboard: the filter icon's label and the Dating Preferences title."
+  },
+  "profileHubAccountSettings": "Account Settings",
+  "@profileHubAccountSettings": {
+    "description": "Profile Experience redesign (2026-12-10). Profile Dashboard: the gear icon's label and the Account Settings title."
+  },
+  "profileHubEditStory": "Edit Story",
+  "@profileHubEditStory": {
+    "description": "Profile Experience redesign (2026-12-10). Profile Dashboard: the pencil on the photo and the Edit Story card."
+  },
+  "profileHubManage": "Manage Your Profile",
+  "@profileHubManage": {
+    "description": "Profile Experience redesign (2026-12-10). Profile Dashboard section heading."
+  },
+  "profileHubEditStoryDetail": "Photos, Spark Line & prompts",
+  "@profileHubEditStoryDetail": {
+    "description": "Profile Experience redesign (2026-12-10). Edit Story card subtitle."
+  },
+  "profileHubDatingPrefsDetail": "Who you want to meet",
+  "@profileHubDatingPrefsDetail": {
+    "description": "Profile Experience redesign (2026-12-10). Dating Preferences card subtitle."
+  },
+  "profileHubSafetyDetail": "Manage your privacy and safety",
+  "@profileHubSafetyDetail": {
+    "description": "Profile Experience redesign (2026-12-10). Safety & privacy row subtitle."
+  },
+  "profileHubAccountDetail": "Personal details, notifications & account",
+  "@profileHubAccountDetail": {
+    "description": "Profile Experience redesign (2026-12-10). Account Settings row subtitle."
+  },
+  "profileHubSparkInvite": "Add your Spark Line",
+  "@profileHubSparkInvite": {
+    "description": "Profile Experience redesign (2026-12-10). Shown under the name when the person has no Spark Line yet; opens Edit Story."
+  },
+  "profileHubPhotoMissing": "Add a photo",
+  "@profileHubPhotoMissing": {
+    "description": "Profile Experience redesign (2026-12-10). Accessibility label of the empty avatar; opens Edit Story."
+  },
+  "datingPrefsIntroTitle": "Find your kind of connection",
+  "@datingPrefsIntroTitle": {
+    "description": "Profile Experience redesign (2026-12-10). Dating Preferences intro heading."
+  },
+  "datingPrefsIntroBody": "Choose who you'd like to meet.",
+  "@datingPrefsIntroBody": {
+    "description": "Profile Experience redesign (2026-12-10). Dating Preferences intro line."
+  },
+  "datingPrefsWho": "Who you're looking for",
+  "@datingPrefsWho": {
+    "description": "Profile Experience redesign (2026-12-10). Dating Preferences group heading."
+  },
+  "datingPrefsWhere": "Location and distance",
+  "@datingPrefsWhere": {
+    "description": "Profile Experience redesign (2026-12-10). Dating Preferences group heading."
+  },
+  "datingPrefsGames": "Games",
+  "@datingPrefsGames": {
+    "description": "Profile Experience redesign (2026-12-10). Dating Preferences group heading for the game comfort level."
+  },
+  "datingPrefsAgeRange": "Age range",
+  "@datingPrefsAgeRange": {
+    "description": "Profile Experience redesign (2026-12-10). Dating Preferences row."
+  },
+  "datingPrefsAgeValue": "{min} – {max}",
+  "@datingPrefsAgeValue": {
+    "description": "Profile Experience redesign (2026-12-10). Age range value. Numbers only.",
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "datingPrefsDistance": "Maximum distance",
+  "@datingPrefsDistance": {
+    "description": "Profile Experience redesign (2026-12-10). Dating Preferences row."
+  },
+  "datingPrefsDistanceShown": "Your distance is shown",
+  "@datingPrefsDistanceShown": {
+    "description": "Profile Experience redesign (2026-12-10). Distance visibility row value."
+  },
+  "datingPrefsDistanceHidden": "Your distance is hidden",
+  "@datingPrefsDistanceHidden": {
+    "description": "Profile Experience redesign (2026-12-10). Distance visibility row value."
+  },
+  "datingPrefsUnread": "Couldn't load",
+  "@datingPrefsUnread": {
+    "description": "Profile Experience redesign (2026-12-10). A row whose stored value could not be read. Never a guessed value."
+  },
+  "accountSettingsProfile": "Profile",
+  "@accountSettingsProfile": {
+    "description": "Profile Experience redesign (2026-12-10). Account Settings group heading."
+  },
+  "accountSettingsApp": "App",
+  "@accountSettingsApp": {
+    "description": "Profile Experience redesign (2026-12-10). Account Settings group heading: notifications, language, region."
+  },
+  "accountSettingsPersonal": "Personal details",
+  "@accountSettingsPersonal": {
+    "description": "Profile Experience redesign (2026-12-10). Account Settings row: opens Profile Details."
+  },
+  "accountSettingsPersonalDetail": "Gender, height, lifestyle and more",
+  "@accountSettingsPersonalDetail": {
+    "description": "Profile Experience redesign (2026-12-10). Account Settings row subtitle."
+  },
+  "verifyTitle": "Photo verification",
+  "@verifyTitle": {
+    "description": "CR-085 video verification (2026-12-11). Screen and row title."
+  },
+  "verifyRowDetail": "Verify your photos with a short video",
+  "@verifyRowDetail": {
+    "description": "CR-085 video verification (2026-12-11). Safety & privacy row subtitle."
+  },
+  "verifyIntroTitle": "Show it's really you",
+  "@verifyIntroTitle": {
+    "description": "CR-085 video verification (2026-12-11). Intro heading."
+  },
+  "verifyIntroBody": "Record a short guided video. A Twinnin reviewer compares it with your approved photos. If it matches, your profile shows Photo verified.",
+  "@verifyIntroBody": {
+    "description": "CR-085 video verification (2026-12-11). Intro body."
+  },
+  "verifyWhatTitle": "What happens to your video",
+  "@verifyWhatTitle": {
+    "description": "CR-085 video verification (2026-12-11). Heading."
+  },
+  "verifyWhatBody": "It's used to check that you're the person in your photos, and a member of the Twinnin team reviews it. Your photo and video are kept with your account until you withdraw: withdrawing deletes them.",
+  "@verifyWhatBody": {
+    "description": "CR-085 video verification (2026-12-11). Retention and access."
+  },
+  "verifyBiometricNote": "Your face on video is sensitive personal information. We never use it for anything else unless you choose to below.",
+  "@verifyBiometricNote": {
+    "description": "CR-085 video verification (2026-12-11). Biometric notice."
+  },
+  "verifyWithdrawNote": "You can withdraw at any time in Safety & privacy. Withdrawing removes Photo verified and deletes anything we still hold.",
+  "@verifyWithdrawNote": {
+    "description": "CR-085 video verification (2026-12-11). Withdrawal rights."
+  },
+  "verifyConsentVideo": "Use my video to verify this account",
+  "@verifyConsentVideo": {
+    "description": "CR-085 video verification (2026-12-11). Required consent checkbox."
+  },
+  "verifyConsentVideoNeeded": "Needed to verify",
+  "@verifyConsentVideoNeeded": {
+    "description": "CR-085 video verification (2026-12-11). Marks the required consent."
+  },
+  "verifyTrainingTitle": "Help improve verification (optional)",
+  "@verifyTrainingTitle": {
+    "description": "CR-085 video verification (2026-12-11). Optional section heading."
+  },
+  "verifyConsentTraining": "Allow Twinnin to use my approved capture to improve its verification models",
+  "@verifyConsentTraining": {
+    "description": "CR-085 video verification (2026-12-11). Optional consent checkbox, unchecked by default."
+  },
+  "verifyTrainingBody": "If you agree, your photo and video are marked as allowed for training and testing Twinnin's verification models, and kept separately and securely for that use. Saying no changes nothing about your verification.",
+  "@verifyTrainingBody": {
+    "description": "CR-085 video verification (2026-12-11). Training purpose."
+  },
+  "verifyTrainingRetention": "It's kept only for the period our approved retention policy sets, then deleted. You can withdraw at any time: we delete your captures and stop using them, but a model already trained on them can't forget what it learned.",
+  "@verifyTrainingRetention": {
+    "description": "CR-085 video verification (2026-12-11). Training retention and withdrawal."
+  },
+  "verifyRewardNote": "As a thank-you, contributing an approved capture earns one month of Premium, free. It doesn't renew.",
+  "@verifyRewardNote": {
+    "description": "CR-085 video verification (2026-12-11). Reward explanation; shown only when the server offers it."
+  },
+  "verifyIntroShort": "Record a short guided video to confirm you match your profile photos.",
+  "@verifyIntroShort": {
+    "description": "CR-085 photo verification redesign (owner, 2026-12-12). The one-line introduction; the full explanation is behind How verification works."
+  },
+  "verifyRequired": "Required",
+  "@verifyRequired": {
+    "description": "CR-085 photo verification redesign (owner, 2026-12-12). Status under the required verification consent."
+  },
+  "verifyHowItWorks": "How verification works",
+  "@verifyHowItWorks": {
+    "description": "CR-085 photo verification redesign (owner, 2026-12-12). Opens the sheet with the full verification disclosure; also its title."
+  },
+  "verifyTrainingSection": "Help build a safer Twinnin",
+  "@verifyTrainingSection": {
+    "description": "CR-085 photo verification redesign (owner, 2026-12-12). Heading of the OPTIONAL training section."
+  },
+  "verifyConsentTrainingShort": "Allow my approved capture to help improve Twinnin verification",
+  "@verifyConsentTrainingShort": {
+    "description": "CR-085 photo verification redesign (owner, 2026-12-12). The optional training consent; unchecked by default."
+  },
+  "verifyTrainingOptional": "Optional · Get 1 month Premium after an approved contribution",
+  "@verifyTrainingOptional": {
+    "description": "CR-085 photo verification redesign (owner, 2026-12-12). Under the optional consent. The reward needs an APPROVED contribution, never just the tick."
+  },
+  "verifyHowDataUsed": "How will my data be used?",
+  "@verifyHowDataUsed": {
+    "description": "CR-085 photo verification redesign (owner, 2026-12-12). Opens the sheet with the full training disclosure; also its title."
+  },
+  "verifyContinue": "Continue",
+  "@verifyContinue": {
+    "description": "CR-085 video verification (2026-12-11). Primary action."
+  },
+  "verifyPendingTitle": "We're reviewing your video",
+  "@verifyPendingTitle": {
+    "description": "CR-085 video verification (2026-12-11). Pending heading."
+  },
+  "verifyPendingBody": "A reviewer will compare it with your photos soon. You don't need to stay on this screen.",
+  "@verifyPendingBody": {
+    "description": "CR-085 video verification (2026-12-11). Pending body."
+  },
+  "verifyVerifiedTitle": "Photo verified",
+  "@verifyVerifiedTitle": {
+    "description": "CR-085 video verification (2026-12-11). Verified heading."
+  },
+  "verifyVerifiedBody": "Your profile shows that your photos are of you. This says nothing about your age or identity.",
+  "@verifyVerifiedBody": {
+    "description": "CR-085 video verification (2026-12-11). Verified body; rule 64."
+  },
+  "verifyRejectedTitle": "We couldn't verify you this time",
+  "@verifyRejectedTitle": {
+    "description": "CR-085 video verification (2026-12-11). Rejected heading."
+  },
+  "verifyReasonFaceNotVisible": "Your face wasn't clearly visible.",
+  "@verifyReasonFaceNotVisible": {
+    "description": "CR-085 video verification (2026-12-11). Reason."
+  },
+  "verifyReasonNotMatching": "The video didn't match your photos.",
+  "@verifyReasonNotMatching": {
+    "description": "CR-085 video verification (2026-12-11). Reason."
+  },
+  "verifyReasonPromptsNotFollowed": "The prompts weren't followed.",
+  "@verifyReasonPromptsNotFollowed": {
+    "description": "CR-085 video verification (2026-12-11). Reason."
+  },
+  "verifyReasonPoorQuality": "The video was too dark or blurry.",
+  "@verifyReasonPoorQuality": {
+    "description": "CR-085 video verification (2026-12-11). Reason."
+  },
+  "verifyReasonOther": "Something else didn't work.",
+  "@verifyReasonOther": {
+    "description": "CR-085 video verification (2026-12-11). Reason."
+  },
+  "verifyTryAgain": "Try again",
+  "@verifyTryAgain": {
+    "description": "CR-085 video verification (2026-12-11). Retry action."
+  },
+  "verifyNotAvailableTitle": "Not available yet",
+  "@verifyNotAvailableTitle": {
+    "description": "CR-085 video verification (2026-12-11). Feature closed heading."
+  },
+  "verifyNotAvailableBody": "Photo verification isn't offered yet. Nothing is missing from your account.",
+  "@verifyNotAvailableBody": {
+    "description": "CR-085 video verification (2026-12-11). Feature closed body."
+  },
+  "verifyWithdrawVideo": "Withdraw verification consent",
+  "@verifyWithdrawVideo": {
+    "description": "CR-085 video verification (2026-12-11). Withdraw action."
+  },
+  "verifyWithdrawTraining": "Stop contributing to model training",
+  "@verifyWithdrawTraining": {
+    "description": "CR-085 video verification (2026-12-11). Withdraw action."
+  },
+  "verifyWithdrawHeadline": "Withdraw your consent?",
+  "@verifyWithdrawHeadline": {
+    "description": "CR-085 video verification (2026-12-11). Confirm heading."
+  },
+  "verifyWithdrawBody": "We'll delete what we hold right away. You can verify again later.",
+  "@verifyWithdrawBody": {
+    "description": "CR-085 video verification (2026-12-11). Confirm body."
+  },
+  "verifyWithdrawAction": "Withdraw",
+  "@verifyWithdrawAction": {
+    "description": "CR-085 video verification (2026-12-11). Confirm action."
+  },
+  "verifyWithdrawn": "Your consent is withdrawn.",
+  "@verifyWithdrawn": {
+    "description": "CR-085 video verification (2026-12-11). Result."
+  },
+  "verifyRewardRedeem": "Claim your free month of Premium",
+  "@verifyRewardRedeem": {
+    "description": "CR-085 video verification (2026-12-11). Reward action."
+  },
+  "verifyRewardRedeemed": "Premium is yours until {date}.",
+  "@verifyRewardRedeemed": {
+    "description": "CR-085 video verification (2026-12-11). Reward result.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "verifyFailed": "Something went wrong. Try again.",
+  "@verifyFailed": {
+    "description": "CR-085 video verification (2026-12-11). Generic failure."
+  },
+  "verifyNoPhoto": "Add an approved photo first, so there's something to compare with.",
+  "@verifyNoPhoto": {
+    "description": "CR-085 video verification (2026-12-11). Refusal no_approved_photo."
+  },
+  "verifyTooMany": "You've tried several times today. Try again tomorrow.",
+  "@verifyTooMany": {
+    "description": "CR-085 video verification (2026-12-11). Refusal too_many_attempts."
+  },
+  "capIntroTitle": "A photo, then a short video",
+  "@capIntroTitle": {
+    "description": "CR-086 guided capture (2026-12-11). Capture intro heading."
+  },
+  "capIntroBody": "First the camera takes a clear photo of you on its own, then a short video while you turn your head. Find good, even light in front of you and hold your phone at eye level.",
+  "@capIntroBody": {
+    "description": "CR-086 guided capture (2026-12-11). Capture intro body."
+  },
+  "capOpenCamera": "Open camera",
+  "@capOpenCamera": {
+    "description": "CR-086 guided capture (2026-12-11). Opens the camera."
+  },
+  "capFlip": "Flip camera",
+  "@capFlip": {
+    "description": "CR-086 guided capture (2026-12-11). Switches camera."
+  },
+  "capCameraFront": "Front camera",
+  "@capCameraFront": {
+    "description": "CR-086 guided capture (2026-12-11). Camera label."
+  },
+  "capCameraBack": "Back camera",
+  "@capCameraBack": {
+    "description": "CR-086 guided capture (2026-12-11). Camera label."
+  },
+  "capChooseCamera": "Camera",
+  "@capChooseCamera": {
+    "description": "CR-086 guided capture (2026-12-11). Camera selector label."
+  },
+  "capErrNoCamera": "No camera was found on this device.",
+  "@capErrNoCamera": {
+    "description": "CR-086 guided capture (2026-12-11). Error."
+  },
+  "capErrDenied": "Twinnin needs your permission to use the camera. Allow it, then try again.",
+  "@capErrDenied": {
+    "description": "CR-086 guided capture (2026-12-11). Error."
+  },
+  "capErrBlocked": "Camera access is turned off for Twinnin. Turn it on in your device settings, then try again.",
+  "@capErrBlocked": {
+    "description": "CR-086 guided capture (2026-12-11). Error."
+  },
+  "capErrInUse": "Another app is using the camera. Close it, then try again.",
+  "@capErrInUse": {
+    "description": "CR-086 guided capture (2026-12-11). Error."
+  },
+  "capErrFailed": "The camera couldn't start. Try again.",
+  "@capErrFailed": {
+    "description": "CR-086 guided capture (2026-12-11). Error."
+  },
+  "capErrTooLarge": "The video was too large to send. Try again with a quicker take.",
+  "@capErrTooLarge": {
+    "description": "CR-086 guided capture (2026-12-11). Error."
+  },
+  "capRetry": "Try again",
+  "@capRetry": {
+    "description": "CR-086 guided capture (2026-12-11). Retry."
+  },
+  "capSelfieTitle": "Step 1 of 2: your photo",
+  "@capSelfieTitle": {
+    "description": "CR-086 guided capture (2026-12-11). Heading."
+  },
+  "capVideoTitle": "Step 2 of 2: your video",
+  "@capVideoTitle": {
+    "description": "CR-086 guided capture (2026-12-11). Heading."
+  },
+  "capTooDark": "Too dark: face a brighter, even light",
+  "@capTooDark": {
+    "description": "CR-086 guided capture (2026-12-11). Hint."
+  },
+  "capTooBright": "Too bright: move out of direct light",
+  "@capTooBright": {
+    "description": "CR-086 guided capture (2026-12-11). Hint."
+  },
+  "capNoFace": "Put your face in the oval",
+  "@capNoFace": {
+    "description": "CR-086 guided capture (2026-12-11). Hint."
+  },
+  "capMultipleFaces": "Only you should be in the frame",
+  "@capMultipleFaces": {
+    "description": "CR-086 guided capture (2026-12-11). Hint."
+  },
+  "capMoveCloser": "Move closer",
+  "@capMoveCloser": {
+    "description": "CR-086 guided capture (2026-12-11). Hint."
+  },
+  "capMoveBack": "Move back",
+  "@capMoveBack": {
+    "description": "CR-086 guided capture (2026-12-11). Hint."
+  },
+  "capCentre": "Centre your face",
+  "@capCentre": {
+    "description": "CR-086 guided capture (2026-12-11). Hint."
+  },
+  "capLookStraight": "Look straight at the camera",
+  "@capLookStraight": {
+    "description": "CR-086 guided capture (2026-12-11). Hint."
+  },
+  "capOpenEyes": "Keep your eyes open",
+  "@capOpenEyes": {
+    "description": "CR-086 guided capture (2026-12-11). Hint."
+  },
+  "capHold": "Hold still…",
+  "@capHold": {
+    "description": "CR-086 guided capture (2026-12-11). Hint."
+  },
+  "capSelfieTaken": "Photo taken",
+  "@capSelfieTaken": {
+    "description": "CR-086 guided capture (2026-12-11). Selfie done."
+  },
+  "capSelfieNext": "Next, a short video. Turn your head when asked, then come back to the centre.",
+  "@capSelfieNext": {
+    "description": "CR-086 guided capture (2026-12-11). Between steps."
+  },
+  "capStartVideo": "Start video",
+  "@capStartVideo": {
+    "description": "CR-086 guided capture (2026-12-11). Starts recording."
+  },
+  "capTakePhoto": "Take photo",
+  "@capTakePhoto": {
+    "description": "CR-086 guided capture (2026-12-11). Manual mode."
+  },
+  "capCalibrating": "Look straight ahead and hold still",
+  "@capCalibrating": {
+    "description": "CR-086 guided capture (2026-12-11). Video baseline."
+  },
+  "capTurnLeft": "Turn your head left",
+  "@capTurnLeft": {
+    "description": "CR-086 guided capture (2026-12-11). Video step."
+  },
+  "capTurnRight": "Turn your head right",
+  "@capTurnRight": {
+    "description": "CR-086 guided capture (2026-12-11). Video step."
+  },
+  "capTiltUp": "Tilt your head up",
+  "@capTiltUp": {
+    "description": "CR-086 guided capture (2026-12-11). Video step."
+  },
+  "capTiltDown": "Tilt your head down",
+  "@capTiltDown": {
+    "description": "CR-086 guided capture (2026-12-11). Video step."
+  },
+  "capBackToCentre": "Back to the centre",
+  "@capBackToCentre": {
+    "description": "CR-086 guided capture (2026-12-11). Video step."
+  },
+  "capLost": "We lost your face: move back into the oval",
+  "@capLost": {
+    "description": "CR-086 guided capture (2026-12-11). Paused."
+  },
+  "capStepOf": "{n} of {total}",
+  "@capStepOf": {
+    "description": "CR-086 guided capture (2026-12-11). Progress.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "capManualHint": "Automatic guidance isn't available on this device. Do each movement, then tap Done.",
+  "@capManualHint": {
+    "description": "CR-086 guided capture (2026-12-11). Manual mode."
+  },
+  "capManualDone": "Done",
+  "@capManualDone": {
+    "description": "CR-086 guided capture (2026-12-11). Manual mode."
+  },
+  "capComplete": "Capture complete — checking your video",
+  "@capComplete": {
+    "description": "CR-086 guided capture (2026-12-11). Shown after the last step."
+  },
+  "capCompleteBody": "A reviewer compares your photo and video with your profile photos. Finishing the movements doesn't verify your account on its own.",
+  "@capCompleteBody": {
+    "description": "CR-086 guided capture (2026-12-11). Shown after the last step."
+  },
+  "verifyKeptAllowed": "Your photo and video are kept with your account, and you allow them for AI training.",
+  "@verifyKeptAllowed": {
+    "description": "CR-087 (2026-12-11). CR-087: what is kept, with training allowed."
+  },
+  "verifyKeptNotAllowed": "Your photo and video are kept with your account. They're not used for AI training.",
+  "@verifyKeptNotAllowed": {
+    "description": "CR-087 (2026-12-11). CR-087: what is kept, training not allowed."
+  },
+  "verifyDevErase": "Erase my photo and video (test)",
+  "@verifyDevErase": {
+    "description": "0144 DEV test reset (2026-12-11). DEV-only test reset button."
+  },
+  "verifyDevEraseHeadline": "Erase your verification?",
+  "@verifyDevEraseHeadline": {
+    "description": "0144 DEV test reset (2026-12-11). Confirm heading."
+  },
+  "verifyDevEraseBody": "This deletes your verification photo and video and resets your consents, so you can try again. Test builds only.",
+  "@verifyDevEraseBody": {
+    "description": "0144 DEV test reset (2026-12-11). Confirm body."
+  },
+  "verifyDevEraseAction": "Erase",
+  "@verifyDevEraseAction": {
+    "description": "0144 DEV test reset (2026-12-11). Confirm action."
+  },
+  "verifyDevErased": "Erased. You can verify again.",
+  "@verifyDevErased": {
+    "description": "0144 DEV test reset (2026-12-11). Result."
   }
 }

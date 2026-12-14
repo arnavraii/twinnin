@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:twinnin/app/account_scope.dart';
 import 'package:twinnin/design/theme.dart';
+import 'package:twinnin/domain/profile_details.dart';
 import 'package:twinnin/domain/account.dart';
 import 'package:twinnin/domain/eligibility.dart';
 import 'package:twinnin/domain/game.dart';
@@ -48,6 +49,19 @@ class _Account implements AccountClient {
   ]);
   @override
   Future<Result<void>> unblock(String userId) async => const Result.ok(null);
+  // CR-079: About You. Not exercised by this test; answered as an empty profile.
+  @override
+  Future<Result<OwnDetails>> profileDetails() async =>
+      const Result.ok(OwnDetails(details: ProfileDetails(), interestedIn: []));
+
+  @override
+  Future<Result<void>> saveProfileDetails(ProfileDetails details) async =>
+      const Result.ok(null);
+
+  @override
+  Future<Result<void>> saveInterestedIn(List<String> categories) async =>
+      const Result.ok(null);
+
   @override
   Future<Result<void>> unmatch(String userId) async => const Result.ok(null);
   @override
@@ -109,7 +123,10 @@ void main() {
       () => VerificationStatusScreen(
         status: _eligible,
         // Rule 58 (2026-12-05): the You tab's profile rows moved into Edit your story (one destination).
+        // Rule 58 (2026-12-10, Profile Dashboard): the account rows moved to Account Settings (checked below).
         onEditStory: noop,
+        onDatingPreferences: noop,
+        onPersonalDetails: noop,
         onMembership: noop,
         onLanguage: noop,
         languageLabel: 'Français (Canada)',
@@ -126,12 +143,21 @@ void main() {
       () => SafetyPrivacyScreen(
         status: _eligible,
         onBack: noop,
-        onLanguage: noop,
-        languageLabel: 'Français (Canada)',
-        onRegion: noop,
         onBlocked: noop,
         onSafetyResources: noop,
         onPrivacy: noop,
+      ),
+      'Comptes bloqués',
+    ),
+    'Account Settings': (
+      () => AccountSettingsScreen(
+        onBack: noop,
+        onPersonalDetails: noop,
+        onNotifications: noop,
+        onLanguage: noop,
+        languageLabel: 'Français (Canada)',
+        onRegion: noop,
+        onSafetyPrivacy: noop,
         onSignOut: noop,
       ),
       'Connexion',
@@ -208,12 +234,14 @@ void main() {
         // RULE 58 (2026-12-05, unified profile redesign): the You tab is three destinations + Help; its approved
         // account and privacy rows moved, unchanged, to Safety & privacy — checked there, at both scales.
         final wanted = switch (e.key) {
+          // RULE 58 (2026-12-10, Profile Dashboard): the account rows (Language, Sign-in) moved, unchanged, from Safety
+          // & privacy to Account Settings — checked there; privacy requests stay on Safety & privacy.
           'You tab' => ['Aide et soutien'],
           'Safety & privacy' => [
-            'Connexion',
+            'Comptes bloqués',
             'Confidentialité et données personnelles',
-            'Langue',
           ],
+          'Account Settings' => ['Connexion', 'Langue'],
           _ => [e.value.$2],
         };
         final seen = <String>{};
